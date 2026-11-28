@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>白星战报 · 红色太阳 | Hades’ Star</title>
+<meta name="description" content="按对手、月份或胜负翻查红色太阳的白星记录。">
+<meta name="theme-color" content="#0d0e10">
+<meta property="og:type" content="website"><meta property="og:locale" content="zh_CN"><meta property="og:title" content="白星战报 · 红色太阳 | Hades’ Star"><meta property="og:description" content="按对手、月份或胜负翻查红色太阳的白星记录。">
+<link rel="icon" href="assets/emblem-red.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
+<script defer src="records.js"></script><script defer src="app.js?v=9"></script>
+</head>
+<body data-page="archive"><a class="skip" href="#main">跳到主要内容</a>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-cross" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></symbol>
+<symbol id="i-planet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.1"/><ellipse cx="12" cy="12" rx="11" ry="3.7" transform="rotate(-31 12 12)"/></symbol>
+<symbol id="i-stats" viewBox="0 0 24 24"><path d="M4 20V5m0 15h17M8 16v-4m5 4V7m5 9v-6"/></symbol>
+<symbol id="i-fleet" viewBox="0 0 24 24"><path d="m12 2 6 13-6-3-6 3 6-13Zm-7 11-3 7 5-2m12-5 3 7-5-2m-5-3v6"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0V3Zm5 11v4m-4 3h8m-7-3h6M7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle fill="currentColor" stroke="none" cx="12" cy="12" r="1.7"/></symbol>
+<symbol id="i-rank" viewBox="0 0 24 24"><path d="m3 12 9-7 9 7m-18 6 9-7 9 7"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="1.5"/><path d="M15 8V3H3v13h5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.3" cy="10.3" r="6.3"/><path d="m15.3 15.3 5 5"/></symbol>
+<symbol id="i-archive" viewBox="0 0 24 24"><path d="M4 4h16v4H4zM6 8v12h12V8m-9 4h6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-ship" viewBox="0 0 24 24"><path d="m12 2 8 18-8-5-8 5 8-18Zm0 0v13"/></symbol>
+<symbol id="i-mine" viewBox="0 0 24 24"><path d="m4 20 10-11m-6-5c5-2 10 2 12 7l-5-2-3-3-4-2Z"/></symbol>
+<symbol id="i-cargo" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5V7Zm0 0 9 5 9-5m-9 5v10"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+<header class="topbar"><div class="wrap nav-inside">
+<a class="brand" href="index.html" aria-label="红色太阳首页"><img src="assets/emblem-red.svg" alt="" width="46" height="46"><span><b>红色太阳</b><small>RED SUN CORP.</small></span></a>
+<nav class="main-nav" id="main-nav" aria-label="主导航"><a href="index.html">首页</a><a href="corporation.html">集团档案</a><a href="branch.html">白虹贯日</a><a href="fleet.html">舰队图鉴</a><a href="guide.html">白星入门</a><a href="archive.html" aria-current="page">白星战报</a></nav>
+<div class="nav-actions"><a class="btn primary nav-join" href="join.html" ><svg class="icon"><use href="#i-fleet"/></svg>加入集团</a><button class="menubtn" type="button" aria-label="打开导航" aria-expanded="false" aria-controls="main-nav"><svg class="icon"><use href="#i-menu"/></svg></button></div>
+</div></header>
+<main id="main"><section class="page-mast mast-archive"><div class="wrap"><a class="breadcrumb" href="index.html">首页</a><span class="crumb-current"> / 白星战报</span><div class="kicker"><i></i>WHITE STAR ARCHIVE</div><h1>白星战报</h1><p>按对手、月份或胜负翻查红色太阳的白星记录。</p></div></section>
+<section class="archive-mast"><div class="wrap archive-numbers"><strong id="archive-corp-name">红色太阳</strong><div><b id="stat-games">87</b><span>场白星记录</span></div><div><b id="stat-wins">49</b><span>胜</span></div><div><b id="stat-losses">38</b><span>负</span></div><div><b id="stat-draws">0</b><span>平</span></div></div></section>
+<section id="history" class="history paper"><div class="wrap">
+<div class="section-head"><div><div class="kicker"><i></i>WHITE STAR ARCHIVE</div><h2>战报检索</h2></div><button class="source-button" type="button" data-sources>数据截至 <strong id="archive-cutoff">2026.11.21</strong><span aria-hidden="true">ⓘ</span></button></div>
+<p class="body-text history-intro">从最近一次交锋读起。每一分，都是成功带出白星的一份圣物。</p>
+<div class="corp-picker" role="group" aria-label="选择集团"><button type="button" data-corp="main" aria-pressed="true">主团 · 红色太阳</button><button type="button" data-corp="branch" aria-pressed="false">分团 · 白虹贯日</button></div><div class="archive-controls"><div class="filter-tabs" role="group" aria-label="筛选战果"><button type="button" data-outcome="all" aria-pressed="true">全部</button><button type="button" data-outcome="win" aria-pressed="false">胜场</button><button type="button" data-outcome="loss" aria-pressed="false">负场</button></div><div class="search-set"><label class="month"><span class="sr">选择月份</span><select id="month"><option value="">全部月份</option></select></label><label class="search"><svg class="icon"><use href="#i-search"/></svg><input id="opponent" type="search" placeholder="搜索对手集团" aria-label="搜索对手集团"></label></div></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">结束日期</th><th scope="col">对手集团</th><th scope="col">圣物比分</th><th scope="col">战果</th><th scope="col"><span class="sr">详情</span></th></tr></thead><tbody id="match-rows"></tbody></table><p id="empty" hidden>没有找到符合条件的战报。<button type="button" id="reset-filter">清除筛选</button></p></div>
+<div class="archive-footer"><p id="range" aria-live="polite"></p><div class="pages"><button type="button" id="prev">上一页</button><span id="page"></span><button type="button" id="next">下一页</button></div></div>
+</div></section>
+
+</main>
+<footer><div class="wrap footer-inner"><a class="brand" href="index.html"><img src="assets/emblem-red.svg" alt="" width="38" height="38"><span><b>红色太阳</b><small>RED SUN CORP.</small></span></a><span>Hades’ Star 玩家集团宣传站</span><a href="fleet.html">舰队图鉴</a><a href="guide.html">白星入门</a><a href="join.html">加入指南</a><button data-sources type="button">数据来源</button></div></footer>
+<dialog id="match-dialog" aria-labelledby="match-title"><div class="modal-body"><button class="modal-close" data-close type="button" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button><div class="kicker"><i></i>WHITE STAR REPORT</div><h2 id="match-title">白星战报</h2><p class="match-meta" id="match-meta"></p><div class="versus"><div><small>我方集团</small><strong id="match-own">红色太阳</strong></div><span>VS</span><div><small>对手集团</small><strong id="match-rival"></strong></div></div><div class="score-large" id="match-score"></div><div class="score-track" aria-hidden="true"><span id="score-share"></span></div><dl id="match-dl"></dl><a id="match-source" class="text-link" target="_blank" rel="noopener">查看原始集团战史</a></div></dialog>
+<dialog id="source-dialog" aria-labelledby="source-title"><div class="modal-body"><button class="modal-close" data-close type="button" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button><div class="kicker"><i></i>DATA SOURCES</div><h2 id="source-title">数据来源</h2><p class="body-text">红色太阳主团截至 2026 年 11 月 21 日为 49 胜、38 负、0 平。白虹贯日分团截至 11 月 25 日为 28 胜、7 负、0 平。胜率采用 Wiki 展示的整数值，ELO 采用其集团评分。</p><div class="source-list"><a data-source="wiki" target="_blank" rel="noopener"><b>Hades’ Star Wiki</b><span>红色太阳 · 集团统计与近期白星记录</span></a><a data-source="tsl" target="_blank" rel="noopener"><b>Hades’ Star Resources · TSL</b><span>红色太阳 · 历史比分</span></a></div><div class="source-list"><a data-source="branchWiki" target="_blank" rel="noopener"><b>白虹贯日 · Hades’ Star Wiki</b><span>分团白星记录与 Wiki 评分</span></a><a data-source="branchTsl" target="_blank" rel="noopener"><b>白虹贯日 · TSL</b><span>分团连胜纪录、加成与 TSL 评分</span></a></div><p class="fine">战报日期沿用各来源的显示时区，部分比赛可能跨日。集团徽标、高清舰影与俯视参考图由红色太阳提供。</p></div></dialog>
+</body></html>
