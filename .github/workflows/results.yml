@@ -1,0 +1,29 @@
+name: Refresh White Star results
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: white-star-results
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read both corporation histories
+        run: node sync-results.cjs
+      - name: Publish changed scores
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- records.js; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add records.js
+          git commit -m '更新主团与分团白星战报'
+          git push
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
