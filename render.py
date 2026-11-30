@@ -14,6 +14,11 @@ PAGES = {
     "fleet": ("舰队图鉴", "FLEET HANGAR", "查看集团提供的三张高清舰影，切换俯视原图辨认舰体。"),
     "guide": ("白星入门", "WHITE STAR FIELD GUIDE", "跟随一份圣物，从小行星带出发，最终穿过星门。"),
     "archive": ("白星战报", "WHITE STAR ARCHIVE", "按对手、月份或胜负翻查红色太阳的白星记录。"),
+    "history": ("集团简史","CORPORATION HISTORY","从创团时的几位舰长，到主团与分团并肩航行。以下记事据团内成员回忆整理。"),
+    "journal": ("团刊","CORPORATION JOURNAL","红色太阳成员写下的游戏随笔与观察。"),
+    "ideology": ("论 Hades’ Star 的意识形态","ESSAY","团刊 · 玩家随笔"),
+    "members": ("贡献成员","CREW ARCHIVE","特别鸣谢每一位曾让集团向前航行的成员。点击名字，打开个人档案。"),
+    "member": ("成员档案","CREW PROFILE","红色太阳集团贡献成员档案"),
     "join": ("加入集团", "JOIN RED SUN", "在 Hades’ Star 中找到红色太阳，与舰队同赴下一场白星。"),
 }
 SHIPS = [
@@ -52,9 +57,9 @@ def main():
     for key, (name, english, description) in PAGES.items():
         nav = []
         for slug, (label, _, _) in PAGES.items():
-            if slug == "join":
+            if slug in ("join","member","ideology"):
                 continue
-            active = ' aria-current="page"' if key == slug else ""
+            active = ' aria-current="page"' if {"member":"members","ideology":"journal"}.get(key,key) == slug else ""
             nav.append(f'<a href="{slug}.html"{active}>{label}</a>')
         title = ("红色太阳 RED SUN" if key == "index" else name + " · 红色太阳") + " | Hades’ Star"
         values = {
