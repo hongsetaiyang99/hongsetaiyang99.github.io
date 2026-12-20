@@ -86,7 +86,19 @@ const corporations = {
   branch:{name:'白虹贯日', matches:branchMatches, sources:branchSources}
 };
 const archiveParams = new URLSearchParams(location.search);
-let corpKey = archiveParams.get('corp') === 'branch' ? 'branch' : 'main';
+const pageName=document.body.dataset.page;
+let corpKey = pageName==='branch' || (pageName==='archive' && archiveParams.get('corp')==='branch') ? 'branch' : 'main';
+for (const [key,corp] of Object.entries(corporations)) {
+  corp.stats=typeof ratings==='undefined' ? {} : ratings[key] || {};
+}
+const formatNumber = value => value==null ? '—' : value.toLocaleString('en-US');
+const signed = n=>n>0 ? '+'+n : String(n);
+function ratingLine(row) {
+  if (row[4]==null) return row[0]>=corporations[corpKey].matches[0][0] ? '等待 Wiki 评分' : '暂无 Wiki 评分';
+  return '对手 Elo '+formatNumber(row[4])+' · 我方 Elo '+signed(row[5]);
+}
+let selectedRecord;
+
 let pageSize = 10;
 try {
   const saved = Number(localStorage.getItem('redsun-page-size'));
@@ -101,6 +113,7 @@ function element(tag, text, className) {
   return node;
 }
 function openMatch(record) {
+  selectedRecord=record;
   const [date, opponent, own, rival, elo, delta, source] = record;
   $('#match-meta').textContent = date.replaceAll('-','.') + '   /   ' + (own === rival ? '平局' : own > rival ? '胜利' : '失利');
   $('#match-own').textContent = corporations[corpKey].name;
@@ -108,7 +121,7 @@ function openMatch(record) {
   $('#match-score').replaceChildren(element('span',own),element('small','圣物比分'),element('span',rival));
   $('#score-share').style.width = ((own + rival) ? own / (own + rival) * 100 : 0) + '%';
   const sourceName = source === 'wiki' ? 'Hades’ Star Wiki' : 'TSL 战史';
-  const facts = elo === null ? [] : [['对手 ELO',elo.toLocaleString('en-US')],['本场 ELO 变化',(delta > 0 ? '+' : '') + delta]];
+  const facts = elo == null ? [['Wiki Elo',ratingLine(record)]] : [['对手 Elo',formatNumber(elo)],['我方 Elo 变化',signed(delta)]];
   facts.push(['记录来源',sourceName]);
   $('#match-dl').replaceChildren(...facts.map(([label,value]) => {
     const item = element('div');
@@ -116,7 +129,7 @@ function openMatch(record) {
     return item;
   }));
   $('#match-source').href = corporations[corpKey].sources[source];
-  openDialog($('#match-dialog'));
+  if (!$('#match-dialog').open) openDialog($('#match-dialog'));
 }
 function matchRow(record) {
   const [date,opponent,own,rival] = record;
@@ -131,7 +144,9 @@ function matchRow(record) {
   details.setAttribute('aria-label',date + ' 对阵 ' + opponent + ' 的战报');
   details.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>';
   cell.append(details);
-  tr.append(element('td',date.replaceAll('-','.')),element('td',opponent,'op-name'),score,status,cell);
+  const name = element('td',opponent,'op-name');
+  name.append(element('small',ratingLine(record),'match-rating'));
+  tr.append(element('td',date.replaceAll('-','.')),name,score,status,cell);
   tr.addEventListener('click', () => {
     details.focus({preventScroll:true});
     openMatch(record);
@@ -218,10 +233,21 @@ function setupArchive() {
     showCorporation();
   }));
   monthSelect.addEventListener('change', () => {currentPage = 1; renderArchive();});
-  document.addEventListener('scores-updated',showCorporation);
-  showCorporation();
-  const linkedMatch = corporations[corpKey].matches.find(row => row[0] === archiveParams.get('match') && row[1] === archiveParams.get('opponent'));
-  if (linkedMatch) openMatch(linkedMatch);
+  let pendingLink=archiveParams.has('match');
+  function refreshArchive() {
+    showCorporation();
+    const rows=corporations[corpKey].matches;
+    if ($('#match-dialog').open && selectedRecord) {
+      const updated=rows.find(r=>sameGame(r,selectedRecord));
+      if (updated) openMatch(updated);
+    } else if (pendingLink) {
+      const url=new URLSearchParams(location.search);
+      const linked=rows.find(r=>r[0]===url.get('match') && r[1]===url.get('opponent'));
+      if (linked) {pendingLink=false;openMatch(linked);}
+    }
+  }
+  document.addEventListener('scores-updated',refreshArchive);
+  refreshArchive();
 }
 if ($('#match-rows')) setupArchive();
 
@@ -271,7 +297,7 @@ function updateScorePanels() {
   const stats=$$('.stats .stat strong');
   if (stats.length===4) {
     $('.stats').setAttribute('aria-label','红色太阳白星战绩');
-    [rows.length,m.wins,m.rate+'%'].forEach((v,i)=>stats[i].textContent=v);
+    [rows.length,m.wins,m.rate+'%',formatNumber(corporations.main.stats.wiki?.elo)].forEach((v,i)=>stats[i].textContent=v);
   }
   const list=$('.recent-list');
   if (list) {
@@ -279,6 +305,7 @@ function updateScorePanels() {
     list.replaceChildren(...rows.slice(0,3).map(r=>{
       const a=element('a',undefined,'recent-row'); a.href=matchLink(r,false);
       a.append(element('time',r[0].replaceAll('-','.')),element('strong',r[1]),element('b',r[2]+' : '+r[3]),element('span',r[2]===r[3]?'平局':r[2]>r[3]?'胜利':'失利','outcome '+(r[2]<r[3]?'loss':'win')));
+      $('strong',a).append(element('small',ratingLine(r),'match-rating'));
       return a;
     }));
   }
@@ -287,12 +314,22 @@ function updateScorePanels() {
   if (summary) {
     $('small',summary).textContent='最近完场 '+last[0];
     $('strong',summary).textContent=b.wins+' 胜　'+b.losses+' 负';
-    $('span',summary).textContent=branch.length+' 场白星 · '+b.rate+'% 胜率';
+    $(':scope > span',summary).textContent=branch.length+' 场白星 · '+b.rate+'% 胜率 · Wiki Elo '+formatNumber(corporations.branch.stats.wiki?.elo);
   }
+  const {wiki,tsl}=corporations[corpKey].stats;
+  $$('[data-rating]').forEach(el=>{
+    const field=el.dataset.rating;
+    const value=field==='wiki' ? wiki?.elo : tsl?.[field];
+    const suffix=field==='streak' ? ' 场' : field==='bonus' ? '%' : '';
+    el.textContent=value==null ? '—' : formatNumber(value)+suffix;
+  });
   if ($('.branch-score')) {
+    const recent=branch.slice(0,5), form=totals(recent);
+    $('.identity-grid .lead').textContent='近 '+recent.length+' 场 · '+form.wins+' 胜 '+form.losses+' 负 '+form.draws+' 平';
+    $('.branch-score .match-rating').textContent=ratingLine(last);
     $('.branch-metrics p').textContent='白虹贯日 · 最近完场 '+last[0];
     const counts=$$('.branch-metric-row b');
-    [branch.length,b.wins,b.rate+'%'].forEach((v,i)=>counts[i].textContent=v);
+    [branch.length,b.wins,b.rate+'%',formatNumber(wiki?.elo)].forEach((v,i)=>counts[i].textContent=v);
     $$('.branch-metric-row span')[1].textContent='胜场 · '+b.losses+' 负 '+b.draws+' 平';
     $('.identity-grid a[href="archive.html?corp=branch"]').textContent='浏览全部 '+branch.length+' 场分团战报';
     $('.branch-score h3').textContent='白虹贯日 对阵 '+last[1];
@@ -301,29 +338,59 @@ function updateScorePanels() {
     $('.branch-score a').href=matchLink(last,true);
   }
 }
-if (['index','corporation','branch','archive'].includes(document.body.dataset.page)) {
-  let syncing=false;
+if (['index','corporation','branch','archive'].includes(pageName)) {
   const checks={};
+  let syncing=false;
   function status() {
     const el=$('#sync-status');
-    if (el) el.textContent=checks[corpKey] || '正在核对最新完场记录…';
+    if (!el) return;
+    const {stats,matches}=corporations[corpKey];
+    const wiki=stats.wiki;
+    const info=wiki ? 'Wiki 已收录 '+wiki.total+' 场'+(wiki.total<matches.length?'，新场次待评分':'') : 'Wiki 暂无评分';
+    el.textContent=[checks[corpKey]||'正在核对 TSL',info].join(' · ');
+  }
+  async function read(url) {
+    const res=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(10000)});
+    if (!res.ok) throw Error('Feed unavailable');
+    return res.text();
   }
   async function refresh() {
     if (syncing || document.hidden) return;
     syncing=true;
-    await Promise.all(Object.entries(corporations).map(async ([key,corp])=>{
-      const id=corp.sources.wiki.split('/').pop();
-      try {
-        const res=await fetch(feedRoot+id+'/index.md',{cache:'no-cache',signal:AbortSignal.timeout(9000)});
-        if (!res.ok) throw Error('Feed unavailable');
-        corp.matches=parseResults(await res.text(),id,corp.matches);
-        checks[key]='已核对 TSL 完场记录 · '+new Date().toLocaleTimeString('zh-CN')+' · 每分钟检查';
-      } catch { checks[key]='当前显示最近取得的战报，稍后自动重试。'; }
-    }));
-    syncing=false;
-    updateScorePanels();
-    document.dispatchEvent(new Event('scores-updated'));
-    status();
+    try {
+      const snapshot=read('records.js').then(readRecords).catch(()=>null);
+      const entries=Object.entries(corporations).filter(([key])=>pageName!=='branch'||key==='branch');
+      let changed=false;
+      await Promise.all(entries.map(async ([key,corp])=>{
+        const id=corp.sources.wiki.split('/').pop();
+        const [data,md]=await Promise.all([snapshot,read(feedRoot+id+'/index.md').catch(()=>null)]);
+        const before=JSON.stringify([corp.matches,corp.stats]);
+        const cached=data?.[key==='main'?'matches':'branchMatches'];
+        const next=data?.ratings?.[key];
+        if (Array.isArray(cached) && cached.length && next?.wiki && next.wiki.total>=(corp.stats.wiki?.total||0)) {
+          if (cached.length>=corp.matches.length) {
+            corp.matches=cached;
+            corp.stats={...next};
+          } else {
+            // The browser may already have newer TSL scores than the scheduled snapshot.
+            corp.matches=applyWiki(corp.matches,{rows:cached.filter(r=>r[4]!=null),total:next.wiki.total});
+            corp.stats.wiki=next.wiki;
+          }
+        }
+        try {
+          const tsl=parseTSL(md||'',id,corp.matches);
+          corp.matches=tsl.rows;
+          corp.stats.tsl=tsl.stats;
+          checks[key]='TSL 已核对 '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+        } catch { checks[key]='TSL 暂用已保存战绩'; }
+        if (!next?.wiki) checks[key]+=' · Wiki 暂用已保存评分';
+        if (before!==JSON.stringify([corp.matches,corp.stats])) changed=true;
+      }));
+      if (changed) {
+        updateScorePanels();
+        document.dispatchEvent(new Event('scores-updated'));
+      }
+    } finally { syncing=false; status(); }
   }
   $$('.corp-picker button').forEach(btn=>btn.addEventListener('click',status));
   updateScorePanels(); status(); refresh();

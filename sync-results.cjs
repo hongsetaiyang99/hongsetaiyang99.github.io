@@ -1,20 +1,87 @@
+'use strict';
 const fs = require('node:fs');
-const {feedRoot,parseResults} = require('./feed.js');
+const {feedRoot,readRecords,parseTSL,applyWiki} = require('./feed.js');
+
+// Run in a browser so that the site's local dates and rendered tables are available.
+function extractWiki() {
+  const fields = Object.fromEntries(Array.from(document.querySelectorAll('dt'),dt=>
+    [dt.textContent.trim().toUpperCase(),dt.nextElementSibling?.textContent.trim()]));
+  const table = [...document.querySelectorAll('table')].find(t=>/Opponent ELO/i.test(t.tHead?.textContent || t.rows[0]?.textContent));
+  return {
+    name:document.querySelector('h1')?.textContent.trim(),
+    elo:fields.ELO, results:fields['W / L / D'],
+    games: Array.from(table?.tBodies[0]?.rows || [],r=>Array.from(r.cells,c=>c.textContent.trim()))
+  };
+}
+function parseWiki(raw,name) {
+  const number = value=>Number(value?.replaceAll(',','').replace('−','-').trim() || NaN);
+  const elo = number(raw.elo);
+  const counts = raw.results?.split('/').map(number);
+  if (raw.name!==name || !Number.isInteger(elo) || elo<=0 || counts?.length!==3 ||
+      !counts.every(v=>Number.isInteger(v)&&v>=0) || !raw.games.length) throw Error('Incomplete Wiki profile');
+  const total = counts.reduce((a,b)=>a+b,0);
+  const rows = raw.games.map(([date,,score,opponent,rating,change])=>{
+    const time = Date.parse(date+' UTC');
+    const points = score.split(/[×x]/).map(number);
+    const rivalElo=number(rating), delta=number(change);
+    if (!Number.isFinite(time) || !opponent || points.length!==2 ||
+        ![...points,rivalElo,delta].every(Number.isInteger) || rivalElo<=0) throw Error('Invalid Wiki row');
+    return [new Date(time).toISOString().slice(0,10),opponent,...points,rivalElo,delta,'wiki'];
+  });
+  if (rows.length>total) throw Error('Inconsistent Wiki count');
+  return {rows,total,elo,date:rows[0][0]};
+}
+async function fetchWiki(browser,url,name) {
+  if (!browser) throw Error('Chrome unavailable');
+  const page=await browser.newPage({locale:'en-US', timezoneId:'UTC'});
+  try {
+    // The corporation text is sufficient. Skip media requests on scheduled runs.
+    await page.route('**/*',route=>['image','font','media'].includes(route.request().resourceType()) ? route.abort() : route.continue());
+    await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
+    await page.locator('table tbody tr').first().waitFor({state:'attached',timeout:30000});
+    await page.getByText('W / L / D',{exact:true}).first().waitFor({state:'attached',timeout:10000});
+    return parseWiki(await page.evaluate(extractWiki),name);
+  } finally { await page.close(); }
+}
 async function sync() {
-  const file = fs.readFileSync('records.js','utf8');
-  const data = Object.fromEntries([...file.matchAll(/^const (\w+) = (.*);$/gm)].map(m=>[m[1],JSON.parse(m[2])]));
-  for (const [key,source] of [['matches','sources'],['branchMatches','branchSources']]) {
-    const id = data[source].wiki.split('/').pop();
-    const local = process.argv[key === 'matches' ? 2 : 3];
-    let markdown;
-    if (local) markdown = fs.readFileSync(local,'utf8');
-    else {
-      const res = await fetch(feedRoot+id+'/index.md',{signal:AbortSignal.timeout(30000)});
-      if (!res.ok) throw Error('Feed unavailable: '+res.status);
-      markdown = await res.text();
-    }
-    data[key] = parseResults(markdown,id,data[key]);
+  const data=readRecords(fs.readFileSync('records.js','utf8'));
+  data.ratings ??= {};
+  const local = process.argv[2];
+  let browser;
+  if (!local) {
+    try {
+      browser=await require('playwright-core').chromium.launch({channel:'chrome'});
+    } catch (err) { console.warn('::warning::Wiki browser unavailable',err.message); }
   }
+  let failures=0;
+  try {
+    for (const [group,key,source,name] of [['main','matches','sources','红色太阳'],['branch','branchMatches','branchSources','白虹贯日']]) {
+      const url=data[source].wiki;
+      const id=url.split('/').pop();
+      const stats=data.ratings[group] ??= {};
+      try {
+        let md;
+        if (local) md=fs.readFileSync(local+'/'+group+'.md','utf8');
+        else {
+          const response=await fetch(feedRoot+id+'/index.md',{signal:AbortSignal.timeout(20000)});
+          if (!response.ok) throw Error('TSL returned '+response.status);
+          md=await response.text();
+        }
+        const tsl=parseTSL(md,id,data[key]);
+        data[key]=tsl.rows;
+        stats.tsl=tsl.stats;
+      } catch (err) { failures++; console.warn('::warning::'+name+' TSL: '+err.message); }
+      try {
+        const wiki=local ? parseWiki(JSON.parse(fs.readFileSync(local+'/'+group+'.json','utf8')),name)
+          : await fetchWiki(browser,url,name);
+        if (wiki.total<(stats.wiki?.total||0)) throw Error('Older Wiki data');
+        data[key]=applyWiki(data[key],wiki);
+        stats.wiki={elo:wiki.elo,date:wiki.date,total:wiki.total};
+      } catch (err) { failures++; console.warn('::warning::'+name+' Wiki: '+err.message); }
+    }
+  } finally { await browser?.close(); }
+  if (failures===4) throw Error('No sources available');
   fs.writeFileSync('records.js',Object.entries(data).map(([k,v])=>'const '+k+' = '+JSON.stringify(v)+';').join('\n')+'\n');
 }
-sync().catch(err=>{console.error(err);process.exitCode=1;});
+if (require.main===module) sync().catch(err=>{console.error(err);process.exitCode=1;});
+module.exports={extractWiki,parseWiki,fetchWiki};

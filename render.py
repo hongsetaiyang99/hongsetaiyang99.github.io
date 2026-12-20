@@ -1,4 +1,4 @@
-"""Render the six public pages from their shared layout and page bodies."""
+"""Render the public pages from their shared layout and page bodies."""
 from html import escape
 import json
 from pathlib import Path
@@ -43,12 +43,18 @@ def entry(ship):
 
 def recent(record):
     date, opponent, own, rival = record[:4]
-    status = "胜利" if own > rival else "失利"
+    status = "平局" if own == rival else "胜利" if own > rival else "失利"
+    elo, delta = record[4:6]
+    rating = f"对手 Elo {elo:,} · 我方 Elo {delta:+d}" if elo is not None else "暂无 Wiki 评分"
     tone = "win" if own > rival else "loss"
-    return f'''<a class="recent-row" href="{link_to_match(record)}"><time>{date.replace("-", ".")}</time><strong>{escape(opponent)}</strong><b>{own} : {rival}</b><span class="outcome {tone}">{status}</span></a>'''
+    return f'''<a class="recent-row" href="{link_to_match(record)}"><time>{date.replace("-", ".")}</time><strong>{escape(opponent)}<small class="match-rating">{rating}</small></strong><b>{own} : {rival}</b><span class="outcome {tone}">{status}</span></a>'''
+
+def levels(corp, first, second):
+    return f'<div class="levels"><b>集团 {corp} 级</b><span>旗舰 1 <b>{first} 级</b></span><span>旗舰 2 <b>{second} 级</b></span></div>'
 
 def mast(key, title, english, description):
-    return f'''<section class="page-mast mast-{key}"><div class="wrap"><a class="breadcrumb" href="index.html">首页</a><span class="crumb-current"> / {title}</span><div class="kicker"><i></i>{english}</div><h1>{title}</h1><p>{description}</p></div></section>'''
+    level = {"branch": "@@BRANCH_LEVEL@@", "corporation": "@@MAIN_LEVEL@@"}.get(key, "")
+    return f'''<section class="page-mast mast-{key}"><div class="wrap"><a class="breadcrumb" href="index.html">首页</a><span class="crumb-current"> / {title}</span><div class="kicker"><i></i>{english}</div><h1>{title}</h1>{level}<p>{description}</p></div></section>'''
 
 def main():
     layout = read("layout")
@@ -68,6 +74,7 @@ def main():
             "PRELOAD": '<link rel="preload" as="image" href="assets/battleship-restored.webp">' if key == "index" else "",
             "CONTENT": read("home" if key == "index" else key),
             "PAGE_HERO": mast(key,name,english,description), "HERO":read("hero"), "JOIN_BAND":read("join-band"),
+            "MAIN_LEVEL":levels(12,7,5), "BRANCH_LEVEL":levels(10,5,4),
             "SHIP_CARDS": '<div class="ship-cards">' + "".join(map(card,SHIPS)) + "</div>",
             "SHIP_ENTRIES": "".join(map(entry,SHIPS)), "RECENT":"".join(map(recent, records[:3])),
             "ARCHIVE_TABLE":read("archive-table").replace("<h2>白星战报</h2>", "<h2>战报检索</h2>"),

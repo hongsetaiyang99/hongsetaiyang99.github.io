@@ -57,3 +57,37 @@ dialog{color:var(--ink);width:min(510px,calc(100% - 32px));max-height:88dvh;over
 .logbook{max-width:880px}.era-links,.portal-grid,.member-grid{display:grid;gap:14px}.era-links{display:flex;flex-wrap:wrap;gap:1.4rem;margin-bottom:3rem}.era-links a,.essay>a{border-bottom:1px solid currentColor}.time-rail{margin:2rem 0 4rem .4rem;padding:0 0 0 2.2rem;border-left:2px solid #92743e;list-style:none}.time-rail li{position:relative;padding:0 0 2rem}.time-rail li:before{content:"";position:absolute;left:-2.6rem;top:.45rem;width:.67rem;height:.67rem;border-radius:50%;background:#997d45;box-shadow:0 0 0 4px #e4e2db}.event-date,.sync-status{font-size:.91rem;letter-spacing:.045em;color:#675539}.logbook h3,.journal-entry h2,.person-sheet h2{margin:.35em 0}.logbook p,.member-card span{line-height:1.8}.time-rail p,.essay p{margin:.65em 0;color:#40454a}.essay{max-width:760px}.essay header,.person-sheet,.journal-entry{margin:2.6rem 0}.essay h1,.person-sheet h1{font-size:clamp(2rem,5vw,3.7rem);line-height:1.2}.essay h2,.person-sheet h2{font-size:1.5rem;margin-top:1.8em}.essay footer{background:none;padding:1rem 0;border-top:1px solid #aaa;color:inherit}.portal-grid,.member-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-top:1.5rem}.member-card,.portal-grid a{display:grid;padding:1.1rem;border:1px solid #bbb9ae;border-top:2px solid #937844;overflow-wrap:anywhere;transition:background .15s}.member-card:hover,.portal-grid a:hover,.member-card:focus-visible{background:#d8d5c9}.portal-grid span,.member-card span{font-size:.875rem;color:#4b5054}.member-search input,.size-control select{padding:.5rem;border:1px solid #87847b;background:#f5f3e9;color:#222}.member-search input{width:min(100%,24rem)}.size-control{white-space:nowrap}.archive-footer{flex-wrap:wrap;gap:.6rem}.person-sheet h1{overflow-wrap:anywhere}.member-grid a:empty{display:none}
 @media(min-width:701px) and (max-width:1250px){.menubtn{display:grid;place-items:center;background:none;color:white;width:40px;height:40px}.main-nav{display:none;position:absolute;top:100%;left:0;right:0;background:#121820;padding:12px 4vw}.main-nav.open{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.main-nav a{padding:10px}}
 @media(max-width:700px){.main-nav.open{max-height:calc(100dvh - 65px);overflow:auto}.event-date{font-size:.83rem}.time-rail{padding-left:1.5rem}.time-rail li:before{left:-1.88rem}}
+
+/* Group and flagship ranks share one line under the name. */
+.levels{display:flex;flex-wrap:wrap;align-items:center;gap:9px 15px;width:fit-content;margin:16px 0;color:#f2ead7;font:500 14px/1.35 var(--sans);font-variant-numeric:tabular-nums}
+.levels>b{border:1px solid #c8ac72;border-radius:4px;background:#352e22cc;padding:5px 10px;color:#f3d695}
+.levels span{white-space:nowrap;color:#c7cfd6;font-size:14px}
+.levels span b{margin-left:5px;color:#faf4e4}
+.levels span+span{padding-left:15px;border-left:1px solid #ffffff4a}
+.branch-summary .levels{margin:0 0 8px}
+.rating-strip{color:#cbd2d8;background:#151619;font-size:14px}
+.rating-strip .wrap{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;border-top:1px solid #ffffff24;padding:15px 0 18px}
+.rating-strip b{color:#f3e6ca;margin-left:5px;font-variant-numeric:tabular-nums}
+.rating-strip a:hover{text-decoration:underline}
+.rating-strip small,.branch-metrics small{font:13px/1.6 var(--sans);color:#adbcc8}
+.rating-strip small{margin-left:auto}
+.branch-metrics small{display:block;margin-top:16px}
+.match-rating{display:block;font:500 13px/1.55 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:0;color:#535b61;margin-top:5px}
+.branch-score .match-rating{margin:0;color:#c4deea;font-size:15px}
+.branch-score h3{overflow-wrap:anywhere}
+.branch-score,.branch-summary{min-width:0}
+@media(max-width:700px){
+  .levels,.levels span{font-size:13px}
+  .levels{gap:7px 10px;margin:13px 0}
+  .levels>b{padding:4px 7px}
+  .levels span+span{padding-left:10px}
+  .levels span b{margin-left:2px}
+  .rating-strip .wrap{gap:8px 15px;font-size:12px}
+  .rating-strip small{width:100%;margin-left:0;font-size:12px}
+  .recent-row{grid-template-columns:1fr auto auto;column-gap:12px}
+  .recent-row time{grid-column:1/-1}
+  .recent-row b{white-space:nowrap}
+  .match-rating{font-size:12px}
+  .table-wrap td:first-child{overflow-wrap:anywhere}
+  .op-name .match-rating{font-size:11px;word-break:normal}
+}

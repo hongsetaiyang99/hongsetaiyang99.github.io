@@ -4,12 +4,13 @@ async function loadRoster() {
   const profile = document.querySelector('#profile-card');
   if (!grid && !profile) return;
   try {
-    const response = await fetch('members.json');
+    const response = await fetch('members.json',{cache:'no-cache'});
     if (!response.ok) throw Error('roster');
     const people = await response.json();
     if (profile) {
       const id = new URLSearchParams(location.search).get('id');
-      const person = people.find(p => p.id === id);
+      const person = people.find(p => p.id === id || p.formerIds?.includes(id));
+      if (person && person.id !== id) history.replaceState(null,'','?id='+encodeURIComponent(person.id));
       if (!person) { profile.textContent = '名录中没有这份档案，请返回名录按名字查找。'; return; }
       document.title = person.name + ' · 红色太阳成员档案';
       profile.replaceChildren(element('p','特别鸣谢 · 贡献成员','event-date'), element('h1',person.name));
