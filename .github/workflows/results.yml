@@ -13,12 +13,12 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install the browser driver for Wiki (Chrome is preinstalled)
         run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
         continue-on-error: true
       - name: Read TSL and Wiki for both corporations
-        run: node sync-results.cjs
+        run: xvfb-run -a node sync-results.cjs
       - name: Publish changed scores
         env:
           GH_TOKEN: ${{ github.token }}
