@@ -35,12 +35,19 @@ async function fetchWiki(browser,url,name) {
   if (!browser) throw Error('Chrome unavailable');
   const page=await browser.newPage({locale:'en-US', timezoneId:'UTC'});
   try {
-    // The corporation text is sufficient. Skip media requests on scheduled runs.
-    await page.route('**/*',route=>['image','font','media'].includes(route.request().resourceType()) ? route.abort() : route.continue());
-    await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
-    await page.locator('table tbody tr').first().waitFor({state:'attached',timeout:30000});
-    await page.getByText('W / L / D',{exact:true}).first().waitFor({state:'attached',timeout:10000});
-    return parseWiki(await page.evaluate(extractWiki),name);
+    const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
+    if (response.status()>=400) throw Error('HTTP '+response.status());
+    const rows=page.locator('table tbody tr').first();
+    try {
+      await rows.waitFor({state:'attached',timeout:20000});
+      await page.getByText('W / L / D',{exact:true}).first().waitFor({state:'attached',timeout:10000});
+    } catch {
+      const heading=await page.title().catch(()=>'unavailable');
+      throw Error('No ratings table (HTTP '+response.status()+', title '+JSON.stringify(heading.slice(0,80))+')');
+    }
+    const result=parseWiki(await page.evaluate(extractWiki),name);
+    console.log(name+' Wiki: '+result.elo+' Elo, '+result.total+' matches, '+result.rows.length+' recent ratings');
+    return result;
   } finally { await page.close(); }
 }
 async function sync() {
@@ -50,7 +57,7 @@ async function sync() {
   let browser;
   if (!local) {
     try {
-      browser=await require('playwright-core').chromium.launch({channel:'chrome'});
+      browser=await require('playwright-core').chromium.launch({channel:'chrome',headless:!process.env.DISPLAY});
     } catch (err) { console.warn('::warning::Wiki browser unavailable',err.message); }
   }
   let failures=0;
@@ -70,6 +77,7 @@ async function sync() {
         const tsl=parseTSL(md,id,data[key]);
         data[key]=tsl.rows;
         stats.tsl=tsl.stats;
+        console.log(name+' TSL: '+tsl.rows.length+' matches');
       } catch (err) { failures++; console.warn('::warning::'+name+' TSL: '+err.message); }
       try {
         const wiki=local ? parseWiki(JSON.parse(fs.readFileSync(local+'/'+group+'.json','utf8')),name)
