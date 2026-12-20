@@ -2,7 +2,7 @@ name: Refresh White Star results
 on:
   workflow_dispatch:
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '2-57/5 * * * *'
 permissions:
   contents: write
   pages: write
@@ -14,7 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Read both corporation histories
+      - name: Install the browser driver for Wiki (Chrome is preinstalled)
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+        continue-on-error: true
+      - name: Read TSL and Wiki for both corporations
         run: node sync-results.cjs
       - name: Publish changed scores
         env:
