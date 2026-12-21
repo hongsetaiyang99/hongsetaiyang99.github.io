@@ -27,8 +27,22 @@ async function test(page,width) {
       await layout();fit();
       if(page==='archive'){
         get('.menubtn').click();
-        get('#main-nav summary').click();await layout();fit();
-        verify(doc.querySelectorAll('#main-nav details[open] a').length===5,'档案菜单未展开');
+        for(const [i,menu] of [...doc.querySelectorAll('#main-nav details')].entries()){
+          const title=menu.querySelector('summary');
+          title.focus();
+          title.click();
+          // A pointer press can blur the summary before the browser focuses the link.
+          title.blur();
+          await layout();fit();
+          const links=menu.querySelectorAll('a');
+          verify(menu.open && links.length===(i===0?5:3),'菜单过早关闭或缺少链接');
+          for(const a of links){
+            const r=a.getBoundingClientRect();
+            const target=doc.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+            verify(target?.closest('a')===a && a.hasAttribute('href'),a.textContent+' 被遮挡');
+          }
+          title.click();
+        }
         get('.menubtn').click();
         const choices=doc.querySelectorAll('[data-corp]');
         verify(choices.length===5,'集团数目不符');
@@ -78,7 +92,7 @@ async function test(page,width) {
       }
     } catch(e) { status.textContent=label+' · '+e.message; }
   };
-  frame.src='../'+page+'.html';
+  frame.src='../'+page+'.html?v=13';
   box.append(status,frame);document.querySelector('main').append(box);
 }
 for (const page of ['guide','fleet','constellation','archive']) for (const width of [320,390,430]) test(page,width);
