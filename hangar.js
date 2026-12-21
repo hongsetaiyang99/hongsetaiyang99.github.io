@@ -1,10 +1,8 @@
 (() => {
-  // Each level can supply rows of [attribute, value] for the detail view.
-  const specs = { battleship: {}, miner: {}, transport: {} };
   const panel = document.querySelector('#hull-dialog');
   const title = panel.querySelector('h2');
   const art = panel.querySelector('img');
-  const stats = panel.querySelector('table');
+  const stats = panel.querySelector('tbody');
   const dots = panel.querySelector('.hull-dots');
   const prev = panel.querySelector('[data-prev]');
   const next = panel.querySelector('[data-next]');
@@ -20,30 +18,25 @@
     prev.disabled = index === 0;
     next.disabled = !slots[index + 1]?.querySelector('img');
     Array.from(dots.children).forEach((dot, i) => dot.setAttribute('aria-pressed', String(i === index)));
-    const rows = specs[series.dataset.series][level] || [];
-    stats.replaceChildren();
-    stats.hidden = !rows.length;
-    for (const [label, value] of rows) {
+    // The static comparison table also supplies the one-level detail panel.
+    const rows = series.querySelectorAll('.hull-compare tbody tr');
+    stats.replaceChildren(...Array.from(rows, source => {
       const row = document.createElement('tr');
-      const header = document.createElement('th');
-      header.scope = 'row';
-      header.textContent = label;
-      row.append(header);
-      row.insertCell().textContent = value;
-      stats.append(row);
-    }
+      row.append(source.children[0].cloneNode(true), source.children[level].cloneNode(true));
+      return row;
+    }));
   }
   document.querySelectorAll('.hull-series').forEach(group => {
     group.addEventListener('click', event => {
       const tile = event.target.closest('[data-level]');
       if (!tile) return;
       series = group;
+      panel.querySelector('.detail-speed').replaceChildren(group.querySelector('.hull-speed').cloneNode(true));
       slots = Array.from(group.querySelectorAll('.hull-slot'));
       dots.replaceChildren(...slots.map((slot, index) => {
         const button = document.createElement('button');
         button.textContent = index + 1;
-        button.disabled = !slot.dataset.level;
-        button.setAttribute('aria-label', (index + 1) + ' 级' + (button.disabled ? '，待补图' : ''));
+        button.setAttribute('aria-label', (index + 1) + ' 级');
         button.onclick = () => show(index);
         return button;
       }));

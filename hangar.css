@@ -21,9 +21,7 @@
 .hull-slot {position:relative;display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;padding:0;min-width:0;border:1px solid #304355;border-radius:5px;color:#d7e4ef;transition:border-color .25s,box-shadow .25s}
 .hull-slot img {width:82%;height:clamp(131px,13.5vw,184px);object-fit:contain;padding:16px 0;transition:transform .3s;filter:drop-shadow(0 5px 6px #0005)}
 .hull-slot span {font:600 12px/36px var(--mono);letter-spacing:.1em;background:#0c1620a6;border-top:1px solid #ffffff12;width:100%;text-align:center}
-.hull-slot.pending {border-style:dashed;color:#98aaba;background:#111d28}
-.pending b {font-size:13px;font-weight:400}
-#hull-dialog {width:min(540px,calc(100% - 24px));color:#e6edf5;background:#0e1924;border:1px solid #445360;border-radius:7px}
+#hull-dialog {width:min(810px,calc(100% - 24px));color:#e6edf5;background:#0e1924;border:1px solid #445360;border-radius:7px}
 .hull-header {padding:10px 12px 10px 22px}
 .hull-header h2 {margin:0;font-size:21px}
 #hull-dialog button {display:grid;place-items:center;color:inherit;min-width:0;width:42px;height:42px;font:26px/1 var(--mono);background:none;border:1px solid transparent;border-radius:50%}
@@ -34,9 +32,6 @@
 .hull-dots {display:flex;justify-content:center;gap:clamp(1px,1vw,8px);padding:14px 5px}
 #hull-dialog .hull-dots button {font-size:15px;aspect-ratio:1;height:auto}
 #hull-dialog button[aria-pressed=true] {background:#e3bf88;color:#0e1924}
-#hull-stats {border-collapse:collapse;width:100%}
-#hull-stats[hidden] {display:none}
-#hull-stats :is(th,td) {padding:10px 20px;text-align:left;border-bottom:1px solid #304355}
 @media (hover:hover) {
   button.hull-slot:hover {border-color:#e3bf88;color:#f2cd93;box-shadow:inset 0 0 30px #aabbcc10}
   #hull-dialog button:enabled:hover {border-color:#e3bf88}
@@ -54,4 +49,63 @@
   .hull-slot:nth-child(5) {grid-column:2/span 2}
   .hull-slot img {height:clamp(98px,28vw,150px);padding:12px 0}
   .hull-slot span {font-size:11px;line-height:30px}
+}
+
+/* The same rows are used for the seven-level comparison and single-level details. */
+.hull-speed {display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:8px;align-items:center;padding:18px 0;font-size:14px;color:#bbcbda}
+.hull-speed strong {font-weight:500;color:#edf4fa}
+.hull-speed small {margin-left:5px;color:#a1b1c3}
+.hull-speed span {display:flex;align-items:center;justify-content:center;gap:8px}
+.hull-speed span::before {content:"";width:8px;height:8px;border-radius:50%;background:var(--star);box-shadow:0 0 9px var(--star)}
+.hull-speed span:nth-of-type(1){--star:#ffca66}
+.hull-speed span:nth-of-type(2){--star:#f5765e}
+.hull-speed span:nth-of-type(3){--star:#cbf4ff}
+.hull-speed span:nth-of-type(4){--star:#6fafff}
+.hull-speed b {font:600 17px var(--mono);color:#f3f6f9}
+.hull-compare {border-block:1px solid #34414e}
+.hull-compare summary {cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 0;color:#ecc78f;font-size:15px}
+.hull-compare summary::-webkit-details-marker {display:none}
+.hull-compare summary::after {content:"＋";font-size:20px;line-height:1}
+.hull-compare[open] summary::after {content:"−"}
+.compare-scroll {overflow-x:auto;scrollbar-color:#61778d #111f2c;padding-bottom:12px}
+.hull-compare table,#hull-stats {table-layout:auto;font-variant-numeric:tabular-nums;color:#eef5fd}
+.hull-compare table {min-width:870px}
+.hull-compare :is(th,td),#hull-stats :is(th,td) {background:none;width:auto;letter-spacing:0;padding:11px 9px;font-size:14px;text-align:right;border-bottom:1px solid #243646;font-weight:500}
+.hull-compare th,#hull-stats th {color:#b7cbdc}
+.hull-compare thead th {background:#192b3c;color:#ecce9d}
+.hull-compare tr th:first-child {text-align:left;position:sticky;left:0;background:#122130;width:165px}
+.hull-compare td {white-space:nowrap}
+.hull-compare tbody tr:hover {background:#203348}
+.hull-header {position:sticky;top:0;z-index:2;background:#0e1924;border-bottom:1px solid #28394b}
+.hull-detail {display:grid;grid-template-columns:43% minmax(0,1fr)}
+.hull-info {padding:0 18px 16px}
+.hull-dots {gap:clamp(2px,.8vw,8px)}
+#hull-stats th {text-align:left}
+#hull-stats td {color:#f5d29e;font-family:var(--sans)}
+.hull-info .hull-speed {padding:14px 0 0}
+.hull-info .hull-speed,.hull-series .hull-speed {font-variant-numeric:tabular-nums}
+.hull-info .hull-speed {grid-template-columns:repeat(4,1fr);font-size:12px}
+.hull-info .hull-speed strong {grid-column:1/-1}
+.hull-info .hull-speed span {gap:4px}
+.hull-info .hull-speed b {font-size:14px}
+@media(max-width:740px) {
+  .hull-detail {display:block}
+  .hull-info {padding:0 10px 14px}
+  .hull-header {padding:4px 8px 4px 16px}
+  .hull-header h2 {font-size:18px}
+  .hull-zoom {padding:10px 14px}
+  .hull-zoom img {height:clamp(105px,22dvh,185px)}
+  .hull-dots {padding:8px 0;gap:1px}
+  .hull-speed {grid-template-columns:repeat(4,1fr);gap:10px 3px;font-size:12px}
+  .hull-speed strong {grid-column:1/-1}
+  .hull-speed span {gap:4px}
+  .hull-speed span::before {width:6px;height:6px}
+  .hull-speed b {font-size:14px}
+  .hull-compare tr th:first-child {width:112px}
+  .hull-compare table {min-width:800px}
+  .hull-compare :is(th,td),#hull-stats :is(th,td) {padding:7px 5px;font-size:13px}
+}
+@media(max-width:355px) {
+  .hull-speed span,.hull-info .hull-speed span {flex-wrap:wrap}
+  .hull-speed b {width:100%;text-align:center}
 }

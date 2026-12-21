@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>红色太阳 · 星图</title>
 <link rel="icon" href="assets/emblem-red.svg">
+<link rel="preload" href="assets/sun-song.woff" as="font" type="font/woff" crossorigin>
 <style>
+@font-face{font-family:SunSong;src:url(assets/sun-song.woff) format("woff");font-weight:700;font-display:swap}
+.song{font-family:SunSong,"Songti SC",SimSun,serif;font-weight:700}
 @font-face{font-family:LocalHan;src:url(assets/han-bold.woff) format("woff");font-weight:700;font-display:swap}
 @font-face{font-family:LocalHan;src:url(assets/han-regular.woff) format("woff");font-weight:400;font-display:swap}
 *{box-sizing:border-box}
@@ -15,8 +18,10 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-acti
 figure{position:relative;margin:0}
 header{position:absolute;inset:15px 0 auto;display:flex;align-items:center;justify-content:space-between;pointer-events:none;font:11px/1.3 monospace;letter-spacing:.12em;color:#a9bfcc}
 header span{color:#ebc692}
-footer{position:relative;border-top:1px solid #ffffff26;padding:15px 0 18px}
-footer::before{content:"";position:absolute;top:-1px;height:1px;background:#efc086;width:var(--progress,20%);transition:width .6s ease}
+footer{position:relative;padding:15px 0 18px}
+.timeline{display:flex;gap:6px;position:absolute;top:0;width:100%}
+.timeline i{flex:1;height:3px;background:#344355;border-radius:2px;overflow:hidden}
+.timeline span{display:block;height:100%;background:linear-gradient(90deg,#b89564,#ffda9f);transform-origin:left;transform:scaleX(0);will-change:transform}
 section{display:flex;gap:6px;align-items:center;justify-content:space-between}
 h1{margin:0;font-size:clamp(18px,4.7vw,23px);letter-spacing:.05em}
 p{margin:6px 0 0;color:#b4c4d3;line-height:1.8;min-height:3.6em;text-wrap:pretty}
@@ -25,7 +30,7 @@ button{cursor:pointer;display:grid;place-items:center;padding:0;border-radius:50
 button:is(:focus-visible,:hover){border-color:#d7b280;color:#ffdda5}
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
 @media(max-width:370px){p{font-size:13px}nav{gap:2px}button{width:36px;height:36px}}
-@media(prefers-reduced-motion:reduce){footer::before{transition:none}}
+
 </style>
 </head>
 <body>
@@ -35,6 +40,7 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
   <header><span id="tag">INSIGNIA</span><b id="counter">01 / 05</b></header>
 </figure>
 <footer>
+  <div class="timeline" aria-hidden="true"><i><span></span></i><i><span></span></i><i><span></span></i><i><span></span></i><i><span></span></i></div>
   <section>
     <h1>集团星徽</h1>
     <nav aria-label="星图控制">
@@ -56,9 +62,9 @@ const {sin,cos,random,PI} = Math, tau = 2*PI;
 const scenes = [
   ['INSIGNIA','集团星徽',document.querySelector('p').textContent,['#ff5033','#ff7545','#ffae68','#ffe7bc']],
   ['RED SUN','红色太阳','采矿舰送来氢，战斗舰守住航线。等到运输舰穿过星门，圣物才算到家。',['#e88d42','#ffb150','#ffda85','#fff0cf']],
-  ['TREFOIL','三叶结','沿着其中一条光带走一圈，你会发现，三个交错的环其实连在同一条曲线上。',['#508edc','#62c9ff','#8aeeeb','#dcffff']],
+  ['TREFOIL','三叶结','跟着亮点绕一圈，穿过三个交错的环，就会回到同一条曲线的起点。',['#508edc','#62c9ff','#8aeeeb','#dcffff']],
   ['WHITE RAINBOW','白虹贯日','白虹贯日是红色太阳的分团。两支舰队各有自己的白星航程和战报。',['#77ace9','#a1d9ff','#d6eeff','#fffbee']],
-  ['SPIRAL','旋涡星系','从侧面看，旋臂会叠成一条细长的光带。转过一个角度，星系的双臂又会展开。',['#548bdf','#84beff','#ffe3ae','#fff5d8']]
+  ['SPIRAL','旋涡星系','沿着明亮的星核向外看，蓝白色的旋臂时聚时散，渐渐融进深空。',['#548bdf','#84beff','#ffe3ae','#fff5d8']]
 ];
 const count = innerWidth < 420 ? 3200 : 4700;
 const dust = Array.from({length:130},()=>[random(),random(),random(),tau*random()]);
@@ -66,16 +72,23 @@ const stars = Array.from({length:count},()=>({
   a:random()*tau,b:random(),c:random(),d:random(),seed:random()*tau,
   x:0,y:0,fromX:0,fromY:0,dx:0,dy:0
 }));
-let w=0,h=0,scene=0,time=0,timer=0,blend=1,running=!reduced.matches,visible=false,frame=0,last=0;
+const bars=Array.from(document.querySelectorAll('.timeline span'));
+const duration=8000;
+let scene=0, running=!reduced.matches, visible=false, timer=0, frame=0, last=0;
+let elapsed=0, started=null, time=0, drift=0, blend=1, energy=running?1:0;
+let w=0,h=0,size=0;
 let mx=-1000,my=-1000;
 const lettering = {};
 function sampleText(text) {
   const surface=document.createElement('canvas');
   surface.width=800; surface.height=230;
   const brush=surface.getContext('2d');
-  brush.font='700 184px LocalHan, "PingFang SC", "Microsoft YaHei", sans-serif';
+  brush.font='700 184px SunSong, "Songti SC", SimSun, serif';
   brush.textBaseline='middle'; brush.textAlign='center';
   brush.fillText(text,400,115,774);
+  // Reinforce the fine horizontal strokes before sampling the Song glyphs.
+  brush.lineWidth=2.6;
+  brush.strokeText(text,400,115,774);
   const pixels=brush.getImageData(0,0,800,230).data;
   const points=[];
   for(let i=0;i<pixels.length;i+=4) if(pixels[i+3]>125) points.push(i/4);
@@ -90,121 +103,229 @@ function sampleText(text) {
   }
   lettering[text]=coords;
 }
+// A clumpy, six-arm disc. The angular blur increases away from the core.
+function noise() {return random()+random()+random()-1.5}
+function spiral(arm, radius, spread) {
+  const angle=arm*tau/6 + .27*sin(arm*7) + 4.5*Math.log(1+radius*1.7)
+    + .15*sin(radius*13+arm*2) + spread*noise();
+  return [radius*cos(angle),radius*sin(angle)];
+}
+const galaxy=stars.map((p,i)=>{
+  const arm=i%6;
+  const r=.53*Math.pow(p.c,1.12);
+  const [x,y]=spiral(arm,r,p.b<.29?tau:.29+r*.76);
+  return {x,y,z:.042*noise(),r};
+});
+let mist;
+function buildMist(){
+  // Cache the diffuse light once. Foreground stars still move independently.
+  const layer=document.createElement('canvas');
+  layer.width=layer.height=860;
+  const g=layer.getContext('2d');
+  g.translate(430,430);
+  function glow(x,y,r,rgb,alpha){
+    const grad=g.createRadialGradient(x,y,0,x,y,r);
+    grad.addColorStop(0,'rgba('+rgb+','+alpha+')');
+    grad.addColorStop(1,'rgba('+rgb+',0)');
+    g.fillStyle=grad;g.fillRect(x-r,y-r,2*r,2*r);
+  }
+  g.globalCompositeOperation='lighter';
+  glow(0,0,410,'49,104,168',.25);
+  for(let i=0;i<900;i++){
+    const r=random()*.49+.02, arm=i%6;
+    const [u,v]=spiral(arm,r,.24+r*.72);
+    const x=u*720,y=v*720;
+    glow(x,y,11+random()*47,r<.16?'221,177,132':'54,123,213',(.55-r)*.119);
+    if(i%7===0)glow(x,y,6+random()*10,i%21?'150,213,255':'255,173,129',.18);
+    for(let n=0;n<60;n++){
+      g.fillStyle=n%6?'rgba(94,174,251,.18)':'rgba(255,217,185,.34)';
+      const d=.25+random()*1.22;
+      g.fillRect(x+noise()*43,y+noise()*43,d,d);
+    }
+  }
+  glow(0,0,136,'239,201,165',.34);
+  glow(0,0,67,'255,207,150',.65);
+  glow(0,0,26,'255,228,185',.87);
+  glow(0,0,10,'255,247,222',1);
+  return layer;
+}
 function targets() {
-  const size=Math.min(w*.93,h*.82);
-  if(!size) return;
+  size=Math.min(w*.93,h*.82);
+  if (!size) return;
+  if(scene===0) size*=.84;
+  if(scene===4){
+    size=Math.min(w*.86,h*.96);
+    mist ||= buildMist();
+  }
   const label=scenes[scene][1];
   if((scene===1||scene===3)&&!lettering[label]) sampleText(label);
-  for(let i=0;i<count;i++){
-    const p=stars[i], {a,b,c,d}=p;
-    let x,y,z=0,shade=d;
+  stars.forEach((p,i)=>{
+    const {a,b,c,d}=p;
+    let x=0,y=0,z=0,shade=d;
     if(scene===0){
-      // Star and two concentric circles in the proportions of the site's emblem.
       if(b<.34){
-        const corner=Math.floor(a/tau*10),angle=corner*PI/5-PI/2;
-        const inner=.382, r=corner%2?inner:1,s=corner%2?1:inner;
+        const corner=Math.floor(a/tau*10), angle=corner*PI/5-PI/2;
+        const r=corner%2 ? .382 : 1,s=corner%2?1:.382;
         x=.187*Math.sqrt(c)*(r*cos(angle)*(1-d)+s*cos(angle+PI/5)*d);
         y=.187*Math.sqrt(c)*(r*sin(angle)*(1-d)+s*sin(angle+PI/5)*d);
-        shade=b*2;
+        shade=b*1.65;
       }else{
-        const ring=b<.65?.225:.5;
-        const r=ring+(c-.5)*(b<.65?.032:.013)+(d>.88?.09*(d-.88)*sin(a*8):0);
-        x=r*cos(a); y=r*sin(a); shade=b<.65?d*.7:.24+d*.76;
+        const inner=b<.65;
+        const r=(inner ? .225 : .5)+(c-.5)*(inner ? .032 : .014);
+        x=r*cos(a);y=r*sin(a);
+        shade=inner?d*.7:.27+d*.72;
       }
     }else if(scene===1||scene===3){
       [x,y]=lettering[label][i];
-      x*=w*.965/size; y*=w*.965/size;
+      x*=w*.97/size; y*=w*.97/size;
       z=(b-.5)*.035; shade=.7*c+.3*(.5-y);
     }else if(scene===2){
-      const r=.307+.13*cos(3*a)+.047*cos(tau*b);
-      x=r*cos(2*a); y=r*sin(2*a);
-      z=.15*sin(3*a)+.047*sin(tau*b);
-      shade=.65*c+.35*b;
+      p.tubeX=.044*cos(tau*b);p.tubeZ=.044*sin(tau*b);
+      shade=.61*c+.35*b;
     }else{
-      const r=.51*c**1.5;
-      const theta=4.6*r+.36*(a-PI)*(1-r)+(b<.5?0:PI);
-      x=r*cos(theta); y=r*sin(theta); z=(d-.5)*(.035+.15*Math.exp(-15*r));
-      shade=r<.09?.55+.45*b:b*.56;
+      ({x,y,z}=galaxy[i]);
+      const r=galaxy[i].r;
+      shade=r<.13?.58+.4*d:(b>.92?.65:b*.56);
     }
     p.u=x*size;p.v=y*size;p.z=z*size;p.shade=shade;
-  }
+  });
 }
 function draw() {
   if (!w || !h) return;
   ctx.clearRect(0,0,w,h);
   ctx.fillStyle='#bddcff';
   for(const [x,y,r,a] of dust){
-    ctx.globalAlpha=.23+.16*sin(time+a);
+    ctx.globalAlpha=.23+.16*sin(drift+a);
     ctx.fillRect(x*w,y*h,1.3*r+.4,1.3*r+.4);
   }
   const palette=scenes[scene][3];
-  const spin=scene===2?time*.43:scene===4?time*.28:0;
-  const tilt=scene===2?.85*sin(.56*time):scene===4?.84+.56*sin(time*.44):0;
+  const spin=scene===2?.19*sin(.73*time):scene===4?.115*time:0;
+  const tilt=scene===2?.47*sin(.7*time):scene===4?.48+.16*sin(time*.44):0;
   const cs=cos(spin),ss=sin(spin),ct=cos(tilt),st=sin(tilt);
-  const m=blend*blend*(3-2*blend),scatter=sin(m*PI)*Math.min(w,h)*.27;
-  const radius=Math.min(w*.16,58);
-  const dot=Math.min(1.85,Math.max(1.12,w/330));
+  const m=blend*blend*(3-2*blend),scatter=sin(m*PI)*Math.min(w,h)*.25;
+  const radius=Math.min(w*.16,54);
+  const dot=Math.min(1.85,Math.max(1.08,w/325));
+  const ox=w*.5,oy=h*.535;
+  if(scene===4){
+    ctx.save();
+    ctx.translate(ox,oy);ctx.scale(1,ct);ctx.rotate(spin);
+    const diameter=size*860/720;
+    ctx.globalAlpha=m*.94;
+    ctx.drawImage(mist,-diameter/2,-diameter/2,diameter,diameter);
+    ctx.restore();
+  }
   ctx.globalCompositeOperation='lighter';
-  for (const p of stars){
-    const x=p.u*cs-p.v*ss, y=p.u*ss+p.v*cs;
-    const depth=(y*st+p.z*ct)/h, scale=1/(1-.48*depth);
-    const wave=time*1.1+p.seed;
-    const tx=x*scale+cos(wave)*.95,ty=(y*ct-p.z*st)*scale+sin(wave)*.95;
-    p.x=tx*m+(1-m)*p.fromX+(scatter ? scatter*p.c*cos(p.a+m*2) : 0);
-    p.y=ty*m+(1-m)*p.fromY+(scatter ? scatter*p.c*sin(p.a+m*2) : 0);
-    const px=w*.5+p.x,py=h*.53+p.y;
-    const dx=px-mx,dy=py-my;
-    const dist2=dx*dx+dy*dy;
+  const outer=.54*time, inner=-.84*time;
+  const co=cos(outer),so=sin(outer),ci=cos(inner),si=sin(inner);
+  for(const p of stars){
+    let u=p.u,v=p.v,z=p.z,pulse=0;
+    let jitter=.72+energy*(1.2+2.6*p.d);
+    if(scene===0){
+      // Positive screen angles turn clockwise. Only the two rings rotate.
+      if(p.b>=.34){
+        const inside=p.b<.65;
+        const c=inside?ci:co,s=inside?si:so;
+        u=p.u*c-p.v*s;v=p.u*s+p.v*c;
+        pulse=.5+.5*cos(p.a*(inside?3:5));
+        jitter*=.42+.65*p.c;
+      }else jitter=.58+energy*.85;
+    }else if(scene===2){
+      // Advect every point along the trefoil before projecting the tube.
+      const phase=p.a+time*.94;
+      const r=.296+.128*cos(3*phase)+p.tubeX;
+      u=size*r*cos(2*phase);v=size*r*sin(2*phase);
+      z=size*(.144*sin(3*phase)+p.tubeZ);
+      pulse=Math.pow(.5+.5*cos(5*p.a),6);
+      jitter*=.56;
+    }else if(scene===4){
+      jitter*=.82;
+    }else{
+      jitter*=Math.min(1,w/500)*(.52+.63*p.b);
+    }
+    const x=u*cs-v*ss, y=u*ss+v*cs;
+    const depth=(y*st+z*ct)/h, scale=scene===4?1:1/(1-.46*depth);
+    const wave=drift*(.92+p.b*.6)+p.seed;
+    const tx=x*scale+cos(wave)*jitter,ty=(y*ct-z*st)*scale+sin(wave*1.19)*jitter;
+    p.x=tx*m+(1-m)*p.fromX+(scatter?scatter*p.c*cos(p.a+m*2):0);
+    p.y=ty*m+(1-m)*p.fromY+(scatter?scatter*p.c*sin(p.a+m*2):0);
+    const px=ox+p.x,py=oy+p.y;
+    const dx=px-mx,dy=py-my,dist2=dx*dx+dy*dy;
     let force=0;
     if(dist2<radius*radius){
       const distance=Math.sqrt(dist2)+.01;
       force=(radius-distance)*(.6+.52*p.b)/distance;
     }
-    const ease=force ? .28 : .15;
+    const ease=force ? .31 : .15;
     p.dx+=(dx*force-p.dx)*ease;
     p.dy+=(dy*force-p.dy)*ease;
-    const size=dot*(.64+.64*p.d)*scale;
+    let bright=.58+.15*sin(wave+p.a)+depth*.59;
+    let d=dot*(.66+.56*p.d)*scale;
+    if(scene===4){
+      bright*=.76-.4*p.c;
+      d*=.46+.5*p.b;
+      if(p.d>.979){d*=1.75;bright*=2}
+    }else if(scene===2 || scene===0 && p.b>=.34){
+      bright*=.49+.94*pulse;
+      d*=.82+.46*pulse;
+    }
     ctx.fillStyle=palette[Math.min(3,Math.max(0,Math.floor(4*p.shade+depth)))];
-    ctx.globalAlpha=Math.max(.22,Math.min(.93,.64+.19*sin(wave+p.a)+depth*.64));
-    ctx.fillRect(px+p.dx,py+p.dy,size,size);
+    ctx.globalAlpha=Math.max(.06,Math.min(.98,bright));
+    ctx.fillRect(px+p.dx,py+p.dy,d,d);
   }
   ctx.globalCompositeOperation='source-over';
   ctx.globalAlpha=1;
 }
-function select(step) {
-  for (const p of stars){p.fromX=p.x;p.fromY=p.y}
+function showProgress(now){
+  const position=elapsed+(started===null?0:Math.max(0,now-started));
+  bars[scene].style.transform='scaleX('+Math.min(1,position/duration)+')';
+}
+function select(step){
+  for(const p of stars){p.fromX=p.x;p.fromY=p.y}
   scene=(scene+step+scenes.length)%scenes.length;
+  elapsed=0;started=null;
   blend=running?0:1;
-  resetTimer();
   const [tag,title,description]=scenes[scene];
   document.querySelector('#tag').textContent=tag;
   document.querySelector('#counter').textContent='0'+(scene+1)+' / 05';
-  document.querySelector('h1').textContent=title;
+  const heading=document.querySelector('h1');
+  heading.textContent=title;
+  heading.classList.toggle('song',scene===1||scene===3);
   document.querySelector('p').textContent=description;
-  document.querySelector('footer').style.setProperty('--progress',(scene+1)*20+'%');
   canvas.setAttribute('aria-label',title+'粒子图');
-  targets(); draw();
+  bars.forEach((bar,i)=>bar.style.transform=i<scene?'scaleX(1)':'scaleX(0)');
+  targets();schedule();draw();
 }
 function animate(now) {
-  if (!running || !visible || document.hidden){frame=0;last=0;return}
-  frame=requestAnimationFrame(animate);
-  if(now-last<30) return;
+  frame=0;
+  if(!visible||document.hidden)return;
+  const active=running||!reduced.matches||pointerActive;
+  if(active)frame=requestAnimationFrame(animate);
+  if(active && last && now-last<(running||pointerActive?30:48))return;
   const dt=last?Math.max(0,(now-last)/1000):0;
-  last=now;time+=Math.min(dt,.24);blend=Math.min(1,blend+dt/1.45);
+  last=now;
+  if(running)time+=Math.min(dt,.16);
+  // The little independent drift stays alive while the larger paths are paused.
+  if(running||!reduced.matches) drift+=Math.min(dt,.16)*(running?2.3:1);
+  energy+=((running?1:0)-energy)*Math.min(1,dt*6);
+  if(started!==null){
+    blend=Math.max(blend,Math.min(1,(elapsed+Math.max(0,now-started))/1380));
+    showProgress(now);
+  }
   draw();
 }
-// Keep the slideshow on wall time, independent of the device's draw rate.
-function resetTimer(){
-  clearTimeout(timer);
-  if (visible && running && !document.hidden) {
-    timer=setTimeout(()=>select(1),8000);
-  }
-}
 function schedule(){
-  resetTimer();
-  if(visible && running && !document.hidden){
+  clearTimeout(timer);
+  const now=performance.now();
+  if(started!==null)elapsed+=Math.max(0,now-started);
+  started=null;
+  if(visible&&!document.hidden){
+    if(running){
+      started=now;
+      timer=setTimeout(()=>select(1),Math.max(0,duration-elapsed));
+    }
+    showProgress(now);
     if(!frame) frame=requestAnimationFrame(animate);
-  } else {
+  }else{
     cancelAnimationFrame(frame);
     frame=last=0;
   }
@@ -213,11 +334,7 @@ function setPlaying(on){
   running=on;
   pause.setAttribute('aria-label',on?'暂停轮播':'播放轮播');
   document.querySelector('#play').setAttribute('d',on?'M9 5v14M15 5v14':'M7 5l11 7-11 7Z');
-  if(!on){
-    blend=1;
-    for (const p of stars) p.dx=p.dy=0;
-    draw();
-  }
+  if(!on)blend=1;
   schedule();
 }
 function resize(){
@@ -231,24 +348,33 @@ function resize(){
 prev.onclick=()=>select(-1);
 next.onclick=()=>select(1);
 pause.onclick=()=>setPlaying(!running);
+let pointerActive=false;
 function point(e) {
-  if (!running) return;
   const rect=canvas.getBoundingClientRect();
   mx=e.clientX-rect.left; my=e.clientY-rect.top;
+  pointerActive=true;
+  if(!frame)frame=requestAnimationFrame(animate);
 }
 canvas.onpointermove=canvas.onpointerdown=point;
-canvas.onpointerleave=canvas.onpointercancel=()=>{mx=my=-1000};
-canvas.onpointerup=e=>{if(e.pointerType!=='mouse')canvas.onpointerleave()};
+function release(){
+  mx=my=-1000;pointerActive=false;
+  if(reduced.matches&&!running){
+    for(const p of stars)p.dx=p.dy=0;
+    draw();
+  }
+}
+canvas.onpointerleave=canvas.onpointercancel=release;
+canvas.onpointerup=e=>{if(e.pointerType!=='mouse')release()};
 document.addEventListener('visibilitychange',schedule);
 reduced.addEventListener('change',()=>setPlaying(!reduced.matches));
 resize();
 setPlaying(running);
 new ResizeObserver(resize).observe(canvas);
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(canvas);
-document.fonts.load('700 184px LocalHan','红色太阳白虹贯日').then(()=>{
+document.fonts.load('700 184px SunSong','红色太阳白虹贯日').then(()=>{
   for (const name of ['红色太阳','白虹贯日']) sampleText(name);
   if(scene===1||scene===3){targets(); draw()}
-}).catch(()=>{ /* Use the browser's Chinese fallback font. */ });
+}).catch(()=>{ /* Use the device's Song font if the bundled subset is unavailable. */ });
 </script>
 </body>
 </html>
