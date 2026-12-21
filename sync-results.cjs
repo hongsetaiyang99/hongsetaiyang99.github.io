@@ -1,6 +1,6 @@
 'use strict';
 const fs = require('node:fs');
-const {feedRoot,readRecords,parseTSL,applyWiki} = require('./feed.js');
+const {groupNames,matchKey,sourceKey,feedRoot,readRecords,parseTSL,applyWiki} = require('./feed.js');
 
 // Run in a browser so that the site's local dates and rendered tables are available.
 function extractWiki() {
@@ -17,7 +17,7 @@ function parseWiki(raw,name) {
   const number = value=>Number(value?.replaceAll(',','').replace('−','-').trim() || NaN);
   const elo = number(raw.elo);
   const counts = raw.results?.split('/').map(number);
-  if (raw.name!==name || !Number.isInteger(elo) || elo<=0 || counts?.length!==3 ||
+  if (raw.name?.replace(/[\u200b\ufeff]/g,'').trim()!==name || !Number.isInteger(elo) || elo<=0 || counts?.length!==3 ||
       !counts.every(v=>Number.isInteger(v)&&v>=0) || !raw.games.length) throw Error('Incomplete Wiki profile');
   const total = counts.reduce((a,b)=>a+b,0);
   const rows = raw.games.map(([date,,score,opponent,rating,change])=>{
@@ -62,7 +62,8 @@ async function sync() {
   }
   let failures=0;
   try {
-    for (const [group,key,source,name] of [['main','matches','sources','红色太阳'],['branch','branchMatches','branchSources','白虹贯日']]) {
+    for (const [group,name] of Object.entries(groupNames)) {
+      const key=matchKey(group),source=sourceKey(group);
       const url=data[source].wiki;
       const id=url.split('/').pop();
       const stats=data.ratings[group] ??= {};
@@ -88,7 +89,7 @@ async function sync() {
       } catch (err) { failures++; console.warn('::warning::'+name+' Wiki: '+err.message); }
     }
   } finally { await browser?.close(); }
-  if (failures===4) throw Error('No sources available');
+  if (failures===2*Object.keys(groupNames).length) throw Error('No sources available');
   fs.writeFileSync('records.js',Object.entries(data).map(([k,v])=>'const '+k+' = '+JSON.stringify(v)+';').join('\n')+'\n');
 }
 if (require.main===module) sync().catch(err=>{console.error(err);process.exitCode=1;});

@@ -8,9 +8,10 @@
 
 | 想了解什么 | 去哪里看 |
 | --- | --- |
-| 两个集团的战绩和等级 | [红色太阳](https://hongsetaiyang99.github.io/corporation.html) · [白虹贯日](https://hongsetaiyang99.github.io/branch.html) |
+| 主团与分团的战绩和等级 | [红色太阳](https://hongsetaiyang99.github.io/corporation.html) · [白虹贯日](https://hongsetaiyang99.github.io/branch.html) |
 | 圣物怎样从行星运回集团 | [白星入门](https://hongsetaiyang99.github.io/guide.html) |
 | 舰船从 1 级到 7 级的外形、成本和性能 | [舰队图鉴](https://hongsetaiyang99.github.io/fleet.html) |
+| 更多集团档案 | [小红色太阳](https://hongsetaiyang99.github.io/little.html) · [神圣群星帝国](https://hongsetaiyang99.github.io/empire.html) · [红色太阳·红活团](https://hongsetaiyang99.github.io/event.html) |
 | 对手、比分和 Elo 变化 | [白星战报](https://hongsetaiyang99.github.io/archive.html) |
 | 团员自己的故事和讨论 | [团刊](https://hongsetaiyang99.github.io/journal.html) |
 
@@ -63,8 +64,8 @@ git diff --check
 
 ## 战报从哪里来
 
-[TSL](https://ws.tsl.rocks/) 提供比分、常规和竞技评分、白星加成。[Hades’ Star Wiki](https://hadesstar.wiki/) 提供集团及对手 Elo 和单场变化。两个来源收录时间可能不同，新比分有时会先于 Elo 出现。
+[TSL](https://ws.tsl.rocks/) 提供比分、常规和竞技评分、白星加成。[Hades’ Star Wiki](https://hadesstar.wiki/) 提供集团及对手 Elo 和单场变化。TSL 和 Wiki 的 Elo 初始分分别为 1,200 和 1,500。两个来源收录时间可能不同，新比分有时会先于 Elo 出现。
 
-[同步任务](.github/workflows/results.yml) 按每五分钟一次的计划检查数据，有变化时更新 `records.js`。实际时间取决于任务排队和数据源。首页、集团档案、分团和战报页在前台显示时每分钟检查一次更新。团刊文章保留撰稿时的数字。
+[同步任务](.github/workflows/results.yml) 按每五分钟一次的计划检查数据，有变化时更新 `records.js`。实际时间取决于任务排队和数据源。首页、五个集团档案和战报页在前台显示时每分钟检查一次更新。团刊文章保留撰稿时的数字。
 
-维护同步逻辑时，用 Node.js 运行 `node --test tests/scores.test.cjs`。在本地服务器上打开 [手机布局检查](http://localhost:8000/tests/layout.html) 可以查看不同宽度下的指南、舰船和星图。
+维护同步逻辑时，用 Node.js 运行 `node --test tests/scores.test.cjs`。在本地服务器上打开 [手机布局检查](http://localhost:8000/tests/layout.html) 可以查看不同宽度下的指南、舰船、星图和战报。

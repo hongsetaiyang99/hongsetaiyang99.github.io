@@ -1,6 +1,9 @@
 'use strict';
 // TSL's public source files include the complete history, bonus and both TSL ratings.
 const feedRoot = 'https://raw.githubusercontent.com/CapricanDRJ/HadesStarCommunityData/main/content/corp/';
+const groupNames = {main:'红色太阳',branch:'白虹贯日',empire:'神圣群星帝国',little:'小红色太阳',event:'红色太阳·红活团'};
+const matchKey = key=>key==='main'?'matches':key+'Matches';
+const sourceKey = key=>key==='main'?'sources':key+'Sources';
 function readRecords(text) {
   return Object.fromEntries([...text.matchAll(/^const (\w+) = (.*);$/gm)].map(m=>[m[1],JSON.parse(m[2])]));
 }
@@ -30,11 +33,17 @@ function parseTSL(markdown,id,base) {
     [m[1].replaceAll('/','-'),m[4].replace(/\\(.)/g,'$1'),Number(m[2]),Number(m[3]),null,null,'tsl']);
   if (!rows.length || count!==rows.length || rows.length<base.length) throw Error('Incomplete TSL history');
   const {pairs} = pairGames(rows,base);
+  // A profile without wins may omit the streak field entirely.
+  let streak=0, longest=0;
+  for (const row of rows) {
+    streak=row[2]>row[3] ? streak+1 : 0;
+    longest=Math.max(longest,streak);
+  }
   const stats = {
     regular: Number(markdown.match(/^\| ELO Regular \| ([\d,]+)/m)?.[1].replaceAll(',','')),
     competitive: Number(markdown.match(/^\| ELO Competitive \| ([\d,]+)/m)?.[1].replaceAll(',','')),
     bonus: Number(markdown.match(/^### Whitestar Bonus .*?(\d+)%/m)?.[1]),
-    streak: Number(markdown.match(/^\| Streak Record \| (\d+)/m)?.[1])
+    streak: Number(markdown.match(/^\| Streak Record \| (\d+)/m)?.[1] ?? longest)
   };
   if (!Object.values(stats).every(Number.isFinite)) throw Error('Missing TSL statistics');
   // Retain historical date links and any previously verified Wiki ratings.
@@ -54,4 +63,4 @@ function applyWiki(base, wiki) {
   }
   return merged;
 }
-if (typeof module !== 'undefined') module.exports = {feedRoot,readRecords,parseTSL,applyWiki,sameGame};
+if (typeof module !== 'undefined') module.exports = {groupNames,matchKey,sourceKey,feedRoot,readRecords,parseTSL,applyWiki,sameGame};

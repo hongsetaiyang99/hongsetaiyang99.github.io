@@ -3,26 +3,41 @@
 const $ = (selector, scope = document) => scope.querySelector(selector);
 const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
 
-const sourceLinks = {...sources, branchWiki:branchSources.wiki, branchTsl:branchSources.tsl};
-$$('[data-source]').forEach(link => { link.href = sourceLinks[link.dataset.source]; });
-
 const navToggle = $('.menubtn');
 const navigation = $('#main-nav');
+const menus=$$('details',navigation);
+function closeMenus(except) {
+  for (const menu of menus) if (menu!==except) menu.open=false;
+}
 function toggleMenu(open) {
+  if (!open) closeMenus();
   navigation.classList.toggle('open', open);
   navToggle.setAttribute('aria-expanded', String(open));
   navToggle.setAttribute('aria-label', open ? '关闭导航' : '打开导航');
   $('use', navToggle).setAttribute('href', open ? '#i-close' : '#i-menu');
 }
 navToggle.addEventListener('click', () => toggleMenu(!navigation.classList.contains('open')));
-navigation.addEventListener('click', () => toggleMenu(false));
+navigation.addEventListener('click', event => {
+  if (event.target.closest('a')) toggleMenu(false);
+  else closeMenus(event.target.closest('details'));
+});
+navigation.addEventListener('focusout', event => {
+  if (!navigation.contains(event.relatedTarget)) closeMenus();
+});
 document.addEventListener('keydown', event => {
+  const expanded=menus.find(menu=>menu.open);
+  if (event.key === 'Escape' && expanded) {
+    expanded.open=false;
+    $('summary',expanded).focus();
+    return;
+  }
   if (event.key === 'Escape' && navigation.classList.contains('open')) {
     toggleMenu(false);
     navToggle.focus();
   }
 });
 document.addEventListener('click', event => {
+  if (!navigation.contains(event.target)) closeMenus();
   if (navigation.classList.contains('open') && !event.target.closest('.topbar')) toggleMenu(false);
 });
 function markSelection(buttons, selected) {
@@ -81,16 +96,21 @@ $('#copy-name')?.addEventListener('click', async () => {
   $('#copy-status').textContent = copied ? '已复制「红色太阳」，可在游戏中粘贴。' : '名称已选中，请使用系统的复制功能。';
 });
 
-const corporations = {
-  main:{name:'红色太阳', matches, sources},
-  branch:{name:'白虹贯日', matches:branchMatches, sources:branchSources}
-};
+const initialData={matches,sources,branchMatches,branchSources,empireMatches,empireSources,
+  littleMatches,littleSources,eventMatches,eventSources};
+const corporations=Object.fromEntries(Object.entries(groupNames).map(([key,name])=>[key,{
+  name,matches:initialData[matchKey(key)],sources:initialData[sourceKey(key)],stats:ratings[key]||{}
+}]));
 const archiveParams = new URLSearchParams(location.search);
 const pageName=document.body.dataset.page;
-let corpKey = pageName==='branch' || (pageName==='archive' && archiveParams.get('corp')==='branch') ? 'branch' : 'main';
-for (const [key,corp] of Object.entries(corporations)) {
-  corp.stats=typeof ratings==='undefined' ? {} : ratings[key] || {};
+const requestedGroup=pageName==='archive' ? archiveParams.get('corp') : pageName;
+let corpKey=Object.hasOwn(corporations,requestedGroup) ? requestedGroup : 'main';
+function showSources() {
+  const corp=corporations[corpKey];
+  $$('[data-source]').forEach(link => { link.href = corp.sources[link.dataset.source]; });
+  $('#source-title').textContent=corp.name+' · 数据来源';
 }
+showSources();
 const formatNumber = value => value==null ? '—' : value.toLocaleString('en-US');
 const signed = n=>n>0 ? '+'+n : String(n);
 function ratingLine(row) {
@@ -119,7 +139,7 @@ function openMatch(record) {
   $('#match-own').textContent = corporations[corpKey].name;
   $('#match-rival').textContent = opponent;
   $('#match-score').replaceChildren(element('span',own),element('small','圣物比分'),element('span',rival));
-  $('#score-share').style.width = ((own + rival) ? own / (own + rival) * 100 : 0) + '%';
+  $('#score-share').style.width = ((own + rival) ? own / (own + rival) * 100 : 50) + '%';
   const sourceName = source === 'wiki' ? 'Hades’ Star Wiki' : 'TSL 战史';
   const facts = elo == null ? [['Wiki Elo',ratingLine(record)]] : [['对手 Elo',formatNumber(elo)],['我方 Elo 变化',signed(delta)]];
   facts.push(['记录来源',sourceName]);
@@ -137,7 +157,7 @@ function matchRow(record) {
   const score = element('td',undefined,'match-score-cell');
   score.append(String(own),element('span',' : '),String(rival));
   const status = element('td');
-  status.append(element('span',own === rival ? '平局' : own > rival ? '胜利' : '失利', own > rival ? 'outcome' : 'outcome loss'));
+  status.append(element('span',own === rival ? '平局' : own > rival ? '胜利' : '失利', own === rival ? 'outcome draw' : own > rival ? 'outcome' : 'outcome loss'));
   const cell = element('td');
   const details = element('button',undefined,'row-detail');
   details.type = 'button';
@@ -157,7 +177,7 @@ function renderArchive() {
   const term = $('#opponent').value.trim().toLocaleLowerCase();
   const month = $('#month').value;
   const filtered = corporations[corpKey].matches.filter(([date,opponent,own,rival]) => {
-    const correctOutcome = outcome === 'all' || (outcome === 'win' ? own > rival : own < rival);
+    const correctOutcome = outcome === 'all' || (outcome === 'win' ? own > rival : outcome === 'draw' ? own === rival : own < rival);
     return correctOutcome && date.startsWith(month) && opponent.toLocaleLowerCase().includes(term);
   });
   const pages = Math.ceil(filtered.length / pageSize);
@@ -206,6 +226,7 @@ function setupArchive() {
     const wins = rows.filter(row => row[2] > row[3]).length;
     const losses = rows.filter(row => row[2] < row[3]).length;
     $('#archive-corp-name').textContent = corp.name;
+    $('#archive-corp-name').href=corpKey==='main'?'corporation.html':corpKey+'.html';
     $('#archive-cutoff').textContent = rows[0][0].replaceAll('-','.');
     $('#stat-games').textContent = rows.length;
     $('#stat-wins').textContent = wins;
@@ -228,7 +249,9 @@ function setupArchive() {
     $('#opponent').value = '';
     const nextUrl = new URL(location.href);
     nextUrl.search = '';
-    if (corpKey === 'branch') nextUrl.searchParams.set('corp','branch');
+    if (corpKey !== 'main') nextUrl.searchParams.set('corp',corpKey);
+    pendingLink=false;
+    showSources();
     history.replaceState(null,'',nextUrl);
     showCorporation();
   }));
@@ -288,9 +311,9 @@ function updateScorePanels() {
     const losses=list.filter(r=>r[2]<r[3]).length;
     return {wins,losses,rate:Math.round(100*wins/list.length),draws:list.length-wins-losses};
   }
-  function matchLink(row,branch) {
+  function matchLink(row,key) {
     const q=new URLSearchParams({match:row[0],opponent:row[1]});
-    if (branch) q.set('corp','branch');
+    if (key && key!=='main') q.set('corp',key);
     return 'archive.html?'+q;
   }
   const m=totals(rows);
@@ -304,12 +327,13 @@ function updateScorePanels() {
     $('.recent-section .section-head a').textContent='全部 '+rows.length+' 场战报';
     list.replaceChildren(...rows.slice(0,3).map(r=>{
       const a=element('a',undefined,'recent-row'); a.href=matchLink(r,false);
-      a.append(element('time',r[0].replaceAll('-','.')),element('strong',r[1]),element('b',r[2]+' : '+r[3]),element('span',r[2]===r[3]?'平局':r[2]>r[3]?'胜利':'失利','outcome '+(r[2]<r[3]?'loss':'win')));
+      a.append(element('time',r[0].replaceAll('-','.')),element('strong',r[1]),element('b',r[2]+' : '+r[3]),element('span',r[2]===r[3]?'平局':r[2]>r[3]?'胜利':'失利','outcome '+(r[2]<r[3]?'loss':r[2]===r[3]?'draw':'win')));
       $('strong',a).append(element('small',ratingLine(r),'match-rating'));
       return a;
     }));
   }
-  const branch=corporations.branch.matches, last=branch[0], b=totals(branch);
+  const profile=$('.branch-score') ? corporations[corpKey] : corporations.branch;
+  const branch=profile.matches, last=branch[0], b=totals(branch);
   const summary=$('.branch-summary');
   if (summary) {
     $('small',summary).textContent='最近完场 '+last[0];
@@ -327,20 +351,20 @@ function updateScorePanels() {
     const recent=branch.slice(0,5), form=totals(recent);
     $('.identity-grid .lead').textContent='近 '+recent.length+' 场 · '+form.wins+' 胜 '+form.losses+' 负 '+form.draws+' 平';
     $('.branch-score .match-rating').textContent=ratingLine(last);
-    $('.branch-metrics p').textContent='白虹贯日 · 最近完场 '+last[0];
+    $('.branch-metrics p').textContent=profile.name+' · 最近完场 '+last[0];
     const counts=$$('.branch-metric-row b');
     [branch.length,b.wins,b.rate+'%',formatNumber(wiki?.elo)].forEach((v,i)=>counts[i].textContent=v);
     $$('.branch-metric-row span')[1].textContent='胜场 · '+b.losses+' 负 '+b.draws+' 平';
-    $('.identity-grid a[href="archive.html?corp=branch"]').textContent='浏览全部 '+branch.length+' 场分团战报';
-    $('.branch-score h3').textContent='白虹贯日 对阵 '+last[1];
+    $('.identity-grid a.underlink').textContent='浏览全部 '+branch.length+' 场战报';
+    $('.branch-score h3').textContent=profile.name+' 对阵 '+last[1];
     $('.branch-score b').textContent=last[2]+' : '+last[3];
     $('.branch-score time').textContent=last[0];
-    $('.branch-score a').href=matchLink(last,true);
+    $('.branch-score a').href=matchLink(last,corpKey);
   }
 }
-if (['index','corporation','branch','archive'].includes(pageName)) {
+if (['index','corporation','archive'].includes(pageName) || $('.branch-score')) {
   const checks={};
-  let syncing=false;
+  const syncing=new Set();
   function status() {
     const el=$('#sync-status');
     if (!el) return;
@@ -355,17 +379,18 @@ if (['index','corporation','branch','archive'].includes(pageName)) {
     return res.text();
   }
   async function refresh() {
-    if (syncing || document.hidden) return;
-    syncing=true;
+    const group=corpKey;
+    if (syncing.has(group) || document.hidden) return;
+    syncing.add(group);
     try {
       const snapshot=read('records.js').then(readRecords).catch(()=>null);
-      const entries=Object.entries(corporations).filter(([key])=>pageName!=='branch'||key==='branch');
+      const entries=Object.entries(corporations).filter(([key])=>key===group || (key==='branch' && $('.branch-summary')));
       let changed=false;
       await Promise.all(entries.map(async ([key,corp])=>{
         const id=corp.sources.wiki.split('/').pop();
         const [data,md]=await Promise.all([snapshot,read(feedRoot+id+'/index.md').catch(()=>null)]);
         const before=JSON.stringify([corp.matches,corp.stats]);
-        const cached=data?.[key==='main'?'matches':'branchMatches'];
+        const cached=data?.[matchKey(key)];
         const next=data?.ratings?.[key];
         if (Array.isArray(cached) && cached.length && next?.wiki && next.wiki.total>=(corp.stats.wiki?.total||0)) {
           if (cached.length>=corp.matches.length) {
@@ -390,9 +415,9 @@ if (['index','corporation','branch','archive'].includes(pageName)) {
         updateScorePanels();
         document.dispatchEvent(new Event('scores-updated'));
       }
-    } finally { syncing=false; status(); }
+    } finally { syncing.delete(group); status(); }
   }
-  $$('.corp-picker button').forEach(btn=>btn.addEventListener('click',status));
+  $$('.corp-picker button').forEach(btn=>btn.addEventListener('click',()=>{status();refresh();}));
   updateScorePanels(); status(); refresh();
   setInterval(refresh,60000);
   document.addEventListener('visibilitychange',()=>{if (!document.hidden) refresh();});

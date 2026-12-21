@@ -14,9 +14,12 @@ PAGES = {
     "index": ("首页", "", "同赴白星，并肩归航。认识红色太阳，探索舰队与白星战史。"),
     "corporation": ("集团档案", "CORPORATION PROFILE", "认出我们的星徽，翻开红色太阳一路航行留下的公开战史。"),
     "branch": ("白虹贯日", "AFFILIATED CORPORATION", "红色太阳分团的白星档案。查看集团成绩、代表性对局和完整战报。"),
+    "empire": ("神圣群星帝国", "HOLY STELLAR EMPIRE", "2026 年 6 月 25 日，天津八开拓者创立了神圣群星帝国。次月，帝国迎来了第一场有记录的白星。"),
+    "little": ("小红色太阳", "LITTLE RED SUN", "2021 年下半年，TaoTao 创办了小红色太阳。这是我们最早的小团。"),
+    "event": ("红色太阳·红活团", "RED STAR EVENTS", "红活团最初是为了方便大家一起参加红星活动而成立的。我们平时把这项活动简称为「红活」。"),
     "fleet": ("舰队图鉴", "FLEET HANGAR", "从 1 级到 7 级，查看三种舰船的外形、升级费用和各项性能。"),
     "guide": ("白星入门", "WHITE STAR FIELD GUIDE", "跟随一份圣物，从小行星带出发，最终穿过星门。"),
-    "archive": ("白星战报", "WHITE STAR ARCHIVE", "按对手、月份或胜负翻查红色太阳的白星记录。"),
+    "archive": ("白星战报", "WHITE STAR ARCHIVE", "选择集团，按月份、对手或战果查找白星记录。"),
     "history": ("集团简史","CORPORATION HISTORY","从创团时的几位舰长，到主团与分团并肩航行。以下记事据团内成员回忆整理。"),
     "journal": ("团刊","CORPORATION JOURNAL","红色太阳成员写下的游戏随笔与观察。"),
     "review-2026": ("回顾 2026", "YEAR IN REVIEW", "从年初的 8 级到年底的 12 级，回看红色太阳与白虹贯日的白星、红活和量子星。"),
@@ -26,6 +29,34 @@ PAGES = {
     "member": ("成员档案","CREW PROFILE","红色太阳集团贡献成员档案"),
     "join": ("加入集团", "JOIN RED SUN", "在 Hades’ Star 中找到红色太阳，与舰队同赴下一场白星。"),
 }
+PROFILES = {
+    "branch": ("白虹的航迹", "白虹贯日是红色太阳的分团。公开战史从 2026 年 7 月 1 日开始，那天分团以 19 比 12 战胜「红日初升，其道大光」。"),
+    "little": ("最早的小团", "小红色太阳成立得早，公开战报却要从 2024 年翻起。那年 1 月，我们第一次在记录里见到它，对手是 korea。到了 8 月，小团又遇上了逐光起航。2026 年 9 月，TaoTao 收回了小红色太阳。"),
+    "empire": ("从首胜到四连胜", "首战对阵新星工程分团，帝国以 19 比 0 拿下了开门红。下一场却以 2 比 29 负于 Ainz ooal gown。接下来，帝国从对阵青鸾殿的那一场开始，一连赢了四场，直到与共联·世界打成平局。"),
+    "event": ("红活之外的六连胜", "2026 年 8 月 17 日，斩锋（歼灭的小号）和乌拉尔军区（EF-2 的小号）一起成立了红活团。六天后，红活团就在白星里以 35 比 3 战胜烽烟与黎明。到 9 月 19 日，六战全胜，累计带回 197 份圣物，对手合计带回 22 份。能打出这么大的分差，离不开 EF-2 和他众多小号的鼎力支持。"),
+}
+
+def navigation(current):
+    def link(slug, label=None):
+        active = ' aria-current="page"' if slug == current else ''
+        return f'<a href="{slug}.html"{active}>{label or PAGES[slug][0]}</a>'
+    def menu(title, keys):
+        active = ' class="active"' if current in keys else ''
+        items = ''.join(link(k, "红色太阳" if k == "corporation" else None) for k in keys)
+        return f'<details{active}><summary>{title}</summary><div>{items}</div></details>'
+    return ''.join([link("index"), menu("集团档案", ["corporation", *PROFILES]),
+                    link("fleet"), link("guide"), link("archive"),
+                    menu("团内故事", ["history", "journal", "members"])])
+
+def body(key):
+    if key not in PROFILES:
+        return read("home" if key == "index" else key)
+    title, story = PROFILES[key]
+    name, english, _ = PAGES[key]
+    return (read("branch").replace("@@CORP@@", key).replace("@@GROUP@@", name)
+            .replace("@@PROFILE_TITLE@@", title).replace("@@PROFILE_STORY@@", story)
+            .replace("@@PROFILE_TAG@@", "WHITE RAINBOW" if key == "branch" else english))
+
 SHIPS = [
     ("battleship", "战列舰", "护航", "细长中脊与向两侧展开的尾翼", "沿舰身中央的两道长槽一直延伸至宽尾，两侧护板向外展开。它是三艘船里最长的一艘。", "对方舰船逼近运输航线时，战列舰可以掩护装载点。队友需要知道你能守住哪一段航程，以及何时必须离开。", "保护运输航线", "i-ship"),
     ("miner", "采矿舰", "采集", "双叉舰首与深色圆舱", "从深色圆舱往前看，两侧是分开的叉形结构，中间由一块短桥连接。舰体短而紧凑，两条叉臂之间留有明显缺口。", "采矿舰从小行星带收集氢，再把氢送往行星，加快圣物生成。哪颗行星能持续收到补给，会影响运输舰的下一站。", "把氢送往行星", "i-mine"),
@@ -167,19 +198,13 @@ def main():
     records_text = (OUT / "records.js").read_text().splitlines()[0]
     records = json.loads(records_text.removeprefix("const matches = ").removesuffix(";"))
     for key, (name, english, description) in PAGES.items():
-        nav = []
         current = "journal" if key in ARTICLES else "members" if key == "member" else key
-        for slug, (label, _, _) in PAGES.items():
-            if slug in ARTICLES or slug in ("join", "member"):
-                continue
-            active = ' aria-current="page"' if current == slug else ""
-            nav.append(f'<a href="{slug}.html"{active}>{label}</a>')
         title = ("红色太阳 RED SUN" if key == "index" else name + " · 红色太阳") + " | Hades’ Star"
         values = {
             "TITLE": title, "DESCRIPTION": description, "PAGE": key, "FILE": "" if key == "index" else key+".html",
-            "NAV": "".join(nav), "JOINCURRENT": 'aria-current="page"' if key == "join" else "",
+            "NAV": navigation(current), "JOINCURRENT": 'aria-current="page"' if key == "join" else "",
             "PRELOAD": '<link rel="preload" as="image" href="assets/battleship-restored.webp">' if key == "index" else "",
-            "CONTENT": read("home" if key == "index" else key),
+            "CONTENT": body(key),
             "PAGE_HERO": mast(key,name,english,description), "HERO":read("hero"), "JOIN_BAND":read("join-band"),
             "MAIN_LEVEL":levels(12,7,5), "BRANCH_LEVEL":levels(10,5,4),
             "SHIP_CARDS": '<div class="ship-cards">' + "".join(map(card,SHIPS)) + "</div>",
