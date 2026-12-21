@@ -3,3 +3,10 @@
 @@SHIP_ENTRIES@@
 </div></section>
 <section class="paper section-pad"><div class="wrap"><div class="kicker"><i></i>FLEET OPERATIONS</div><h2>下一站，白星。</h2><p class="body-text">这三种舰船怎样接力，把一份圣物带回集团？</p><a class="underlink" href="guide.html">沿着圣物的路线出发</a></div></section>
+<dialog id="hull-dialog" aria-labelledby="hull-title">
+  <div class="hull-header"><h2 id="hull-title" aria-live="polite"></h2><button data-close aria-label="关闭大图">×</button></div>
+  <div class="hull-zoom"><button aria-label="上一级" data-prev>‹</button><img alt=""><button aria-label="下一级" data-next>›</button></div>
+  <table id="hull-stats" hidden aria-label="舰船参数"></table>
+  <div class="hull-dots" role="group" aria-label="切换等级"></div>
+</dialog>
+<script defer src="hangar.js"></script>
