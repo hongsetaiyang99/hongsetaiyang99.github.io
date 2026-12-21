@@ -192,7 +192,7 @@ def main():
             values["CONTENT"] = values["CONTENT"].replace("@@ACTIVITY_PLOT@@", activity_plot())
         html = layout
         if key == "journal" or key in ARTICLES - {"ideology"}:
-            html = html.replace("</head>", '<link rel="stylesheet" href="journal.css">\n</head>')
+            html = html.replace("</head>", '<link rel="stylesheet" href="journal.css?v=2">\n</head>')
         for placeholder, value in values.items():
             html = html.replace("@@"+placeholder+"@@", value)
         if key in ("fleet", "guide"):
