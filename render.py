@@ -1,6 +1,9 @@
 """Render the public pages from their shared layout and page bodies."""
 from html import escape
 import json
+import re
+import subprocess
+from math import cos, pi
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -16,6 +19,8 @@ PAGES = {
     "archive": ("白星战报", "WHITE STAR ARCHIVE", "按对手、月份或胜负翻查红色太阳的白星记录。"),
     "history": ("集团简史","CORPORATION HISTORY","从创团时的几位舰长，到主团与分团并肩航行。以下记事据团内成员回忆整理。"),
     "journal": ("团刊","CORPORATION JOURNAL","红色太阳成员写下的游戏随笔与观察。"),
+    "review-2026": ("回顾 2026", "YEAR IN REVIEW", "从年初的 8 级到年底的 12 级，回看红色太阳与白虹贯日的白星、红活和量子星。"),
+    "ice-planet": ("量子星的冰行星", "QUANTUM STAR", "冰行星的 80 个神器槽位怎么分？提前商量预留数量，最后 40 分钟开放剩余空位。"),
     "ideology": ("论 Hades’ Star 的意识形态","ESSAY","团刊 · 玩家随笔"),
     "members": ("贡献成员","CREW ARCHIVE","特别鸣谢每一位曾让集团向前航行的成员。点击名字，打开个人档案。"),
     "member": ("成员档案","CREW PROFILE","红色太阳集团贡献成员档案"),
@@ -113,16 +118,61 @@ def mast(key, title, english, description):
     level = {"branch": "@@BRANCH_LEVEL@@", "corporation": "@@MAIN_LEVEL@@"}.get(key, "")
     return f'''<section class="page-mast mast-{key}"><div class="wrap"><a class="breadcrumb" href="index.html">首页</a><span class="crumb-current"> / {title}</span><div class="kicker"><i></i>{english}</div><h1>{title}</h1>{level}<p>{description}</p></div></section>'''
 
+ARTICLES = {"ideology", "review-2026", "ice-planet"}
+
+def typeset(content):
+    """Turn display LaTeX in article templates into offline MathML at build time."""
+    equations = []
+    def convert(match):
+        tex = match.group(1).strip()
+        equations.append(match.group())
+        result = subprocess.run(
+            ["pandoc", "-f", "markdown", "-t", "html5", "--mathml", "--wrap=none", "--fail-if-warnings"],
+            input="$$" + tex + "$$", encoding="utf-8", stdout=subprocess.PIPE, check=True,
+        ).stdout.strip().removeprefix("<p>").removesuffix("</p>")
+        if not result.startswith("<math ") or not result.endswith("</math>"):
+            raise ValueError("Invalid display formula in template")
+        return '<div class="formula">' + result + '</div>'
+
+    page = re.sub(r"\\\[(.*?)\\\]", convert, content, flags=re.S)
+    return page.replace("@@TEX_SOURCE@@", escape("\n".join(equations)))
+
+def activity(t):
+    def peak(x):
+        return max(0, cos(pi*x/6))**4
+    return .10 + .90*peak(t-7) + .55*peak(t-1.5)
+
+def activity_plot():
+    # Each month label sits at the center of its interval.
+    def point(t):
+        return f"{50 + (t-.5)*48:.2f},{228 - 180*activity(t):.2f}"
+    path = "M" + " L".join(point(.5+i/20) for i in range(241))
+    ticks = "".join(f'<text x="{74+48*i}" y="254">{i+1}</text>' for i in range(12))
+    grid = "".join(f'<path d="M50 {y}h576" stroke="#c0c5bf" stroke-dasharray="4 5"/>'
+                   f'<text x="27" y="{y+5}">{value}</text>'
+                   for y, value in [(48,"1"), (138,"0.5"), (228,"0")])
+    return f'''<svg class="activity-plot" role="img" viewBox="0 0 646 271" aria-labelledby="plot-title plot-desc">
+<title id="plot-title">主团一年中的相对活跃度</title>
+<desc id="plot-desc">横轴为一月至十二月。寒假峰值为 0.65，暑假七月达到 1，低谷仍有 0.10。</desc>
+<defs><linearGradient id="sun-fade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b75e30" stop-opacity=".32"/><stop offset="1" stop-color="#b75e30" stop-opacity=".025"/></linearGradient></defs>
+<g fill="#505c62" text-anchor="middle">{grid}{ticks}</g>
+<path d="{path} L626 228 H50 Z" fill="url(#sun-fade)"/>
+<path d="{path}" fill="none" stroke="#992f1b" stroke-width="3.5" stroke-linejoin="round"/>
+<g fill="#992f1b" stroke="#f4f1e9" stroke-width="3"><circle cx="98" cy="111" r="6.5"/><circle cx="362" cy="48" r="6.5"/></g>
+<g fill="#772511" font-weight="700"><text x="61" y="88">寒假 · 0.65</text><text x="362" y="27" text-anchor="middle">暑假 · 1</text></g></svg>'''
+
+
 def main():
     layout = read("layout")
     records_text = (OUT / "records.js").read_text().splitlines()[0]
     records = json.loads(records_text.removeprefix("const matches = ").removesuffix(";"))
     for key, (name, english, description) in PAGES.items():
         nav = []
+        current = "journal" if key in ARTICLES else "members" if key == "member" else key
         for slug, (label, _, _) in PAGES.items():
-            if slug in ("join","member","ideology"):
+            if slug in ARTICLES or slug in ("join", "member"):
                 continue
-            active = ' aria-current="page"' if {"member":"members","ideology":"journal"}.get(key,key) == slug else ""
+            active = ' aria-current="page"' if current == slug else ""
             nav.append(f'<a href="{slug}.html"{active}>{label}</a>')
         title = ("红色太阳 RED SUN" if key == "index" else name + " · 红色太阳") + " | Hades’ Star"
         values = {
@@ -136,7 +186,13 @@ def main():
             "SHIP_ENTRIES": "".join(map(entry,SHIPS)), "RECENT":"".join(map(recent, records[:3])),
             "ARCHIVE_TABLE":read("archive-table").replace("<h2>白星战报</h2>", "<h2>战报检索</h2>"),
         }
+        if key in ARTICLES:
+            values["CONTENT"] = typeset(values["CONTENT"])
+        if key == "review-2026":
+            values["CONTENT"] = values["CONTENT"].replace("@@ACTIVITY_PLOT@@", activity_plot())
         html = layout
+        if key == "journal" or key in ARTICLES - {"ideology"}:
+            html = html.replace("</head>", '<link rel="stylesheet" href="journal.css">\n</head>')
         for placeholder, value in values.items():
             html = html.replace("@@"+placeholder+"@@", value)
         if key in ("fleet", "guide"):

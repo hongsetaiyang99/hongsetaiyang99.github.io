@@ -1,0 +1,46 @@
+/* December issue and article index */
+.journal-entry {margin:0;padding:clamp(28px,4vw,52px) 0;border-bottom:1px solid #bebdb4}
+.journal-entry:first-child {padding-top:0}
+.journal-entry:last-child {border:0;padding-bottom:0}
+.journal-entry h2 {font-size:clamp(25px,3.1vw,40px);line-height:1.32}
+.journal-entry h2 a:hover {color:var(--red)}
+.journal-entry p {max-width:42em}
+.journal-entry .event-date,.dispatch header .event-date {color:#77542b;font-weight:700;letter-spacing:.1em}
+.dispatch {font-size:clamp(16px,1.45vw,18px);overflow-wrap:anywhere}
+.dispatch header {margin:2rem 0 1.5rem;border-bottom:1px solid #bbb9ae}
+.dispatch h1 {margin:.3em 0 .6em;letter-spacing:-.035em}
+.dispatch h2 {font-size:clamp(21px,2.3vw,26px);line-height:1.5;margin:1.8em 0 .65em}
+.dispatch p {line-height:1.95;margin:.9em 0;text-align:justify}
+.dispatch p a {color:#87281c;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.dispatch sup {font:600 .72em var(--mono);vertical-align:super;line-height:0}
+.dispatch .signoff {font-weight:700;color:#282620;margin:1.65em 0}
+.dispatch footer {margin-top:2.3rem;font-size:15px}
+.dispatch footer p {margin:0}
+.dispatch #barrel:target {background:#dbcaa94f}
+.allocation {list-style:none;counter-reset:rule;padding:0;border-block:1px solid #c0bfb4;margin:1.6em 0}
+.allocation li {position:relative;counter-increment:rule;padding:1.3em 0 1.3em clamp(38px,6vw,62px)}
+.allocation li+li {border-top:1px solid #c0bfb4}
+.allocation li::before {content:counter(rule,decimal-leading-zero);font:600 19px/1.55 var(--mono);color:#932b1c;position:absolute;left:0}
+.allocation h3 {margin:0;line-height:1.6;font-size:1.07em}
+.allocation p {margin:.45rem 0 0}
+.season {margin:1.7em 0;padding:clamp(14px,3vw,30px);background:#f3f2ec;border:1px solid #d0cdc1;border-radius:6px}
+.season figcaption {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;font-weight:700}
+.season figcaption small {font-weight:400;color:#65593f;font-size:13px}
+.activity-plot {width:100%;height:auto;margin:1em 0;font-size:16px;font-variant-numeric:tabular-nums}
+.equations {border-block:1px solid #d9d6cb;padding:17px 0;display:grid;gap:15px;grid-template-columns:minmax(0,1fr)}
+.formula {overflow-x:auto;padding:3px 0;color:#1a2931;font-size:clamp(15px,3.9vw,21px)}
+.formula math {margin:auto;min-width:max-content}
+.season p {font-size:.93em;line-height:1.85}
+.season .model-note {font-size:14px;color:#615d52}
+.source-math {border-top:1px solid #d9d6cb;padding-top:12px}
+.source-math summary {cursor:pointer;color:#812a1e;font-size:14px;font-weight:600}
+.source-math pre {margin:12px 0 0;border-radius:4px;padding:12px 14px;background:#12202c;color:#f1e4cb;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 var(--mono)}
+@media(max-width:570px) {
+  .dispatch p {text-align:left}
+  .dispatch header {margin-top:1.4rem}
+  .season {margin-inline:-6px;padding:13px}
+  .activity-plot {font-size:20px}
+  .season figcaption small {width:100%}
+  .formula {font-size:clamp(13px,3.92vw,19px)}
+  .source-math pre {font-size:12px}
+}
