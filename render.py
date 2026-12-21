@@ -142,7 +142,7 @@ def main():
         if key in ("fleet", "guide"):
             html = html.replace("</head>", '<link rel="stylesheet" href="hangar.css">\n</head>')
         if key == "fleet":
-            html = html.replace('href="hangar.css"', 'href="hangar.css?v=3"')
+            html = html.replace('href="hangar.css"', 'href="hangar.css?v=4"')
         if "@@" in html:
             raise ValueError(f"Unresolved content in {key}")
         (OUT / (key+".html")).write_text(html)

@@ -75,7 +75,8 @@
 .hull-compare thead th {background:#192b3c;color:#ecce9d}
 .hull-compare tr th:first-child {text-align:left;position:sticky;left:0;background:#122130;width:165px}
 .hull-compare td {white-space:nowrap}
-.hull-compare tbody tr:hover {background:#203348}
+.hull-compare tbody tr,#hull-stats tr {cursor:default}
+.hull-compare tbody tr:hover,#hull-stats tr:hover {background:#203348}
 .hull-header {position:sticky;top:0;z-index:2;background:#0e1924;border-bottom:1px solid #28394b}
 .hull-detail {display:grid;grid-template-columns:43% minmax(0,1fr)}
 .hull-info {padding:0 18px 16px}
