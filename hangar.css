@@ -1,0 +1,57 @@
+/* Keep the route controls in their own row, even while new images load. */
+@media (max-width:700px) {
+  .route-layout,.phase-panel {display:flex;flex-direction:column;gap:16px;align-items:stretch}
+  .route-buttons {flex:none;position:relative;z-index:1;gap:5px}
+  .route-buttons button {padding:10px 0;min-width:0;min-height:58px}
+  .phase-panel {min-height:0;overflow:hidden;flex:none}
+  .phase-panel img {order:-1;display:block;position:static;width:100%;height:auto;max-height:200px;aspect-ratio:2.35;flex:none;object-fit:contain;margin:0}
+  .phase-panel a {color:#edca96}
+}
+.ship-entry {row-gap:30px}
+.hull-series {grid-column:1/-1;min-width:0}
+.hull-heading,.hull-header {display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.hull-heading {margin-bottom:16px}
+.hull-heading h3 {margin:0;font-size:18px;letter-spacing:.04em}
+.hull-heading small {font-size:13px;color:#a2b3c2}
+.hull-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(8px,1.25vw,20px)}
+.hull-slot,.hull-zoom {
+  background:radial-gradient(ellipse,#28415b80,transparent 73%),linear-gradient(#9ebadc08 1px,transparent 1px) center / 22px 22px,
+  linear-gradient(90deg,#9ebadc08 1px,transparent 1px) center / 22px 22px,#101e2b
+}
+.hull-slot {position:relative;display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;padding:0;min-width:0;border:1px solid #304355;border-radius:5px;color:#d7e4ef;transition:border-color .25s,box-shadow .25s}
+.hull-slot img {width:82%;height:clamp(131px,13.5vw,184px);object-fit:contain;padding:16px 0;transition:transform .3s;filter:drop-shadow(0 5px 6px #0005)}
+.hull-slot span {font:600 12px/36px var(--mono);letter-spacing:.1em;background:#0c1620a6;border-top:1px solid #ffffff12;width:100%;text-align:center}
+.hull-slot.pending {border-style:dashed;color:#98aaba;background:#111d28}
+.pending b {font-size:13px;font-weight:400}
+#hull-dialog {width:min(540px,calc(100% - 24px));color:#e6edf5;background:#0e1924;border:1px solid #445360;border-radius:7px}
+.hull-header {padding:10px 12px 10px 22px}
+.hull-header h2 {margin:0;font-size:21px}
+#hull-dialog button {display:grid;place-items:center;color:inherit;min-width:0;width:42px;height:42px;font:26px/1 var(--mono);background:none;border:1px solid transparent;border-radius:50%}
+#hull-dialog button:disabled {opacity:.3;cursor:default}
+.hull-zoom {display:flex;justify-content:space-between;align-items:center;padding:20px 10px}
+.hull-zoom img {width:55%;height:min(42dvh,315px);object-fit:contain;filter:drop-shadow(0 8px 12px #0005)}
+#hull-dialog .hull-zoom button {font-size:32px;border-color:#526379}
+.hull-dots {display:flex;justify-content:center;gap:clamp(1px,1vw,8px);padding:14px 5px}
+#hull-dialog .hull-dots button {font-size:15px;aspect-ratio:1;height:auto}
+#hull-dialog button[aria-pressed=true] {background:#e3bf88;color:#0e1924}
+#hull-stats {border-collapse:collapse;width:100%}
+#hull-stats[hidden] {display:none}
+#hull-stats :is(th,td) {padding:10px 20px;text-align:left;border-bottom:1px solid #304355}
+@media (hover:hover) {
+  button.hull-slot:hover {border-color:#e3bf88;color:#f2cd93;box-shadow:inset 0 0 30px #aabbcc10}
+  #hull-dialog button:enabled:hover {border-color:#e3bf88}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  button.hull-slot:hover img {transform:translateY(-3px) scale(1.07)}
+}
+@media (max-width:700px) {
+  .ship-entry {row-gap:22px;grid-template-columns:minmax(0,1fr)}
+  .hull-heading {margin-bottom:12px}
+  .hull-heading h3 {font-size:16px}
+  .hull-heading small {font-size:11px}
+  .hull-grid {grid-template-columns:repeat(8,minmax(0,1fr))}
+  .hull-slot {grid-column:span 2}
+  .hull-slot:nth-child(5) {grid-column:2/span 2}
+  .hull-slot img {height:clamp(98px,28vw,150px);padding:12px 0}
+  .hull-slot span {font-size:11px;line-height:30px}
+}

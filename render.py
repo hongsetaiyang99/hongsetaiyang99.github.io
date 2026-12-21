@@ -11,7 +11,7 @@ PAGES = {
     "index": ("首页", "", "同赴白星，并肩归航。认识红色太阳，探索舰队与白星战史。"),
     "corporation": ("集团档案", "CORPORATION PROFILE", "认出我们的星徽，翻开红色太阳一路航行留下的公开战史。"),
     "branch": ("白虹贯日", "AFFILIATED CORPORATION", "红色太阳分团的白星档案。查看集团成绩、代表性对局和完整战报。"),
-    "fleet": ("舰队图鉴", "FLEET HANGAR", "查看集团提供的三张高清舰影，切换俯视原图辨认舰体。"),
+    "fleet": ("舰队图鉴", "FLEET HANGAR", "从 1 级到 7 级，对照三种舰船的俯视图，看看舰体如何随等级变化。"),
     "guide": ("白星入门", "WHITE STAR FIELD GUIDE", "跟随一份圣物，从小行星带出发，最终穿过星门。"),
     "archive": ("白星战报", "WHITE STAR ARCHIVE", "按对手、月份或胜负翻查红色太阳的白星记录。"),
     "history": ("集团简史","CORPORATION HISTORY","从创团时的几位舰长，到主团与分团并肩航行。以下记事据团内成员回忆整理。"),
@@ -36,10 +36,23 @@ def card(ship):
     key, name, role, _, _, _, task, _ = ship
     return f'''<a class="ship-card" href="fleet.html#{key}"><div class="ship-stage"><img loading="lazy" src="assets/{key}-restored.webp" alt="{name}高清舰影"></div><div class="card-copy"><small>{key.upper()}</small><h3>{name}</h3><p>{task}</p></div><span class="card-open" aria-hidden="true">＋</span></a>'''
 
+def hull_series(key, name):
+    label = "战斗舰" if key == "battleship" else name
+    cards = []
+    for level in range(1, 8):
+        tag = f'<span>LV. {level:02}</span>'
+        if key == "transport" and level == 7:
+            cards.append(f'<div class="hull-slot pending" aria-label="运输舰 7 级，待补图"><b>待补图</b>{tag}</div>')
+        else:
+            cards.append(f'<button type="button" class="hull-slot" data-level="{level}" aria-label="放大{label} {level} 级"><img loading="lazy" src="assets/{key}-lv{level}.png" alt="{label} {level} 级">{tag}</button>')
+    return f'''<section class="hull-series" data-series="{key}" data-label="{label}">
+    <div class="hull-heading"><h3>{label} · 1–7 级</h3><small>点击舰船查看大图</small></div>
+    <div class="hull-grid">{''.join(cards)}</div></section>'''
+
 def entry(ship):
     key, name, role, shape, description, job, _, icon = ship
     return f'''<article id="{key}" class="ship-entry"><div class="ship-view" data-ship="{key}" data-name="{name}"><div class="display-strip"><span>{key.upper()}</span><a href="assets/{key}-restored.webp" target="_blank" rel="noopener" aria-label="打开{name}完整高清图">查看完整高清图</a></div><div class="ship-stage"><img loading="lazy" src="assets/{key}-restored.webp" alt="{name}高清舰影"></div><div class="mode-switch" role="group" aria-label="{name}图像版本"><button type="button" data-mode="hd" aria-pressed="true">高清舰影</button><button type="button" data-mode="game" aria-pressed="false">俯视原图</button></div></div>
-    <div class="ship-story"><div class="kicker"><i></i>{key.upper()}</div><h2>{name}</h2><p class="ship-role"><svg class="icon"><use href="#{icon}"/></svg>{role}</p><h3>{shape}</h3><p>{description}</p><h3>白星任务</h3><p>{job}</p></div></article>'''
+    <div class="ship-story"><div class="kicker"><i></i>{key.upper()}</div><h2>{name}</h2><p class="ship-role"><svg class="icon"><use href="#{icon}"/></svg>{role}</p><h3>{shape}</h3><p>{description}</p><h3>白星任务</h3><p>{job}</p></div>{hull_series(key, name)}</article>'''
 
 def recent(record):
     date, opponent, own, rival = record[:4]
@@ -82,6 +95,8 @@ def main():
         html = layout
         for placeholder, value in values.items():
             html = html.replace("@@"+placeholder+"@@", value)
+        if key in ("fleet", "guide"):
+            html = html.replace("</head>", '<link rel="stylesheet" href="hangar.css">\n</head>')
         if "@@" in html:
             raise ValueError(f"Unresolved content in {key}")
         (OUT / (key+".html")).write_text(html)
