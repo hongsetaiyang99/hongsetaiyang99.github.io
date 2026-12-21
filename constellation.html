@@ -49,7 +49,7 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
 <script>
 'use strict';
 const canvas = document.querySelector('canvas');
-const ctx = canvas.getContext('2d');
+const ctx = canvas.getContext('2d', {willReadFrequently:true});
 const [prev, pause, next] = document.querySelectorAll('button');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const {sin,cos,random,PI} = Math, tau = 2*PI;
@@ -66,7 +66,7 @@ const stars = Array.from({length:count},()=>({
   a:random()*tau,b:random(),c:random(),d:random(),seed:random()*tau,
   x:0,y:0,fromX:0,fromY:0,dx:0,dy:0
 }));
-let w=0,h=0,scene=0,time=0,age=0,blend=1,running=!reduced.matches,visible=false,frame=0,last=0;
+let w=0,h=0,scene=0,time=0,timer=0,blend=1,running=!reduced.matches,visible=false,frame=0,last=0;
 let mx=-1000,my=-1000;
 const lettering = {};
 function sampleText(text) {
@@ -92,6 +92,7 @@ function sampleText(text) {
 }
 function targets() {
   const size=Math.min(w*.93,h*.82);
+  if(!size) return;
   const label=scenes[scene][1];
   if((scene===1||scene===3)&&!lettering[label]) sampleText(label);
   for(let i=0;i<count;i++){
@@ -149,8 +150,8 @@ function draw() {
     const depth=(y*st+p.z*ct)/h, scale=1/(1-.48*depth);
     const wave=time*1.1+p.seed;
     const tx=x*scale+cos(wave)*.95,ty=(y*ct-p.z*st)*scale+sin(wave)*.95;
-    p.x=tx*m+(1-m)*p.fromX+scatter*p.c*cos(p.a+m*2);
-    p.y=ty*m+(1-m)*p.fromY+scatter*p.c*sin(p.a+m*2);
+    p.x=tx*m+(1-m)*p.fromX+(scatter ? scatter*p.c*cos(p.a+m*2) : 0);
+    p.y=ty*m+(1-m)*p.fromY+(scatter ? scatter*p.c*sin(p.a+m*2) : 0);
     const px=w*.5+p.x,py=h*.53+p.y;
     const dx=px-mx,dy=py-my;
     const dist2=dx*dx+dy*dy;
@@ -159,7 +160,7 @@ function draw() {
       const distance=Math.sqrt(dist2)+.01;
       force=(radius-distance)*(.6+.52*p.b)/distance;
     }
-    const ease=force ? .24 : .106;
+    const ease=force ? .28 : .15;
     p.dx+=(dx*force-p.dx)*ease;
     p.dy+=(dy*force-p.dy)*ease;
     const size=dot*(.64+.64*p.d)*scale;
@@ -173,7 +174,8 @@ function draw() {
 function select(step) {
   for (const p of stars){p.fromX=p.x;p.fromY=p.y}
   scene=(scene+step+scenes.length)%scenes.length;
-  age=0;blend=running?0:1;
+  blend=running?0:1;
+  resetTimer();
   const [tag,title,description]=scenes[scene];
   document.querySelector('#tag').textContent=tag;
   document.querySelector('#counter').textContent='0'+(scene+1)+' / 05';
@@ -187,13 +189,25 @@ function animate(now) {
   if (!running || !visible || document.hidden){frame=0;last=0;return}
   frame=requestAnimationFrame(animate);
   if(now-last<30) return;
-  const dt=last?Math.min(.08,(now-last)/1000):0;
-  last=now;time+=dt;age+=dt;blend=Math.min(1,blend+dt/1.45);
-  if(age>=8) select(1);
-  else draw();
+  const dt=last?Math.max(0,(now-last)/1000):0;
+  last=now;time+=Math.min(dt,.24);blend=Math.min(1,blend+dt/1.45);
+  draw();
+}
+// Keep the slideshow on wall time, independent of the device's draw rate.
+function resetTimer(){
+  clearTimeout(timer);
+  if (visible && running && !document.hidden) {
+    timer=setTimeout(()=>select(1),8000);
+  }
 }
 function schedule(){
-  if(visible&&running&&!frame&&!document.hidden) frame=requestAnimationFrame(animate);
+  resetTimer();
+  if(visible && running && !document.hidden){
+    if(!frame) frame=requestAnimationFrame(animate);
+  } else {
+    cancelAnimationFrame(frame);
+    frame=last=0;
+  }
 }
 function setPlaying(on){
   running=on;
