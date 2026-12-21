@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>红色太阳 · 星图</title>
+<link rel="icon" href="assets/emblem-red.svg">
+<style>
+@font-face{font-family:LocalHan;src:url(assets/han-bold.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:LocalHan;src:url(assets/han-regular.woff) format("woff");font-weight:400;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#08111c;color:#eef2f6;font:14px/1.6 Arial,LocalHan,"PingFang SC","Microsoft YaHei",sans-serif}
+main{margin:auto;width:min(100%,720px);height:clamp(335px,100dvh,540px);display:grid;grid-template-rows:minmax(0,1fr) auto;position:relative;background:radial-gradient(ellipse at 50% 40%,#14263a 0%,#0b1724 53%,#09121e 85%);padding:0 clamp(16px,5vw,30px)}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
+figure{position:relative;margin:0}
+header{position:absolute;inset:15px 0 auto;display:flex;align-items:center;justify-content:space-between;pointer-events:none;font:11px/1.3 monospace;letter-spacing:.12em;color:#a9bfcc}
+header span{color:#ebc692}
+footer{position:relative;border-top:1px solid #ffffff26;padding:15px 0 18px}
+footer::before{content:"";position:absolute;top:-1px;height:1px;background:#efc086;width:var(--progress,20%);transition:width .6s ease}
+section{display:flex;gap:6px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(18px,4.7vw,23px);letter-spacing:.05em}
+p{margin:6px 0 0;color:#b4c4d3;line-height:1.8;min-height:3.6em;text-wrap:pretty}
+nav{display:flex;gap:4px}
+button{cursor:pointer;display:grid;place-items:center;padding:0;border-radius:50%;width:38px;height:38px;background:#162537;border:1px solid #34465a;color:#d8e3ec;touch-action:manipulation}
+button:is(:focus-visible,:hover){border-color:#d7b280;color:#ffdda5}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+@media(max-width:370px){p{font-size:13px}nav{gap:2px}button{width:36px;height:36px}}
+@media(prefers-reduced-motion:reduce){footer::before{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<figure>
+  <canvas role="img" aria-label="红色太阳集团星徽"></canvas>
+  <header><span id="tag">INSIGNIA</span><b id="counter">01 / 05</b></header>
+</figure>
+<footer>
+  <section>
+    <h1>集团星徽</h1>
+    <nav aria-label="星图控制">
+      <button aria-label="上一幅"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button aria-label="暂停轮播"><svg viewBox="0 0 24 24"><path id="play" d="M9 5v14M15 5v14"/></svg></button>
+      <button aria-label="下一幅"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+    </nav>
+  </section>
+  <p id="particleDescription">双环围着一颗红星。把鼠标移过星徽，或用指尖轻触，看星尘散开再聚拢。</p>
+</footer>
+</main>
+<script>
+'use strict';
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+const [prev, pause, next] = document.querySelectorAll('button');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const {sin,cos,random,PI} = Math, tau = 2*PI;
+const scenes = [
+  ['INSIGNIA','集团星徽',document.querySelector('p').textContent,['#ff5033','#ff7545','#ffae68','#ffe7bc']],
+  ['RED SUN','红色太阳','采矿舰送来氢，战斗舰守住航线。等到运输舰穿过星门，圣物才算到家。',['#e88d42','#ffb150','#ffda85','#fff0cf']],
+  ['TREFOIL','三叶结','沿着其中一条光带走一圈，你会发现，三个交错的环其实连在同一条曲线上。',['#508edc','#62c9ff','#8aeeeb','#dcffff']],
+  ['WHITE RAINBOW','白虹贯日','白虹贯日是红色太阳的分团。两支舰队各有自己的白星航程和战报。',['#77ace9','#a1d9ff','#d6eeff','#fffbee']],
+  ['SPIRAL','旋涡星系','从侧面看，旋臂会叠成一条细长的光带。转过一个角度，星系的双臂又会展开。',['#548bdf','#84beff','#ffe3ae','#fff5d8']]
+];
+const count = innerWidth < 420 ? 3200 : 4700;
+const dust = Array.from({length:130},()=>[random(),random(),random(),tau*random()]);
+const stars = Array.from({length:count},()=>({
+  a:random()*tau,b:random(),c:random(),d:random(),seed:random()*tau,
+  x:0,y:0,fromX:0,fromY:0,dx:0,dy:0
+}));
+let w=0,h=0,scene=0,time=0,age=0,blend=1,running=!reduced.matches,visible=false,frame=0,last=0;
+let mx=-1000,my=-1000;
+const lettering = {};
+function sampleText(text) {
+  const surface=document.createElement('canvas');
+  surface.width=800; surface.height=230;
+  const brush=surface.getContext('2d');
+  brush.font='700 184px LocalHan, "PingFang SC", "Microsoft YaHei", sans-serif';
+  brush.textBaseline='middle'; brush.textAlign='center';
+  brush.fillText(text,400,115,774);
+  const pixels=brush.getImageData(0,0,800,230).data;
+  const points=[];
+  for(let i=0;i<pixels.length;i+=4) if(pixels[i+3]>125) points.push(i/4);
+  // Stratified sampling keeps radical strokes intact on small screens.
+  const coords=stars.map((_,i)=>{
+    const pixel=points[Math.floor((i+random())*points.length/count)];
+    return [(pixel%800-400)/800,(Math.floor(pixel/800)-115)/800];
+  });
+  for(let i=count-1;i>0;i--){
+    const j=Math.floor(random()*(i+1));
+    [coords[i],coords[j]]=[coords[j],coords[i]];
+  }
+  lettering[text]=coords;
+}
+function targets() {
+  const size=Math.min(w*.93,h*.82);
+  const label=scenes[scene][1];
+  if((scene===1||scene===3)&&!lettering[label]) sampleText(label);
+  for(let i=0;i<count;i++){
+    const p=stars[i], {a,b,c,d}=p;
+    let x,y,z=0,shade=d;
+    if(scene===0){
+      // Star and two concentric circles in the proportions of the site's emblem.
+      if(b<.34){
+        const corner=Math.floor(a/tau*10),angle=corner*PI/5-PI/2;
+        const inner=.382, r=corner%2?inner:1,s=corner%2?1:inner;
+        x=.187*Math.sqrt(c)*(r*cos(angle)*(1-d)+s*cos(angle+PI/5)*d);
+        y=.187*Math.sqrt(c)*(r*sin(angle)*(1-d)+s*sin(angle+PI/5)*d);
+        shade=b*2;
+      }else{
+        const ring=b<.65?.225:.5;
+        const r=ring+(c-.5)*(b<.65?.032:.013)+(d>.88?.09*(d-.88)*sin(a*8):0);
+        x=r*cos(a); y=r*sin(a); shade=b<.65?d*.7:.24+d*.76;
+      }
+    }else if(scene===1||scene===3){
+      [x,y]=lettering[label][i];
+      x*=w*.965/size; y*=w*.965/size;
+      z=(b-.5)*.035; shade=.7*c+.3*(.5-y);
+    }else if(scene===2){
+      const r=.307+.13*cos(3*a)+.047*cos(tau*b);
+      x=r*cos(2*a); y=r*sin(2*a);
+      z=.15*sin(3*a)+.047*sin(tau*b);
+      shade=.65*c+.35*b;
+    }else{
+      const r=.51*c**1.5;
+      const theta=4.6*r+.36*(a-PI)*(1-r)+(b<.5?0:PI);
+      x=r*cos(theta); y=r*sin(theta); z=(d-.5)*(.035+.15*Math.exp(-15*r));
+      shade=r<.09?.55+.45*b:b*.56;
+    }
+    p.u=x*size;p.v=y*size;p.z=z*size;p.shade=shade;
+  }
+}
+function draw() {
+  if (!w || !h) return;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#bddcff';
+  for(const [x,y,r,a] of dust){
+    ctx.globalAlpha=.23+.16*sin(time+a);
+    ctx.fillRect(x*w,y*h,1.3*r+.4,1.3*r+.4);
+  }
+  const palette=scenes[scene][3];
+  const spin=scene===2?time*.43:scene===4?time*.28:0;
+  const tilt=scene===2?.85*sin(.56*time):scene===4?.84+.56*sin(time*.44):0;
+  const cs=cos(spin),ss=sin(spin),ct=cos(tilt),st=sin(tilt);
+  const m=blend*blend*(3-2*blend),scatter=sin(m*PI)*Math.min(w,h)*.27;
+  const radius=Math.min(w*.16,58);
+  const dot=Math.min(1.85,Math.max(1.12,w/330));
+  ctx.globalCompositeOperation='lighter';
+  for (const p of stars){
+    const x=p.u*cs-p.v*ss, y=p.u*ss+p.v*cs;
+    const depth=(y*st+p.z*ct)/h, scale=1/(1-.48*depth);
+    const wave=time*1.1+p.seed;
+    const tx=x*scale+cos(wave)*.95,ty=(y*ct-p.z*st)*scale+sin(wave)*.95;
+    p.x=tx*m+(1-m)*p.fromX+scatter*p.c*cos(p.a+m*2);
+    p.y=ty*m+(1-m)*p.fromY+scatter*p.c*sin(p.a+m*2);
+    const px=w*.5+p.x,py=h*.53+p.y;
+    const dx=px-mx,dy=py-my;
+    const dist2=dx*dx+dy*dy;
+    let force=0;
+    if(dist2<radius*radius){
+      const distance=Math.sqrt(dist2)+.01;
+      force=(radius-distance)*(.6+.52*p.b)/distance;
+    }
+    const ease=force ? .24 : .106;
+    p.dx+=(dx*force-p.dx)*ease;
+    p.dy+=(dy*force-p.dy)*ease;
+    const size=dot*(.64+.64*p.d)*scale;
+    ctx.fillStyle=palette[Math.min(3,Math.max(0,Math.floor(4*p.shade+depth)))];
+    ctx.globalAlpha=Math.max(.22,Math.min(.93,.64+.19*sin(wave+p.a)+depth*.64));
+    ctx.fillRect(px+p.dx,py+p.dy,size,size);
+  }
+  ctx.globalCompositeOperation='source-over';
+  ctx.globalAlpha=1;
+}
+function select(step) {
+  for (const p of stars){p.fromX=p.x;p.fromY=p.y}
+  scene=(scene+step+scenes.length)%scenes.length;
+  age=0;blend=running?0:1;
+  const [tag,title,description]=scenes[scene];
+  document.querySelector('#tag').textContent=tag;
+  document.querySelector('#counter').textContent='0'+(scene+1)+' / 05';
+  document.querySelector('h1').textContent=title;
+  document.querySelector('p').textContent=description;
+  document.querySelector('footer').style.setProperty('--progress',(scene+1)*20+'%');
+  canvas.setAttribute('aria-label',title+'粒子图');
+  targets(); draw();
+}
+function animate(now) {
+  if (!running || !visible || document.hidden){frame=0;last=0;return}
+  frame=requestAnimationFrame(animate);
+  if(now-last<30) return;
+  const dt=last?Math.min(.08,(now-last)/1000):0;
+  last=now;time+=dt;age+=dt;blend=Math.min(1,blend+dt/1.45);
+  if(age>=8) select(1);
+  else draw();
+}
+function schedule(){
+  if(visible&&running&&!frame&&!document.hidden) frame=requestAnimationFrame(animate);
+}
+function setPlaying(on){
+  running=on;
+  pause.setAttribute('aria-label',on?'暂停轮播':'播放轮播');
+  document.querySelector('#play').setAttribute('d',on?'M9 5v14M15 5v14':'M7 5l11 7-11 7Z');
+  if(!on){
+    blend=1;
+    for (const p of stars) p.dx=p.dy=0;
+    draw();
+  }
+  schedule();
+}
+function resize(){
+  const box=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
+  w=box.width;h=box.height;
+  if(!w||!h)return;
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  targets(); draw();
+}
+prev.onclick=()=>select(-1);
+next.onclick=()=>select(1);
+pause.onclick=()=>setPlaying(!running);
+function point(e) {
+  if (!running) return;
+  const rect=canvas.getBoundingClientRect();
+  mx=e.clientX-rect.left; my=e.clientY-rect.top;
+}
+canvas.onpointermove=canvas.onpointerdown=point;
+canvas.onpointerleave=canvas.onpointercancel=()=>{mx=my=-1000};
+canvas.onpointerup=e=>{if(e.pointerType!=='mouse')canvas.onpointerleave()};
+document.addEventListener('visibilitychange',schedule);
+reduced.addEventListener('change',()=>setPlaying(!reduced.matches));
+resize();
+setPlaying(running);
+new ResizeObserver(resize).observe(canvas);
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(canvas);
+document.fonts.load('700 184px LocalHan','红色太阳白虹贯日').then(()=>{
+  for (const name of ['红色太阳','白虹贯日']) sampleText(name);
+  if(scene===1||scene===3){targets(); draw()}
+}).catch(()=>{ /* Use the browser's Chinese fallback font. */ });
+</script>
+</body>
+</html>
