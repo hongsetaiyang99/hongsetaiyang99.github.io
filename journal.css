@@ -12,6 +12,7 @@
 .dispatch h2 {font-size:clamp(21px,2.3vw,26px);line-height:1.5;margin:1.8em 0 .65em}
 .dispatch p {line-height:1.95;margin:.9em 0;text-align:justify}
 .dispatch p a {color:#87281c;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.dispatch p a[href$=".html"] {display:inline-block;white-space:nowrap;max-width:100%}
 .dispatch sup {font:600 .72em var(--mono);vertical-align:super;line-height:0}
 .dispatch .signoff {font-weight:700;color:#282620;margin:1.65em 0}
 .dispatch footer {margin-top:2.3rem;font-size:15px}
