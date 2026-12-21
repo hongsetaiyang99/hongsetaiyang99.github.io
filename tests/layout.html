@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<title>手机布局检查 · 红色太阳</title>
+<style>
+body{font:15px system-ui;background:#20252d;color:white}main{display:flex;flex-wrap:wrap;gap:16px}iframe{border:0;display:block}output{color:#ffe5a6;display:block;margin:12px 0}
+</style>
+<h1>手机布局检查</h1>
+<main></main>
+<script>
+// Run from a local HTTP server or Pages. Each test uses only its own same-origin frame.
+async function test(page,width) {
+  const box=document.createElement('div'),status=document.createElement('output'),frame=document.createElement('iframe');
+  const label=page+' · '+width+'px';
+  status.textContent=label;
+  frame.title=label; frame.width=width; frame.height=page==='constellation'?350:680;
+  frame.onload=async()=>{
+    try {
+      const doc=frame.contentDocument;
+      await doc.fonts.ready;
+      const get=s=>doc.querySelector(s);
+      const bounds=s=>get(s).getBoundingClientRect();
+      const verify=(v,msg)=>{if(!v)throw Error(msg)};
+      const layout=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      const fit=()=>verify(doc.documentElement.scrollWidth<=width,'横向溢出');
+      await layout();fit();
+      if(page==='guide'){
+        const steps=doc.querySelectorAll('[data-step]');
+        verify(steps.length===4,'缺少按钮');
+        for(const step of steps){
+          step.click();
+          await get('#phase-art').decode(); await layout();
+          verify(step.ariaPressed==='true','切换失败');
+          verify(bounds('#phase-art').top>=bounds('.route-buttons').bottom+12,'图片遮住按钮');
+          verify(bounds('.phase-panel').top>=bounds('.route-buttons').bottom+12,'面板遮住按钮');
+          fit();
+        }
+        steps[0].click();
+        get('.route-buttons').scrollIntoView({behavior:'instant',block:'center'});
+        const gap=Math.round(bounds('#phase-art').top-bounds('.route-buttons').bottom);
+        status.textContent=label+' · 4/4 通过 · 图片间距 '+gap+'px';
+      } else if(page==='fleet'){
+        const series=doc.querySelectorAll('.hull-grid');
+        verify(series.length===3,'缺少舰型');
+        for(const grid of series){
+          verify(grid.children.length===7,'缺少等级');
+          verify(grid.children[4].getBoundingClientRect().top>grid.children[3].getBoundingClientRect().top,'未分行');
+        }
+        series[0].scrollIntoView({behavior:'instant',block:'center'});
+        status.textContent=label+' · 3 × 7 通过';
+      } else {
+        get('nav button:nth-child(2)').click();
+        for(let i=0;i<5;i++){
+          fit(); verify(bounds('footer').bottom<=frame.clientHeight+1,'说明未完整显示');
+          get('nav button:last-child').click(); await layout();
+        }
+        status.textContent=label+' · 5/5 通过';
+      }
+    } catch(e) { status.textContent=label+' · '+e.message; }
+  };
+  frame.src='../'+page+'.html';
+  box.append(status,frame);document.querySelector('main').append(box);
+}
+for (const page of ['guide','fleet','constellation']) for (const width of [320,390,430]) test(page,width);
+</script>
+</html>
