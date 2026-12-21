@@ -51,3 +51,12 @@ test('reject incomplete or unrelated Wiki pages',()=>{
 test('records are parsed as JSON without executing downloaded code',()=>{
   assert.deepEqual(readRecords('const matches = [[1]];\nunknown();'),{matches:[[1]]});
 });
+test('no streak field and a draw with a positive Wiki delta',()=>{
+  const history=md.replace('| Streak Record | 7 |','').replace('33-0','0-0');
+  const parsed=parseTSL(history,'abc',[]);
+  assert.equal(parsed.stats.streak,0);
+  const scores=parseWiki({...sample,results:'0 / 1 / 1',games:[
+    ['Dec 15, 2026','D','0 × 0','A','1,538','+4'],sample.games[1]
+  ]},'Example');
+  assert.deepEqual(applyWiki(parsed.rows,scores)[0].slice(2,6),[0,0,1538,4]);
+});

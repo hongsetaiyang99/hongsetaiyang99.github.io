@@ -25,7 +25,24 @@ async function test(page,width) {
       const layout=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
       const fit=()=>verify(doc.documentElement.scrollWidth<=width,'横向溢出');
       await layout();fit();
-      if(page==='guide'){
+      if(page==='archive'){
+        get('.menubtn').click();
+        get('#main-nav summary').click();await layout();fit();
+        verify(doc.querySelectorAll('#main-nav details[open] a').length===5,'档案菜单未展开');
+        get('.menubtn').click();
+        const choices=doc.querySelectorAll('[data-corp]');
+        verify(choices.length===5,'集团数目不符');
+        for(const choice of choices){
+          choice.click();await layout();fit();
+          verify(choice.ariaPressed==='true','集团切换失败');
+          verify(get('#match-rows tr'),'缺少战报');
+        }
+        get('[data-corp=empire]').click();
+        get('[data-outcome=draw]').click();await layout();
+        verify(get('.outcome.draw'),'平局筛选失败');
+        get('.corp-picker').scrollIntoView({behavior:'instant',block:'center'});
+        status.textContent=label+' · 5 个集团与平局筛选通过';
+      } else if(page==='guide'){
         const steps=doc.querySelectorAll('[data-step]');
         verify(steps.length===4,'缺少按钮');
         for(const step of steps){
@@ -50,10 +67,12 @@ async function test(page,width) {
         series[0].scrollIntoView({behavior:'instant',block:'center'});
         status.textContent=label+' · 3 × 7 通过';
       } else {
-        get('nav button:nth-child(2)').click();
-        for(let i=0;i<5;i++){
-          fit(); verify(bounds('footer').bottom<=frame.clientHeight+1,'说明未完整显示');
-          get('nav button:last-child').click(); await layout();
+        get('nav button[aria-label="暂停轮播"]')?.click();
+        const segments=doc.querySelectorAll('.timeline button');
+        for(const i of [2,0,3,1,4]){
+          segments[i].click(); await layout();fit();
+          verify(segments[i].ariaCurrent==='step','进度条跳转失败');
+          verify(bounds('footer').bottom<=frame.clientHeight+1,'说明未完整显示');
         }
         status.textContent=label+' · 5/5 通过';
       }
@@ -62,6 +81,6 @@ async function test(page,width) {
   frame.src='../'+page+'.html';
   box.append(status,frame);document.querySelector('main').append(box);
 }
-for (const page of ['guide','fleet','constellation']) for (const width of [320,390,430]) test(page,width);
+for (const page of ['guide','fleet','constellation','archive']) for (const width of [320,390,430]) test(page,width);
 </script>
 </html>
