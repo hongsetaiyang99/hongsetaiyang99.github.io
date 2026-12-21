@@ -224,7 +224,7 @@ function draw() {
   const tilt=scene===2?.47*sin(.7*time):scene===4?.48+.16*sin(time*.44):0;
   const cs=cos(spin),ss=sin(spin),ct=cos(tilt),st=sin(tilt);
   const m=blend*blend*(3-2*blend),scatter=sin(m*PI)*Math.min(w,h)*.25;
-  const radius=scene===4?Math.min(size*.34,92):Math.min(w*.16,54);
+  const radius=scene===4?Math.min(size*.145,39):Math.min(w*.07,24);
   const dot=Math.min(1.85,Math.max(1.08,w/325));
   const ox=w*.5,oy=h*.535;
   ctx.globalCompositeOperation='lighter';

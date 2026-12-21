@@ -16,7 +16,7 @@ PAGES = {
     "branch": ("白虹贯日", "AFFILIATED CORPORATION", "红色太阳分团的白星档案。查看集团成绩、代表性对局和完整战报。"),
     "empire": ("神圣群星帝国", "HOLY STELLAR EMPIRE", "2026 年 6 月 25 日，天津八开拓者创立了神圣群星帝国。次月，帝国迎来了第一场有记录的白星。"),
     "little": ("小红色太阳", "LITTLE RED SUN", "2021 年下半年，TaoTao 创办了小红色太阳。这是我们最早的小团。"),
-    "event": ("红色太阳·红活团", "RED STAR EVENTS", "红活团最初是为了方便大家一起参加红星活动而成立的。我们平时把这项活动简称为「红活」。"),
+    "event": ("红色太阳·红活团", "RED STAR EVENTS", "2026 年 8 月 17 日，斩锋和乌拉尔军区（EF-2 的一个小号）共同创立了红活团，方便大家一起参加红星活动，简称「红活」。"),
     "fleet": ("舰队图鉴", "FLEET HANGAR", "从 1 级到 7 级，查看三种舰船的外形、升级费用和各项性能。"),
     "guide": ("白星入门", "WHITE STAR FIELD GUIDE", "跟随一份圣物，从小行星带出发，最终穿过星门。"),
     "archive": ("白星战报", "WHITE STAR ARCHIVE", "选择集团，按月份、对手或战果查找白星记录。"),
@@ -33,7 +33,7 @@ PROFILES = {
     "branch": ("白虹的航迹", "白虹贯日是红色太阳的分团。公开战史从 2026 年 7 月 1 日开始，那天分团以 19 比 12 战胜「红日初升，其道大光」。"),
     "little": ("最早的小团", "小红色太阳成立得早，公开战报却要从 2024 年翻起。那年 1 月，我们第一次在记录里见到它，对手是 korea。到了 8 月，小团又遇上了逐光起航。2026 年 9 月，TaoTao 收回了小红色太阳。"),
     "empire": ("从首胜到四连胜", "首战对阵新星工程分团，帝国以 19 比 0 拿下了开门红。下一场却以 2 比 29 负于 Ainz ooal gown。接下来，帝国从对阵青鸾殿的那一场开始，一连赢了四场，直到与共联·世界打成平局。"),
-    "event": ("红活之外的六连胜", "2026 年 8 月 17 日，斩锋（歼灭的小号）和乌拉尔军区（EF-2 的小号）一起成立了红活团。六天后，红活团就在白星里以 35 比 3 战胜烽烟与黎明。到 9 月 19 日，六战全胜，累计带回 197 份圣物，对手合计带回 22 份。能打出这么大的分差，离不开 EF-2 和他众多小号的鼎力支持。"),
+    "event": ("红活之外的六连胜", "成立六天后，红活团就在白星里以 35 比 3 战胜烽烟与黎明。到 9 月 19 日，六战全胜，累计带回 197 份圣物，对手合计带回 22 份。能打出这么大的分差，离不开 EF-2 和他众多小号的鼎力支持。"),
 }
 
 def navigation(current):
@@ -145,8 +145,16 @@ def recent(record):
 def levels(corp, first, second):
     return f'<div class="levels"><b>集团 {corp} 级</b><span>旗舰 1 <b>{first} 级</b></span><span>旗舰 2 <b>{second} 级</b></span></div>'
 
+GROUP_LEVELS = {
+    "corporation": (12, 7, 5),
+    "branch": (10, 5, 4),
+    "little": (3, 2, 2),
+    "empire": (7, 3, 2),
+    "event": (7, 3, 2),
+}
+
 def mast(key, title, english, description):
-    level = {"branch": "@@BRANCH_LEVEL@@", "corporation": "@@MAIN_LEVEL@@"}.get(key, "")
+    level = levels(*GROUP_LEVELS[key]) if key in GROUP_LEVELS else ""
     return f'''<section class="page-mast mast-{key}"><div class="wrap"><a class="breadcrumb" href="index.html">首页</a><span class="crumb-current"> / {title}</span><div class="kicker"><i></i>{english}</div><h1>{title}</h1>{level}<p>{description}</p></div></section>'''
 
 ARTICLES = {"ideology", "review-2026", "ice-planet"}
@@ -206,7 +214,7 @@ def main():
             "PRELOAD": '<link rel="preload" as="image" href="assets/battleship-restored.webp">' if key == "index" else "",
             "CONTENT": body(key),
             "PAGE_HERO": mast(key,name,english,description), "HERO":read("hero"), "JOIN_BAND":read("join-band"),
-            "MAIN_LEVEL":levels(12,7,5), "BRANCH_LEVEL":levels(10,5,4),
+            "MAIN_LEVEL":levels(*GROUP_LEVELS["corporation"]), "BRANCH_LEVEL":levels(*GROUP_LEVELS["branch"]),
             "SHIP_CARDS": '<div class="ship-cards">' + "".join(map(card,SHIPS)) + "</div>",
             "SHIP_ENTRIES": "".join(map(entry,SHIPS)), "RECENT":"".join(map(recent, records[:3])),
             "ARCHIVE_TABLE":read("archive-table").replace("<h2>白星战报</h2>", "<h2>战报检索</h2>"),

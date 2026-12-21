@@ -94,6 +94,9 @@ dialog{color:var(--ink);width:min(510px,calc(100% - 32px));max-height:88dvh;over
 }
 
 /* Shared navigation and corporation archive */
+.topbar,.topbar a,.topbar summary,.topbar button{-webkit-user-select:none;user-select:none}
+.main-nav summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.main-nav summary:focus-visible,.main-nav a:focus-visible{outline:2px solid #e7cc99;outline-offset:-2px}
 .main-nav details{position:relative}
 .main-nav summary{list-style:none;display:flex;align-items:center;gap:9px;height:100%;cursor:pointer;color:#b5b6b8;font-size:14px;font-weight:700;letter-spacing:.04em}
 .main-nav summary::-webkit-details-marker{display:none}

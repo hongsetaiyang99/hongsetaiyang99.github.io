@@ -17,12 +17,14 @@ function toggleMenu(open) {
   $('use', navToggle).setAttribute('href', open ? '#i-close' : '#i-menu');
 }
 navToggle.addEventListener('click', () => toggleMenu(!navigation.classList.contains('open')));
-navigation.addEventListener('click', event => {
-  if (event.target.closest('a')) toggleMenu(false);
-  else closeMenus(event.target.closest('details'));
-});
-navigation.addEventListener('focusout', event => {
-  if (!navigation.contains(event.relatedTarget)) closeMenus();
+// Let the browser follow each anchor before the menu can disappear.
+// In Safari, pressing a link can blur the summary with no relatedTarget.
+for (const menu of menus) {
+  $('summary',menu).addEventListener('click', () => closeMenus(menu));
+}
+document.addEventListener('focusin', event => {
+  if (event.target.closest('a,button,input,select,textarea,[tabindex],summary') &&
+      !navigation.contains(event.target)) closeMenus();
 });
 document.addEventListener('keydown', event => {
   const expanded=menus.find(menu=>menu.open);
@@ -37,8 +39,13 @@ document.addEventListener('keydown', event => {
   }
 });
 document.addEventListener('click', event => {
-  if (!navigation.contains(event.target)) closeMenus();
+  if (navigation.contains(event.target)) return;
+  closeMenus();
   if (navigation.classList.contains('open') && !event.target.closest('.topbar')) toggleMenu(false);
+});
+// Reset an open menu when the browser restores a previous page from cache.
+document.defaultView?.addEventListener('pageshow', event => {
+  if (event.persisted) toggleMenu(false);
 });
 function markSelection(buttons, selected) {
   buttons.forEach(button => button.setAttribute('aria-pressed', String(button === selected)));
