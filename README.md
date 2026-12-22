@@ -31,6 +31,10 @@
 
 改完正文或资料，提交到 `main` 即可。[查看发布进度](https://github.com/hongsetaiyang99/hongsetaiyang99.github.io/actions/workflows/pages.yml)。网页成品在发布时生成，原有页面网址不变。
 
+## 原画与授权
+
+[《Hades’ Star》概念与宣传原画](https://gabrielbjorkstiernstrom.artstation.com/projects/AK3m5)由 **Gabriel Björk Stiernström** 创作，**John Kanaan** 担任美术指导。[查看 18 幅原画的使用范围和页面对照表](assets/ART-LICENSE.md)。原画保留所有权利，本站不另行授予图片使用许可。
+
 ## 从这里开始
 
 | 想了解什么 | 去哪里看 |
