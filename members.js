@@ -15,8 +15,14 @@ async function loadRoster() {
       document.title = person.name + ' · 红色太阳成员档案';
       profile.replaceChildren(element('p','特别鸣谢 · 贡献成员','event-date'), element('h1',person.name));
       if (person.aliases.length) profile.append(element('p','其他称呼与账号　' + person.aliases.join('、')));
-      if (person.bio) profile.append(element('h2','团内经历'),element('p',person.bio));
+      if (person.bio) {
+        profile.append(element('h2','团内经历'));
+        for (const paragraph of person.bio.split('\n')) profile.append(element('p',paragraph));
+      }
       else profile.append(element('p','收录于红色太阳特别鸣谢名单。个人事迹待补记。'));
+      if (person.contributions?.length) {
+        profile.append(element('h2','主要贡献'),element('p',person.contributions.join(' · ')));
+      }
       return;
     }
     const search = document.querySelector('#member-search');
