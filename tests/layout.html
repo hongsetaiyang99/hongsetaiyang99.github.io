@@ -25,7 +25,29 @@ async function test(page,width) {
       const layout=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
       const fit=()=>verify(doc.documentElement.scrollWidth<=width,'横向溢出');
       await layout();fit();
-      if(page==='archive'){
+      if(page==='red-star-56'){
+        const rows=doc.querySelectorAll('.rs-chart li');
+        verify(rows.length===19 && doc.querySelectorAll('.rs-levels li').length===14,'赛季数据不全');
+        for(const [i,mode] of ['score','count','detail'].entries()){
+          get('label[for="rs-mode-'+i+'"]').click();
+          await layout();fit();
+          for(const row of rows){
+            const shown=[...row.querySelectorAll('.rs-line .rs-view')].filter(el=>el.getClientRects().length);
+            verify(shown.length===1 && shown[0].classList.contains('rs-'+mode),'视图切换失败');
+            verify(row.scrollWidth<=row.clientWidth+1,'账号明细超宽');
+          }
+        }
+        get('.rs-chart').scrollIntoView({behavior:'instant',block:'start'});
+        status.textContent=label+' · 19 个账号，3 种视图通过';
+      } else if(page==='first-red-star'){
+        verify(get('math'),'缺少积分公式');
+        get('.rs-history summary').click();
+        await layout();fit();
+        verify(doc.querySelectorAll('.rs-table tbody tr').length===33,'赛季门槛表不全');
+        verify(bounds('.rs-table').width>0 && bounds('.rs-table').right<=width,'表格未展开或超宽');
+        get('.rs-history').scrollIntoView({behavior:'instant',block:'start'});
+        status.textContent=label+' · 公式与 33 行赛季表通过';
+      } else if(page==='archive'){
         get('.menubtn').click();
         for(const [i,menu] of [...doc.querySelectorAll('#main-nav details')].entries()){
           const title=menu.querySelector('summary');
@@ -95,6 +117,6 @@ async function test(page,width) {
   frame.src='../'+page+'.html?v=13';
   box.append(status,frame);document.querySelector('main').append(box);
 }
-for (const page of ['guide','fleet','constellation','archive']) for (const width of [320,390,430]) test(page,width);
+for (const page of ['guide','fleet','constellation','archive','first-red-star','red-star-56']) for (const width of [320,390,430]) test(page,width);
 </script>
 </html>
