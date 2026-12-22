@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {parseTSL,applyWiki,readRecords}=require('../feed.js');
-const {parseWiki}=require('../sync-results.cjs');
+const {parseTSL,applyWiki,readRecords}=require('../scripts/feed.js');
+const {parseWiki}=require('../tools/sync-results.cjs');
 const md=[
   'Corporation ID: abc',
   '### Whitestar Bonus ✅ 38%',

@@ -3,14 +3,15 @@ from html import escape
 from hashlib import sha256
 import json
 import re
+import shutil
 import subprocess
 from math import cos, pi
 from pathlib import Path
 from urllib.parse import urlencode
 
-ROOT = Path(__file__).resolve().parent
-SRC = ROOT / "src"
-OUT = ROOT
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "content"
+OUT = ROOT / "_site"
 PAGES = {
     "index": ("首页", "", "同赴白星，并肩归航。认识红色太阳，探索舰队与白星战史。"),
     "corporation": ("集团档案", "CORPORATION PROFILE", "认出我们的星徽，翻开红色太阳一路航行留下的公开战史。"),
@@ -64,7 +65,15 @@ SHIPS = [
     ("transport", "运输舰", "回收", "狭长框架与深色长舱", "两道外侧框架环绕深色长舱，末端嵌着一块浅蓝圆盘。侧舷内收，俯视轮廓近似一个窄长方框。", "运输舰必须在行星上完成装载，再经星门跃出白星。给它留出返航时间，船舱里的圣物才能计入集团比分。", "带着圣物跃出", "i-cargo"),
 ]
 def read(name):
-    return (SRC / (name + ".html")).read_text()
+    if name in ARTICLES or name == "journal":
+        folder = SRC / "journal"
+    elif name in {"layout", "hero", "join-band", "archive-table"}:
+        folder = SRC / "shared"
+    elif name in {"corporation", "branch"}:
+        folder = SRC / "groups"
+    else:
+        folder = SRC
+    return (folder / (name + ".html")).read_text()
 
 def link_to_match(record):
     return "archive.html?" + escape(urlencode({"match": record[0], "opponent": record[1]}), quote=True)
@@ -202,9 +211,29 @@ def activity_plot():
 <g fill="#772511" font-weight="700"><text x="61" y="88">寒假 · 0.65</text><text x="362" y="27" text-anchor="middle">暑假 · 1</text></g></svg>'''
 
 
+def copy_static():
+    # Keep the original public URLs even though the source files are grouped.
+    OUT.mkdir(exist_ok=True)
+    for folder, pattern in (("scripts", "*.js"), ("styles", "*.css")):
+        for source in (ROOT / folder).glob(pattern):
+            shutil.copyfile(source, OUT / source.name)
+    for path in ("data/members.json", "data/records.js", "content/constellation.html"):
+        shutil.copyfile(ROOT / path, OUT / Path(path).name)
+    (OUT / "assets").mkdir(exist_ok=True)
+    names = set()
+    for source in (ROOT / "assets").glob("*/*"):
+        if source.name in names:
+            raise ValueError(f"Duplicate asset name: {source.name}")
+        names.add(source.name)
+        shutil.copyfile(source, OUT / "assets" / source.name)
+    (OUT / "tests").mkdir(exist_ok=True)
+    shutil.copyfile(ROOT / "tests/layout.html", OUT / "tests/layout.html")
+
+
 def main():
+    copy_static()
     layout = read("layout")
-    roster_version = sha256((ROOT / "members.js").read_bytes()).hexdigest()[:12]
+    roster_version = sha256((OUT / "members.js").read_bytes()).hexdigest()[:12]
     records_text = (OUT / "records.js").read_text().splitlines()[0]
     records = json.loads(records_text.removeprefix("const matches = ").removesuffix(";"))
     for key, (name, english, description) in PAGES.items():

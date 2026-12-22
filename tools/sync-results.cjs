@@ -1,6 +1,7 @@
 'use strict';
 const fs = require('node:fs');
-const {groupNames,matchKey,sourceKey,feedRoot,readRecords,parseTSL,applyWiki} = require('./feed.js');
+const recordsFile = require('node:path').join(__dirname, '../data/records.js');
+const {groupNames,matchKey,sourceKey,feedRoot,readRecords,parseTSL,applyWiki} = require('../scripts/feed.js');
 
 // Run in a browser so that the site's local dates and rendered tables are available.
 function extractWiki() {
@@ -51,7 +52,7 @@ async function fetchWiki(browser,url,name) {
   } finally { await page.close(); }
 }
 async function sync() {
-  const data=readRecords(fs.readFileSync('records.js','utf8'));
+  const data=readRecords(fs.readFileSync(recordsFile,'utf8'));
   data.ratings ??= {};
   const local = process.argv[2];
   let browser;
@@ -90,7 +91,7 @@ async function sync() {
     }
   } finally { await browser?.close(); }
   if (failures===2*Object.keys(groupNames).length) throw Error('No sources available');
-  fs.writeFileSync('records.js',Object.entries(data).map(([k,v])=>'const '+k+' = '+JSON.stringify(v)+';').join('\n')+'\n');
+  fs.writeFileSync(recordsFile,Object.entries(data).map(([k,v])=>'const '+k+' = '+JSON.stringify(v)+';').join('\n')+'\n');
 }
 if (require.main===module) sync().catch(err=>{console.error(err);process.exitCode=1;});
 module.exports={extractWiki,parseWiki,fetchWiki};
