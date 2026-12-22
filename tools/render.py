@@ -242,7 +242,7 @@ def main():
         values = {
             "TITLE": title, "DESCRIPTION": description, "PAGE": key, "FILE": "" if key == "index" else key+".html",
             "NAV": navigation(current), "JOINCURRENT": 'aria-current="page"' if key == "join" else "",
-            "PRELOAD": '<link rel="preload" as="image" href="assets/battleship-restored.webp">' if key == "index" else "",
+            "PRELOAD": '<link rel="preload" as="image" href="assets/hs-red-planet.webp">' if key == "index" else "",
             "CONTENT": body(key),
             "PAGE_HERO": mast(key,name,english,description), "HERO":read("hero"), "JOIN_BAND":read("join-band"),
             "MAIN_LEVEL":levels(*GROUP_LEVELS["corporation"]), "BRANCH_LEVEL":levels(*GROUP_LEVELS["branch"]),
