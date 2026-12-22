@@ -26,7 +26,9 @@ jobs:
           ref: main
           persist-credentials: false
       - name: 安装团刊公式排版工具
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends pandoc
+        uses: pandoc/actions/setup@v1
+        with:
+          version: "3.1.11.1"
       - name: 测试战报并生成全站
         run: |
           node --test tests/scores.test.cjs

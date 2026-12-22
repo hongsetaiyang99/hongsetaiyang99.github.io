@@ -12,7 +12,9 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Install Pandoc
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends pandoc
+        uses: pandoc/actions/setup@v1
+        with:
+          version: "3.1.11.1"
       - name: Organize the files and verify the build before committing
         shell: bash
         run: |
