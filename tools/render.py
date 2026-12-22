@@ -24,6 +24,8 @@ PAGES = {
     "archive": ("白星战报", "WHITE STAR ARCHIVE", "选择集团，按月份、对手或战果查找白星记录。"),
     "history": ("集团简史","CORPORATION HISTORY","从创团时的几位舰长，到主团与分团并肩航行。以下记事据团内成员回忆整理。"),
     "journal": ("团刊","CORPORATION JOURNAL","红色太阳成员写下的游戏随笔与观察。"),
+    "first-red-star": ("第一次红活的回顾与复盘", "RED STAR · 54", "从 150 万分的目标到半小时抄一次记录，移民者回顾红色太阳第一次参加红星活动的经历。"),
+    "red-star-56": ("第 56 季红活记录", "RED STAR · 56", "19 个账号，205 次出战，2,429,454 分。查看各账号的积分占比、总次数及分级明细。"),
     "review-2026": ("回顾 2026", "YEAR IN REVIEW", "从年初的 8 级到年底的 12 级，回看红色太阳与白虹贯日的白星、红活和量子星。"),
     "ice-planet": ("量子星的冰行星", "QUANTUM STAR", "冰行星的 80 个神器槽位怎么分？提前商量预留数量，最后 40 分钟开放剩余空位。"),
     "ideology": ("论 Hades’ Star 的意识形态","ESSAY","团刊 · 玩家随笔"),
@@ -167,7 +169,7 @@ def mast(key, title, english, description):
     level = levels(*GROUP_LEVELS[key]) if key in GROUP_LEVELS else ""
     return f'''<section class="page-mast mast-{key}"><div class="wrap"><a class="breadcrumb" href="index.html">首页</a><span class="crumb-current"> / {title}</span><div class="kicker"><i></i>{english}</div><h1>{title}</h1>{level}<p>{description}</p></div></section>'''
 
-ARTICLES = {"ideology", "review-2026", "ice-planet"}
+ARTICLES = {"first-red-star", "red-star-56", "ideology", "review-2026", "ice-planet"}
 
 def typeset(content):
     """Turn display LaTeX in article templates into offline MathML at build time."""
@@ -252,11 +254,14 @@ def main():
         }
         if key in ARTICLES:
             values["CONTENT"] = typeset(values["CONTENT"])
+        if key == "red-star-56":
+            from red_stars import red_star_charts
+            values.update(red_star_charts())
         if key == "review-2026":
             values["CONTENT"] = values["CONTENT"].replace("@@ACTIVITY_PLOT@@", activity_plot())
         html = layout
         if key == "journal" or key in ARTICLES:
-            html = html.replace("</head>", '<link rel="stylesheet" href="journal.css?v=3">\n</head>')
+            html = html.replace("</head>", '<link rel="stylesheet" href="journal.css?v=4">\n</head>')
         for placeholder, value in values.items():
             html = html.replace("@@"+placeholder+"@@", value)
         if key in ("fleet", "guide"):
