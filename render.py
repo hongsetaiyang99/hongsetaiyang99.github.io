@@ -1,5 +1,6 @@
 """Render the public pages from their shared layout and page bodies."""
 from html import escape
+from hashlib import sha256
 import json
 import re
 import subprocess
@@ -203,6 +204,7 @@ def activity_plot():
 
 def main():
     layout = read("layout")
+    roster_version = sha256((ROOT / "members.js").read_bytes()).hexdigest()[:12]
     records_text = (OUT / "records.js").read_text().splitlines()[0]
     records = json.loads(records_text.removeprefix("const matches = ").removesuffix(";"))
     for key, (name, english, description) in PAGES.items():
@@ -230,6 +232,8 @@ def main():
             html = html.replace("@@"+placeholder+"@@", value)
         if key in ("fleet", "guide"):
             html = html.replace("</head>", '<link rel="stylesheet" href="hangar.css">\n</head>')
+        if key in ("member", "members"):
+            html = re.sub(r'members\.js\?v=[a-z0-9]+', f'members.js?v={roster_version}', html)
         if key == "fleet":
             html = html.replace('href="hangar.css"', 'href="hangar.css?v=4"')
         if "@@" in html:
