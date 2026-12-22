@@ -1,0 +1,51 @@
+name: 发布红色太阳官网
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'content/**'
+      - 'data/**'
+      - 'assets/**'
+      - 'scripts/**'
+      - 'styles/**'
+      - 'tools/**'
+      - 'tests/**'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - name: 安装团刊公式排版工具
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends pandoc
+      - name: 测试战报并生成全站
+        run: |
+          node --test tests/scores.test.cjs
+          python3 tools/render.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4
