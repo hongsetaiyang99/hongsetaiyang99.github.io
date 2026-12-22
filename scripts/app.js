@@ -76,9 +76,9 @@ function markSelection(buttons, selected) {
   buttons.forEach(button => button.setAttribute('aria-pressed', String(button === selected)));
 }
 const sceneLabels = [
-  ['战列舰巡航','BATTLESHIP PATROL'],
-  ['采矿舰作业','MINING OPERATION'],
-  ['运输舰编队','TRANSPORT CONVOY']
+  ['赤星破晓','RED DAWN'],
+  ['行星灯火','CITY LIGHTS'],
+  ['星港暮色','STARPORT']
 ];
 const scenes = $$('[data-scene]');
 scenes.forEach(button => button.addEventListener('click', () => {
