@@ -136,3 +136,14 @@ dialog{color:var(--ink);width:min(510px,calc(100% - 32px));max-height:88dvh;over
   .filter-tabs button{flex:1;min-height:40px}
 }
 .archive-numbers .profile-ref:hover{color:#ffdcb0}
+
+/* Member portraits and links to the chronicle */
+.member-card{align-content:start;gap:.2rem}
+.member-card .member-quote,.person-sheet .member-quote{color:#7a4c21;font-family:Georgia,"Songti SC",SimSun,serif;font-weight:600}
+.person-sheet .member-quote{font-size:clamp(19px,2vw,24px);margin:-.5em 0 .9em}
+.person-sheet p{max-width:44em;line-height:1.9}
+.member-events{display:flex;flex-wrap:wrap;gap:.7em 1.4em;padding:0;margin:1.1rem 0 0;list-style:none}
+.member-events a{display:inline-block;padding:.32rem 0}
+.time-rail li{scroll-margin-top:1.2rem}
+.time-rail li:target:before{background:#a13220;box-shadow:0 0 0 5px #e4e2db,0 0 0 7px #be9672}
+.time-rail li:target h3{color:#832919}

@@ -17,7 +17,7 @@
 .dispatch .signoff {font-weight:700;color:#282620;margin:1.65em 0}
 .dispatch footer {margin-top:2.3rem;font-size:15px}
 .dispatch footer p {margin:0}
-.dispatch #barrel:target {background:#dbcaa94f}
+.dispatch footer:target {background:#dbcaa94f}
 .allocation {list-style:none;counter-reset:rule;padding:0;border-block:1px solid #c0bfb4;margin:1.6em 0}
 .allocation li {position:relative;counter-increment:rule;padding:1.3em 0 1.3em clamp(38px,6vw,62px)}
 .allocation li+li {border-top:1px solid #c0bfb4}

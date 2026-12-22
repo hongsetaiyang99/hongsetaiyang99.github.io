@@ -226,8 +226,8 @@ def main():
         if key == "review-2026":
             values["CONTENT"] = values["CONTENT"].replace("@@ACTIVITY_PLOT@@", activity_plot())
         html = layout
-        if key == "journal" or key in ARTICLES - {"ideology"}:
-            html = html.replace("</head>", '<link rel="stylesheet" href="journal.css?v=2">\n</head>')
+        if key == "journal" or key in ARTICLES:
+            html = html.replace("</head>", '<link rel="stylesheet" href="journal.css?v=3">\n</head>')
         for placeholder, value in values.items():
             html = html.replace("@@"+placeholder+"@@", value)
         if key in ("fleet", "guide"):

@@ -20,7 +20,32 @@ navToggle.addEventListener('click', () => toggleMenu(!navigation.classList.conta
 // Let the browser follow each anchor before the menu can disappear.
 // In Safari, pressing a link can blur the summary with no relatedTarget.
 for (const menu of menus) {
-  $('summary',menu).addEventListener('click', () => closeMenus(menu));
+  const summary=$('summary',menu);
+  let leaveTimer, openedByHover=false;
+  menu.addEventListener('pointerenter', event => {
+    if (event.pointerType!=='mouse') return;
+    clearTimeout(leaveTimer);
+    closeMenus(menu);
+    if (!menu.open) {
+      menu.open=true;
+      openedByHover=true;
+    }
+  });
+  menu.addEventListener('pointerleave', event => {
+    if (event.pointerType!=='mouse') return;
+    clearTimeout(leaveTimer);
+    leaveTimer=setTimeout(()=>{
+      if (!menu.querySelector('a:focus-visible')) menu.open=false;
+      openedByHover=false;
+    },180);
+  });
+  summary.addEventListener('click', event => {
+    clearTimeout(leaveTimer);
+    closeMenus(menu);
+    // A click immediately following mouse entry should leave the choices visible.
+    if (event.detail>0 && openedByHover && menu.open) event.preventDefault();
+    openedByHover=false;
+  });
 }
 document.addEventListener('focusin', event => {
   if (event.target.closest('a,button,input,select,textarea,[tabindex],summary') &&
