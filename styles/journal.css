@@ -45,3 +45,48 @@
   .formula {font-size:clamp(13px,3.92vw,19px)}
   .source-math pre {font-size:12px}
 }
+
+/* Red Star reports. Radio controls keep the comparisons usable without scripts. */
+.red-issue h1 {font-size:clamp(1.9rem,4.2vw,3rem);line-height:1.35;text-wrap:balance}
+.red-issue p a[href$=".html"] {display:inline;white-space:normal}
+.rs-history,.rs-chart,.rs-levels {min-width:0;margin:2rem 0;border:1px solid #c8c4b9;background:#f5f3eb;padding:clamp(12px,3vw,26px);border-radius:5px;font-variant-numeric:tabular-nums}
+.rs-history summary {font-size:1rem;font-weight:700;color:#852919;cursor:pointer}
+.rs-table th,.rs-table td {width:25%;font-size:clamp(13px,2vw,16px);text-align:right;padding:7px 6px;color:#232f37;font-weight:500}
+.rs-table th:first-child {text-align:left}
+.rs-table caption {font-size:14px;margin-bottom:10px}
+.rs-table thead th {background:#233443;color:#fff}
+.rs-table tbody tr:nth-child(even) {background:#eae8df}
+.rs-table td:last-child {color:#87281c;font-weight:700}
+.rs-equation {padding:1em 0;background:#f5f3eb}
+.rs-totals {display:grid;grid-template-columns:1.55fr 1fr 1fr;border-block:1px solid #afa898;padding:1.1em 0;gap:6px}
+.rs-totals dt,.rs-levels small {color:#665535;font-size:clamp(.83rem,2vw,1rem);font-weight:500}
+.rs-totals dd {margin:0;color:#862a1d;font:700 clamp(18px,4.6vw,34px)/1.4 var(--mono)}
+.rs-chart legend,.rs-levels figcaption {font-weight:700}
+.rs-levels figcaption {display:flex;justify-content:space-between;align-items:center}
+.rs-chart input {position:absolute;width:1px;height:1px;opacity:0}
+.rs-chart label {display:inline-block;text-align:center;cursor:pointer;width:33.333%;font-size:clamp(.83rem,2.5vw,1rem);padding:10px 0;background:#e3dfd3;color:#463e31;font-weight:600}
+.rs-chart input:checked+label {color:white;background:#84291d}
+.rs-chart input:focus-visible+label {outline:3px solid #176497;outline-offset:2px;position:relative}
+.red-issue p.rs-note {font-size:14px;line-height:1.7;text-align:left;color:#5d564b}
+.rs-chart ol,.rs-levels ul {list-style:none;padding:0;margin:0;font-size:clamp(.86rem,2.2vw,1rem)}
+.rs-chart li {padding:10px 0}
+.rs-chart li+li {border-top:1px solid #dfdcd2}
+.rs-line,.rs-legend {display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 10px}
+.rs-line a {text-decoration:underline;text-decoration-color:#a88a75;text-underline-offset:3px}
+.rs-line a:hover {color:#902719}
+.rs-line span {font-family:var(--mono);font-size:.94em}
+.rs-track {display:block;background:#e1ddd2;height:9px;margin:6px 0;overflow:hidden;border-radius:2px}
+.rs-track span,.rs-track i {display:block;height:100%}
+.rs-chart .rs-track i {min-width:1px}
+.rs-chart .rs-view {display:none}
+#rs-mode-0:checked~ol .rs-score,#rs-mode-1:checked~ol .rs-count,#rs-mode-2:checked~ol .rs-detail {display:flex}
+.rs-legend {justify-content:flex-start;color:#484439;font-size:.9em;gap:3px 16px}
+.rs-legend i {display:inline-block;width:.72em;height:.72em;margin-right:4px}
+.rs-levels li {display:grid;grid-template-columns:3.2em 1fr 2em;align-items:center;gap:10px;margin:9px 0;font-family:var(--mono)}
+.rs-levels strong {text-align:right}
+.rs-levels .rs-track {height:12px}
+.rs-points,.rs-0{background:#a43824}.rs-runs,.rs-8{background:#275988}
+.rs-1{background:#b66422}.rs-2{background:#d49122}.rs-3{background:#92711b}
+.rs-4{background:#889922}.rs-5{background:#497338}.rs-6{background:#278365}
+.rs-7{background:#126b7e}.rs-9{background:#2786a6}.rs-10{background:#494590}
+.rs-11{background:#7961af}.rs-12{background:#9b467f}.rs-13{background:#b52e56}
