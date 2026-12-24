@@ -54,17 +54,24 @@ async function test(page,width) {
         const total=doc.querySelectorAll('.member-card').length;
         verify(total>0 && doc.querySelectorAll('.member-card .crew-status').length===total,'贡献标记缺失');
         const cards=[...doc.querySelectorAll('.member-card')];
+        verify(get('.member-card[href="member.html?id=m011"] .service-band')?.textContent==='现役 · 首席干事','首席职务缺失');
+        verify(!get('.member-card[href="member.html?id=m030"] .service-band'),'退役成员标注错误');
         const first=cards[0].getBoundingClientRect();
         for (const card of cards) {
           const rect=card.getBoundingClientRect();
           verify(Math.abs(rect.width-first.width)<1 && rect.height===first.height,'名录卡片尺寸不一致');
+          const band=card.querySelector('.service-band')?.getBoundingClientRect();
+          if (band) {
+            const badge=card.querySelector('.crew-status').getBoundingClientRect();
+            verify(band.left>badge.right && band.right<=rect.right+1 && band.bottom<=rect.bottom,'现役条位置错误');
+          }
           verify(card.scrollHeight<=card.clientHeight+1 && card.scrollWidth<=card.clientWidth+1,'名录卡片溢出');
         }
         await query('我真的不行了');
         verify(get('.member-card')?.getAttribute('href')==='member.html?id=m026','曾用名未关联');
         await query('斩锋');
         verify(get('.member-card')?.getAttribute('href')==='member.html?id=m024','藏文小号未关联');
-        for(const [name,id] of [['大雷音寺','m011'],['星痕','m027'],['红世','m027'],['Malfoy Luclus','m027'],['poly','m031'],['无限','m032'],['Solaris','m042']]){
+        for(const [name,id] of [['大雷音寺','m011'],['星痕','m027'],['红世','m027'],['Malfoy Luclus','m027'],['poly','m031'],['无限','m032'],['Solaris','m042'],['弥尔达桑克斯','m059'],['v BCd','m069'],['WeaklyJockey99','m065'],['WeeklyJockey','m065']]){
           await query(name);
           verify(get('.member-card')?.getAttribute('href')==='member.html?id='+id,name+' 未关联');
         }
@@ -74,7 +81,7 @@ async function test(page,width) {
         get('[data-status="filled"]').click();
         get('[data-group="白虹贯日"]').click();await layout();fit();
         verify(get('.member-card[href="member.html?id=m011"]') && !get('.crew-status.pending'),'跨团或已填写筛选错误');
-        status.textContent=label+' · 名录搜索与贡献筛选通过';
+        status.textContent=label+' · 现役条、名录搜索与贡献筛选通过';
       } else if(page==='red-star-56'){
         const rows=doc.querySelectorAll('.rs-chart li');
         verify(rows.length===19 && doc.querySelectorAll('.rs-levels li').length===14,'赛季数据不全');
@@ -166,7 +173,7 @@ async function test(page,width) {
       }
     } catch(e) { status.textContent=label+' · '+e.message; }
   };
-  frame.src='../'+page+'.html?v=15';
+  frame.src='../'+page+'.html?v=26';
   box.append(status,frame);document.querySelector('main').append(box);
 }
 for (const page of ['guide','fleet','constellation','archive','first-red-star','red-star-56','members']) for (const width of [320,390,430]) test(page,width);
