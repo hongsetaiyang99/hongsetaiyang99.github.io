@@ -48,7 +48,11 @@
 
 /* The service ribbon and the contribution badge describe independent facts. */
 .crew-group .member-card {position:relative}
-.service-line {display:flex;align-items:center;flex-wrap:wrap;gap:.7rem;font-weight:600}
+/* Match the name and ribbon baselines. Keep Tibetan glyphs as a fallback. */
+.person-sheet .service-line {
+  display:flex;align-items:center;flex-wrap:wrap;gap:.7rem;
+  font:600 1rem/1.6 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,RosterTibetan,sans-serif;
+}
 .crew-group .member-card .service-band,.person-sheet .service-band {
   display:inline-flex;align-items:center;justify-content:center;
   font:600 .76rem/1.3 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
@@ -56,6 +60,9 @@
   background:#263e50;color:#ffdfa2;border-right:3px solid #ba944c;
   padding:.28rem .5rem .22rem .96rem;
   clip-path:polygon(0 0,100% 0,100% 100%,0 100%,.39rem 50%);
+}
+.person-sheet .service-line .service-band {
+  font-family:inherit;line-height:1.6rem;padding-block:0;
 }
 .crew-group .member-card .service-band {position:absolute;inset:auto -1px .57rem auto}
 html[data-theme=dark] :is(.member-card,.person-sheet) .service-band {
