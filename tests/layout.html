@@ -35,11 +35,18 @@ async function test(page,width) {
         for(let i=0;i<150 && !get('.member-card');i++) await layout();
         const total=doc.querySelectorAll('.member-card').length;
         verify(total>0 && doc.querySelectorAll('.member-card .crew-status').length===total,'贡献标记缺失');
+        const cards=[...doc.querySelectorAll('.member-card')];
+        const first=cards[0].getBoundingClientRect();
+        for (const card of cards) {
+          const rect=card.getBoundingClientRect();
+          verify(Math.abs(rect.width-first.width)<1 && rect.height===first.height,'名录卡片尺寸不一致');
+          verify(card.scrollHeight<=card.clientHeight+1 && card.scrollWidth<=card.clientWidth+1,'名录卡片溢出');
+        }
         await query('我真的不行了');
         verify(get('.member-card')?.getAttribute('href')==='member.html?id=m026','曾用名未关联');
         await query('斩锋');
         verify(get('.member-card')?.getAttribute('href')==='member.html?id=m024','藏文小号未关联');
-        for(const [name,id] of [['大雷音寺','m011'],['星痕','m027'],['红世','m027'],['Malfoy Luculus','m027']]){
+        for(const [name,id] of [['大雷音寺','m011'],['星痕','m027'],['红世','m027'],['Malfoy Luclus','m027'],['poly','m031'],['无限','m032'],['Solaris','m042']]){
           await query(name);
           verify(get('.member-card')?.getAttribute('href')==='member.html?id='+id,name+' 未关联');
         }
@@ -130,16 +137,18 @@ async function test(page,width) {
       } else {
         get('nav button[aria-label="暂停轮播"]')?.click();
         const segments=doc.querySelectorAll('.timeline button');
-        for(const i of [2,0,3,1,4]){
+        verify(segments.length===6,'星图数量不符');
+        for(const i of [2,0,3,1,4,5]){
           segments[i].click(); await layout();fit();
+          if(i===4) verify(get('h1').textContent==='神圣群星帝国','缺少帝国星图');
           verify(segments[i].ariaCurrent==='step','进度条跳转失败');
           verify(bounds('footer').bottom<=frame.clientHeight+1,'说明未完整显示');
         }
-        status.textContent=label+' · 5/5 通过';
+        status.textContent=label+' · 6/6 通过';
       }
     } catch(e) { status.textContent=label+' · '+e.message; }
   };
-  frame.src='../'+page+'.html?v=13';
+  frame.src='../'+page+'.html?v=14';
   box.append(status,frame);document.querySelector('main').append(box);
 }
 for (const page of ['guide','fleet','constellation','archive','first-red-star','red-star-56','members']) for (const width of [320,390,430]) test(page,width);
