@@ -1,4 +1,4 @@
-Noto Serif CJK SC Bold (8-character subset)
+Noto Serif CJK SC Bold (17-character subset)
 © 2017-2024 Adobe (http://www.adobe.com/).
 License: SIL-1.1
 -----------------------------------------------------------
