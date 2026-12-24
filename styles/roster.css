@@ -20,8 +20,11 @@
 .crew-group h2 {font-size:clamp(1.45rem,3vw,2rem);margin:0;gap:1rem}
 .crew-group h2 small {font-size:.9rem;color:#675539;letter-spacing:0;font-weight:500}
 .crew-group .member-grid {margin-top:1rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr))}
-.crew-group .member-card {grid-template-rows:auto;display:flex;flex-direction:column;gap:.35rem;min-width:0;padding:1rem;background:#ecebe4;transition:background .15s,border-color .15s}
-.crew-group .member-card strong {font-size:1.1rem;line-height:1.65}
+.crew-group .member-card {block-size:11.75rem;display:flex;flex-direction:column;gap:.28rem;min-width:0;padding:1rem;background:#ecebe4;transition:background .15s,border-color .15s}
+.crew-group .member-card strong {font-size:1.1rem;line-height:1.5}
+.crew-group .member-card span:not(.crew-status) {line-height:1.5}
+.crew-group .member-card > :not(.crew-status) {min-height:0}
+.roster-filter button[hidden] {display:none}
 .crew-group .member-card:hover,.crew-group .member-card:focus-visible {background:#f5f4ec;border-color:#975a37}
 .member-card .crew-status,.person-sheet .crew-status {width:fit-content;display:inline-flex;gap:.38rem;align-items:center;font-size:.79rem;letter-spacing:.02em;line-height:1.65;border-radius:3px;padding:.1rem .48rem;font-weight:600;background:#e6decc;color:#684e24}
 .crew-status::before {content:'';width:.48rem;height:.48rem;border-radius:50%;border:1px solid currentColor}
@@ -34,7 +37,7 @@
 @media(max-width:600px){
   .roster-filter {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;width:100%}
   .roster-filter button {font-size:.83rem;padding:.45rem .1rem}
-  .roster-groups {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .roster-groups {grid-template-columns:repeat(auto-fit,minmax(30%,1fr))}
   .roster .member-search,.roster .member-search input {width:100%}
   .person-sheet h1 {font-size:1.85rem;line-height:1.55}
 }
