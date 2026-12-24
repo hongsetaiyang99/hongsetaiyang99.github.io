@@ -63,6 +63,8 @@ function rosterView(grid, people) {
     groups:p.groups?.length ? p.groups : ['unknown'],
     status:hasContribution(p) ? 'filled' : 'pending'
   }));
+  const unknown = groupButtons.find(button=>button.dataset.group==='unknown');
+  if (unknown) unknown.hidden=!entries.some(entry=>entry.groups.includes('unknown'));
   function display() {
     const term = nameKey(search.value);
     const matches = entries.filter(e=>e.names.some(n=>n.includes(term)) &&
