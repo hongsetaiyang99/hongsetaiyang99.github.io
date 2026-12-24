@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>红色太阳 · 星图</title>
 <link rel="icon" href="assets/emblem-red.svg">
-<link rel="preload" href="assets/sun-song.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/sun-song.woff?v=2" as="font" type="font/woff" crossorigin>
 <style>
-@font-face{font-family:SunSong;src:url(assets/sun-song.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:SunSong;src:url(assets/sun-song.woff?v=2) format("woff");font-weight:700;font-display:swap}
 .song{font-family:SunSong,"Songti SC",SimSun,serif;font-weight:700}
 @font-face{font-family:LocalHan;src:url(assets/han-bold.woff) format("woff");font-weight:700;font-display:swap}
 @font-face{font-family:LocalHan;src:url(assets/han-regular.woff) format("woff");font-weight:400;font-display:swap}
@@ -42,7 +42,7 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
 <main>
 <figure>
   <canvas role="img" aria-label="红色太阳集团星徽"></canvas>
-  <header><span id="tag">INSIGNIA</span><b id="counter">01 / 05</b></header>
+  <header><span id="tag">INSIGNIA</span><b id="counter">01 / 06</b></header>
 </figure>
 <footer>
   <div class="timeline" role="group" aria-label="选择星图"></div>
@@ -66,13 +66,16 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const {sin,cos,random,PI} = Math, tau = 2*PI;
 const scenes = [
   ['INSIGNIA','集团星徽',document.querySelector('p').textContent,['#ff5033','#ff7545','#ffae68','#ffe7bc']],
-  ['RED SUN','红色太阳','采矿舰送来氢，战斗舰守住航线。等到运输舰穿过星门，圣物才算到家。',['#e88d42','#ffb150','#ffda85','#fff0cf']],
+  ['RED SUN','红色太阳','左上角的「小」和右下角的「红活团」，分别与中间的四个字组成两个分团的名字。',['#e88d42','#ffb150','#ffda85','#fff0cf']],
   ['TREFOIL','三叶结','跟着亮点绕一圈，穿过三个交错的环，就会回到同一条曲线的起点。',['#508edc','#62c9ff','#8aeeeb','#dcffff']],
   ['WHITE RAINBOW','白虹贯日','白虹贯日是红色太阳的分团。两支舰队各有自己的白星航程和战报。',['#77ace9','#a1d9ff','#d6eeff','#fffbee']],
+  ['EMPIRE','神圣群星帝国','神圣群星帝国是红色太阳的第二分团。主团的队友也会来这里，和分团成员一起打白星。',['#847dea','#b3a7ff','#dcd4ff','#fff1c2']],
   ['SPIRAL','旋涡星系','试着拨开星系中心。指尖移过，连最亮的星核也会散开，松手后再慢慢聚拢。',['#548bdf','#84beff','#ffe3ae','#fff5d8']]
 ];
 const count = innerWidth < 420 ? 3200 : 4700;
-const dust = Array.from({length:130},()=>[random(),random(),random(),tau*random()]);
+const dust = Array.from({length:340},()=>({
+  x:random(),y:random(),r:random(),seed:tau*random(),dx:0,dy:0
+}));
 const stars = Array.from({length:count},()=>({
   a:random()*tau,b:random(),c:random(),d:random(),seed:random()*tau,
   x:0,y:0,fromX:0,fromY:0,dx:0,dy:0
@@ -94,30 +97,61 @@ let scene=0, running=!reduced.matches, visible=false, timer=0, frame=0, last=0;
 let elapsed=0, started=null, time=0, drift=0, blend=1, energy=running?1:0;
 let w=0,h=0,size=0;
 let mx=-1000,my=-1000;
-const lettering = {};
-function sampleText(text) {
+const isGalaxy=()=>scenes[scene][0]==='SPIRAL';
+const isLettering=()=>['RED SUN','WHITE RAINBOW','EMPIRE'].includes(scenes[scene][0]);
+const glyphs = new Map();
+let letters = [];
+// Store each glyph separately so all particles in one character share its gentle drift.
+function glyph(char) {
+  if (glyphs.has(char)) return glyphs.get(char);
   const surface=document.createElement('canvas');
-  surface.width=800; surface.height=230;
+  surface.width=surface.height=232;
   const brush=surface.getContext('2d');
   brush.font='700 184px SunSong, "Songti SC", SimSun, serif';
   brush.textBaseline='middle'; brush.textAlign='center';
-  brush.fillText(text,400,115,774);
-  // Reinforce the fine horizontal strokes before sampling the Song glyphs.
+  brush.fillText(char,116,116);
   brush.lineWidth=2.6;
-  brush.strokeText(text,400,115,774);
-  const pixels=brush.getImageData(0,0,800,230).data;
+  brush.strokeText(char,116,116);
+  const pixels=brush.getImageData(0,0,232,232).data;
   const points=[];
   for(let i=0;i<pixels.length;i+=4) if(pixels[i+3]>125) points.push(i/4);
-  // Stratified sampling keeps radical strokes intact on small screens.
-  const coords=stars.map((_,i)=>{
-    const pixel=points[Math.floor((i+random())*points.length/count)];
-    return [(pixel%800-400)/800,(Math.floor(pixel/800)-115)/800];
-  });
-  for(let i=count-1;i>0;i--){
-    const j=Math.floor(random()*(i+1));
-    [coords[i],coords[j]]=[coords[j],coords[i]];
+  if(!points.length) return [116*232+116];
+  glyphs.set(char,points);
+  return points;
+}
+function layoutLetters() {
+  const empire=scenes[scene][0]==='EMPIRE';
+  const em=empire ? Math.min(w*.28,(h-46)*.46) : 184*w*.97/800;
+  letters=Array.from(scenes[scene][1],(char,i)=>({
+    char, em, x:empire ? (Math.floor(i/2)-1)*1.15*em : (i-1.5)*em,
+    y:empire ? (i%2-.5)*1.08*em : 0
+  }));
+  if(scene===1){
+    const small=Math.min(em*.43, Math.max(15,(h*.465-em*.52-8)*.84));
+    const offset=em*.52+small*.62;
+    letters.push({char:'小',x:-(h*.535-offset-small*.5<35?1.2:1.69)*em,y:-offset,em:small});
+    [...'红活团'].forEach((char,i)=>letters.push({char,x:1.82*em+(i-2)*small*1.12,y:offset,em:small}));
   }
-  lettering[text]=coords;
+  // Allocate more dots to the large lettering, keeping the small satellites readable.
+  const weight=letters.reduce((sum,l)=>sum+(l.em/em)**1.65,0);
+  let start=0,acc=0;
+  letters.forEach((l,i)=>{
+    const pixels=glyph(l.char);
+    acc+=(l.em/em)**1.65;
+    const end=Math.round(count*acc/weight);
+    l.phase=i*2.4;
+    l.amp=Math.min(4,l.em*.055);
+    l.dx=l.dy=0;
+    for(let j=start;j<end;j++){
+      const pixel=pixels[Math.floor((j-start+stars[j].c)*pixels.length/(end-start))];
+      // Permute indices so the transition doesn't split into ordered stripes.
+      const p=stars[(j*137)%count];
+      p.letter=l;
+      p.u=l.x+(pixel%232-116)*l.em/184;
+      p.v=l.y+(Math.floor(pixel/232)-116)*l.em/184;
+    }
+    start=end;
+  });
 }
 // A clumpy, six-arm disc. The angular blur increases away from the core.
 function noise() {return random()+random()+random()-1.5}
@@ -139,22 +173,51 @@ const clouds=Array.from({length:Math.floor(count/8)},(_,i)=>{
   return {x,y,r,seed:random()*tau,dx:0,dy:0,
     spread:.025+random()*.049, color:r<.15?'255,196,138':i%9?'62,143,247':'255,194,170'};
 });
-// Project a point clear of the pointer, then ease the displacement away on release.
-// The margin includes the light radius so even a large halo leaves the centre clear.
+// CSS pixels, independent of scene geometry, image density and device pixel ratio.
+function hoverRadius(){return Math.min(w*.078,27)}
+let direction=1, orbitClock=0, stepSeconds=0;
 function repel(p,x,y,radius,margin,variation) {
+  const dx=x-mx,dy=y-my,limit=radius+margin;
+  const dist2=dx*dx+dy*dy;
+  if(pointerActive && dist2 < limit*limit){
+    const dist=Math.sqrt(dist2);
+    if(p.entered==null){
+      p.entered=orbitClock;
+      p.angle=dist<.001 ? p.seed : Math.atan2(dy,dx);
+    }
+    const age=orbitClock-p.entered;
+    const angle=p.angle+direction*age*(1.45+.56*variation);
+    const ring=limit+(limit-dist)*(.05+.32*variation);
+    p.dx=ring*cos(angle)-dx;
+    p.dy=ring*sin(angle)-dy;
+    return;
+  }
+  p.entered=null;
+  if(!p.dx&&!p.dy)return;
+  const decay=Math.exp(-6*stepSeconds);
+  p.dx*=decay;p.dy*=decay;
+  if(Math.abs(p.dx)+Math.abs(p.dy)<.02) p.dx=p.dy=0;
+  // Project returning particles onto the rim so a moving pointer never fills in.
   if(pointerActive){
-    let dx=x-mx,dy=y-my;
-    const dist=Math.hypot(dx,dy);
-    if(dist<radius+margin){
-      if(dist<.001){dx=cos(p.seed);dy=sin(p.seed)}
-      const amount=(radius+margin-dist)*(1.04+variation*.58)/(dist<.001?1:dist);
-      p.dx=dx*amount;p.dy=dy*amount;
-      return;
+    const rx=dx+p.dx,ry=dy+p.dy,r=Math.hypot(rx,ry);
+    if(r<limit){
+      const angle=r<.001?p.seed:Math.atan2(ry,rx);
+      p.dx=limit*cos(angle)-dx;p.dy=limit*sin(angle)-dy;
     }
   }
-  p.dx*=.86;p.dy*=.86;
-  // A returning point can otherwise cross the pointer on a fast reverse swipe.
-  if(pointerActive && Math.hypot(x+p.dx-mx,y+p.dy-my)<radius+margin) p.dx=p.dy=0;
+}
+function drawDust(radius,palette) {
+  const accent=scene===0||scene===2;
+  const n=accent?dust.length:130;
+  for(let i=0;i<n;i++){
+    const p=dust[i],a=p.seed+drift*(.08+p.r*.06);
+    const x=p.x*w+cos(a)*7,y=p.y*h+sin(a*1.3)*6;
+    const d=.45+p.r*(accent?1.45:1);
+    repel(p,x,y,radius,d*.72,p.r);
+    ctx.fillStyle=accent ? palette[i%4] : '#bddcff';
+    ctx.globalAlpha=(accent?.29:.2)+.15*sin(a*3);
+    ctx.fillRect(x+p.dx-d/2,y+p.dy-d/2,d,d);
+  }
 }
 function drawClouds(ox,oy,cs,ss,ct,radius,m){
   for(const p of clouds){
@@ -175,11 +238,12 @@ function targets() {
   size=Math.min(w*.93,h*.82);
   if (!size) return;
   if(scene===0) size*=.84;
-  if(scene===4){
+  if(isGalaxy()){
     size=Math.min(w*.86,h*.96);
   }
-  const label=scenes[scene][1];
-  if((scene===1||scene===3)&&!lettering[label]) sampleText(label);
+  letters=[];
+  const textScene=isLettering();
+  if(textScene) layoutLetters();
   stars.forEach((p,i)=>{
     const {a,b,c,d}=p;
     let x=0,y=0,z=0,shade=d;
@@ -196,9 +260,8 @@ function targets() {
         x=r*cos(a);y=r*sin(a);
         shade=inner?d*.7:.27+d*.72;
       }
-    }else if(scene===1||scene===3){
-      [x,y]=lettering[label][i];
-      x*=w*.97/size; y*=w*.97/size;
+    }else if(textScene){
+      x=p.u/size; y=p.v/size;
       z=(b-.5)*.035; shade=.7*c+.3*(.5-y);
     }else if(scene===2){
       p.tubeX=.044*cos(tau*b);p.tubeZ=.044*sin(tau*b);
@@ -214,21 +277,21 @@ function targets() {
 function draw() {
   if (!w || !h) return;
   ctx.clearRect(0,0,w,h);
-  ctx.fillStyle='#bddcff';
-  if(scene!==4) for(const [x,y,r,a] of dust){
-    ctx.globalAlpha=.23+.16*sin(drift+a);
-    ctx.fillRect(x*w,y*h,1.3*r+.4,1.3*r+.4);
+  const radius=hoverRadius(), galaxyScene=isGalaxy();
+  for(const l of letters){
+    l.dx=l.amp*.68*sin(.43*drift+l.phase);
+    l.dy=l.amp*cos(.56*drift+l.phase);
   }
   const palette=scenes[scene][3];
-  const spin=scene===2?.19*sin(.73*time):scene===4?.115*time:0;
-  const tilt=scene===2?.47*sin(.7*time):scene===4?.48+.16*sin(time*.44):0;
+  const spin=scene===2?.19*sin(.36*time):galaxyScene?.115*time:0;
+  const tilt=scene===2?.47*sin(.35*time):galaxyScene?.48+.16*sin(time*.44):0;
   const cs=cos(spin),ss=sin(spin),ct=cos(tilt),st=sin(tilt);
   const m=blend*blend*(3-2*blend),scatter=sin(m*PI)*Math.min(w,h)*.25;
-  const radius=scene===4?Math.min(size*.145,39):Math.min(w*.07,24);
+  if(!galaxyScene) drawDust(radius,palette);
   const dot=Math.min(1.85,Math.max(1.08,w/325));
   const ox=w*.5,oy=h*.535;
   ctx.globalCompositeOperation='lighter';
-  if(scene===4) drawClouds(ox,oy,cs,ss,ct,radius,m);
+  if(galaxyScene) drawClouds(ox,oy,cs,ss,ct,radius,m);
   const outer=.54*time, inner=-.84*time;
   const co=cos(outer),so=sin(outer),ci=cos(inner),si=sin(inner);
   for(const p of stars){
@@ -245,28 +308,28 @@ function draw() {
       }else jitter=.58+energy*.85;
     }else if(scene===2){
       // Advect every point along the trefoil before projecting the tube.
-      const phase=p.a+time*.94;
+      const phase=p.a+time*.42;
       const r=.296+.128*cos(3*phase)+p.tubeX;
       u=size*r*cos(2*phase);v=size*r*sin(2*phase);
       z=size*(.144*sin(3*phase)+p.tubeZ);
       pulse=Math.pow(.5+.5*cos(5*p.a),6);
       jitter*=.56;
-    }else if(scene===4){
+    }else if(galaxyScene){
       jitter*=.82;
     }else{
-      jitter*=Math.min(1,w/500)*(.52+.63*p.b);
+      u+=p.letter.dx;v+=p.letter.dy;
+      jitter*=Math.min(1,p.letter.em/110)*(.43+.46*p.b);
     }
     const x=u*cs-v*ss, y=u*ss+v*cs;
-    const depth=(y*st+z*ct)/h, scale=scene===4?1:1/(1-.46*depth);
+    const depth=(y*st+z*ct)/h, scale=galaxyScene?1:1/(1-.46*depth);
     const wave=drift*(.92+p.b*.6)+p.seed;
     const tx=x*scale+cos(wave)*jitter,ty=(y*ct-z*st)*scale+sin(wave*1.19)*jitter;
     p.x=tx*m+(1-m)*p.fromX+(scatter?scatter*p.c*cos(p.a+m*2):0);
     p.y=ty*m+(1-m)*p.fromY+(scatter?scatter*p.c*sin(p.a+m*2):0);
     const px=ox+p.x,py=oy+p.y;
-    repel(p,px,py,radius,scene===4?5:1,p.b);
     let bright=.58+.15*sin(wave+p.a)+depth*.59;
     let d=dot*(.66+.56*p.d)*scale;
-    if(scene===4){
+    if(galaxyScene){
       bright*=.93-.48*p.c;
       d*=.46+.5*p.b;
       if(p.d>.979){d*=1.75;bright*=2}
@@ -274,14 +337,16 @@ function draw() {
       bright*=.49+.94*pulse;
       d*=.82+.46*pulse;
     }
+    const halo=galaxyScene ? 1+2*p.d : 0;
+    if(letters.length && p.letter.em<w*.15) d*=.78;
+    repel(p,px,py,radius,Math.max(d*.71,halo*1.415),p.b);
     ctx.fillStyle=palette[Math.min(3,Math.max(0,Math.floor(4*p.shade+depth)))];
-    if(scene===4){
-      const halo=1+2*p.d;
+    if(galaxyScene){
       ctx.globalAlpha=.11*(1-.82*p.c);
       ctx.fillRect(px+p.dx-halo,py+p.dy-halo,halo*2,halo*2);
     }
     ctx.globalAlpha=Math.max(.06,Math.min(.98,bright));
-    ctx.fillRect(px+p.dx,py+p.dy,d,d);
+    ctx.fillRect(px+p.dx-d/2,py+p.dy-d/2,d,d);
   }
   ctx.globalCompositeOperation='source-over';
   ctx.globalAlpha=1;
@@ -297,10 +362,10 @@ function select(step){
   blend=running?0:1;
   const [tag,title,description]=scenes[scene];
   document.querySelector('#tag').textContent=tag;
-  document.querySelector('#counter').textContent='0'+(scene+1)+' / 05';
+  document.querySelector('#counter').textContent='0'+(scene+1)+' / '+String(scenes.length).padStart(2,'0');
   const heading=document.querySelector('h1');
   heading.textContent=title;
-  heading.classList.toggle('song',scene===1||scene===3);
+  heading.classList.toggle('song',isLettering());
   document.querySelector('p').textContent=description;
   canvas.setAttribute('aria-label',title+'粒子图');
   bars.forEach((bar,i)=>{
@@ -318,6 +383,8 @@ function animate(now) {
   if(active && last && now-last<(running||pointerActive?30:48))return;
   const dt=last?Math.max(0,(now-last)/1000):0;
   last=now;
+  stepSeconds=Math.min(dt,.1);
+  if(pointerActive && (running||!reduced.matches)) orbitClock+=stepSeconds;
   if(running)time+=Math.min(dt,.16);
   // The little independent drift stays alive while the larger paths are paused.
   if(running||!reduced.matches) drift+=Math.min(dt,.16)*(running?2.3:1);
@@ -367,14 +434,18 @@ let pointerActive=false;
 function point(e) {
   const rect=canvas.getBoundingClientRect();
   mx=e.clientX-rect.left; my=e.clientY-rect.top;
+  if(!pointerActive) direction=random()<.5?-1:1;
   pointerActive=true;
   if(!frame)frame=requestAnimationFrame(animate);
 }
 canvas.onpointermove=canvas.onpointerdown=canvas.onpointerenter=point;
 function release(){
   mx=my=-1000;pointerActive=false;
+  for(const layer of [stars,clouds,dust]) for(const p of layer){
+    p.entered=null;
+    if(reduced.matches&&!running) p.dx=p.dy=0;
+  }
   if(reduced.matches&&!running){
-    for(const p of [...stars,...clouds])p.dx=p.dy=0;
     draw();
   }
 }
@@ -386,10 +457,10 @@ resize();
 setPlaying(running);
 new ResizeObserver(resize).observe(canvas);
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(canvas);
-document.fonts.load('700 184px SunSong','红色太阳白虹贯日').then(()=>{
-  for (const name of ['红色太阳','白虹贯日']) sampleText(name);
-  if(scene===1||scene===3){targets(); draw()}
-}).catch(()=>{ /* Use the device's Song font if the bundled subset is unavailable. */ });
+document.fonts.load('700 184px SunSong','红色太阳白虹贯日神圣群星帝国小活团').then(()=>{
+  glyphs.clear();
+  if(isLettering()){targets();draw()}
+}).catch(()=>{ /* Fall back to the device font. */ });
 </script>
 </body>
 </html>
