@@ -25,6 +25,24 @@ async function test(page,width) {
       const layout=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
       const fit=()=>verify(doc.documentElement.scrollWidth<=width,'横向溢出');
       await layout();fit();
+      if(page!=='constellation'){
+        const toggle=get('#theme-toggle');
+        const root=doc.documentElement;
+        const current=root.dataset.theme;
+        verify(toggle && !toggle.hidden && bounds('#theme-toggle').width>=36,'缺少明暗开关');
+        verify(toggle.getAttribute('aria-checked')===String(current==='dark'),'主题状态不一致');
+        verify(bounds('.topbar .brand').right<=bounds('#theme-toggle').left && bounds('.menubtn').right<=width,'顶栏按钮重叠');
+        // Check both palettes without changing the visitor's saved choice.
+        const backgrounds=new Set();
+        try {
+          for(const mode of ['dark','light']){
+            root.dataset.theme=mode;
+            fit();
+            backgrounds.add(frame.contentWindow.getComputedStyle(root).getPropertyValue('--paper'));
+          }
+          verify(backgrounds.size===2,'主题未切换');
+        } finally {root.dataset.theme=current}
+      }
       if(page==='members'){
         const search=get('#member-search');
         const query=async value=>{
@@ -148,7 +166,7 @@ async function test(page,width) {
       }
     } catch(e) { status.textContent=label+' · '+e.message; }
   };
-  frame.src='../'+page+'.html?v=14';
+  frame.src='../'+page+'.html?v=15';
   box.append(status,frame);document.querySelector('main').append(box);
 }
 for (const page of ['guide','fleet','constellation','archive','first-red-star','red-star-56','members']) for (const width of [320,390,430]) test(page,width);
