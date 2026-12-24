@@ -1,0 +1,104 @@
+/* The icon shows the mode available on the next click. */
+#theme-toggle:not([hidden]) {
+  display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;
+  border-radius:50%;color:#d6dce4;background:transparent;
+}
+#theme-toggle .icon {width:20px;height:20px}
+#theme-toggle .sun, #theme-toggle[aria-checked=true] .moon {display:none}
+#theme-toggle[aria-checked=true] .sun {display:block;color:#edc884}
+#theme-toggle:is(:hover,:focus-visible) {background:#ffffff12;color:#fff}
+#theme-toggle:focus-visible {outline:2px solid #edc884;outline-offset:1px}
+@media (min-width:1024px) and (max-width:1140px) {
+  .topbar .main-nav {gap:16px}
+  .topbar .nav-inside {gap:14px}
+}
+@media (max-width:420px) {
+  .topbar .nav-actions {gap:3px}
+  .topbar .nav-inside {gap:6px}
+  .topbar .nav-join {padding-inline:8px}
+}
+@media (max-width:360px) {
+  .topbar .nav-join .icon {display:none}
+  .topbar .brand img {width:30px;height:30px}
+  .topbar .nav-actions {gap:0}
+}
+
+/* Preserve the existing artwork, fleet panels and primary red buttons. */
+html[data-theme=dark] {
+  color-scheme:dark;
+  --night:#0c141e;
+  --paper:#131e2a;
+  --ink:#e5e9ee;
+  --line:#30404e;
+  --surface:#1b2a39;
+  --raised:#223546;
+  --edge:#405567;
+  --copy:#cbd4dd;
+  --muted:#aebdcb;
+  --gold:#e5c186;
+  --deep-rose:#f2bb80;
+  --lit:#db664c;
+  --warm:#ffa58a;
+}
+html[data-theme=dark] .topbar {background:#0d1620;border-color:#283746}
+html[data-theme=dark] :focus-visible {outline-color:var(--gold)}
+html[data-theme=dark] .skip {background:var(--surface)}
+html[data-theme=dark] :is(.body-text,.time-rail p,.essay p,.log-list p,.faq p,.join-steps p,.portal-grid span,.member-card span) {color:var(--copy)}
+html[data-theme=dark] :is(.event-date,.sync-status,.history-intro strong,.crew-group h2 small,.member-card .member-quote,.person-sheet .member-quote,.person-sheet .crew-affiliation,.member-card .crew-affiliation) {color:var(--gold)}
+html[data-theme=dark] :is(.paper .line-link,.underlink,.faq a,.profile-ref,.dispatch p a,.source-math summary,.rs-history summary) {color:var(--deep-rose)}
+html[data-theme=dark] :is(.paper a:not(.btn):hover,.source-button:hover,.text-link:hover,footer a:hover,footer button:hover,.journal-entry h2 a:hover) {color:#ffe1ae}
+html[data-theme=dark] :is(.log-list time,.recent-row time,.match-rating,.match-meta,.pages span,.source-button,.archive-footer p,.source-list span,.score-large small,.versus small,.versus>span,.copy-box small,.modal-close,.fine,.person-sheet .crew-note) {color:var(--muted)}
+html[data-theme=dark] :is(.portal-grid a,.crew-group .member-card,.copy-box,.source-list a) {
+  background:var(--surface);border-color:var(--edge);
+}
+html[data-theme=dark] :is(.portal-grid a,.crew-group .member-card) {border-top-color:#b69965}
+html[data-theme=dark] :is(.portal-grid a,.crew-group .member-card,.source-list a,.recent-row,.log-list a):is(:hover,:focus-visible) {background:var(--raised);border-color:#917b57}
+html[data-theme=dark] :is(.branch-dl div,.faq details,.roster-groups,.essay footer,.dispatch header,.journal-entry,.equations,.source-math,.allocation,.allocation li+li,.rs-totals,.rs-chart li+li) {border-color:var(--line)}
+html[data-theme=dark] .time-rail li::before {background:#c1a36c;box-shadow:0 0 0 4px var(--paper)}
+html[data-theme=dark] .time-rail li:target::before {background:var(--warm);box-shadow:0 0 0 4px var(--paper),0 0 0 6px #aa815b}
+html[data-theme=dark] .time-rail li:target h3 {color:var(--warm)}
+
+/* Roster and archive controls */
+html[data-theme=dark] :is(.member-card,.person-sheet) .crew-status {color:#e7c894;background:#3b3326}
+html[data-theme=dark] :is(.member-card,.person-sheet) .crew-status.filled {color:#98d9c4;background:#183c37}
+html[data-theme=dark] :is(#member-count,#empty,#match-dl dt) {color:var(--muted)}
+html[data-theme=dark] :is(#copy-status,#reset-filter,.modal-close:hover) {color:var(--gold)}
+html[data-theme=dark] :is(.member-search input,.search,.month select,.size-control select,.row-detail,.route-buttons button,.corp-picker button,.role-tabs button,.filter-tabs button,.pages button,.roster-filter button,.ink) {
+  color:var(--ink);background:var(--surface);border-color:var(--edge);
+}
+html[data-theme=dark] input::placeholder,html[data-theme=dark] .search .icon {color:var(--muted)}
+html[data-theme=dark] .month::after {border-color:var(--muted)}
+html[data-theme=dark] :is(.route-buttons,.corp-picker,.role-tabs,.filter-tabs,.roster-filter,.pages) button:not([aria-pressed=true]):enabled:hover,
+html[data-theme=dark] .row-detail:hover {background:#284053;border-color:#728ba0}
+html[data-theme=dark] :is(.route-buttons,.corp-picker,.role-tabs,.filter-tabs,.roster-filter) button[aria-pressed=true] {
+  color:#ffda97;background:#3a3228;border-color:#b4935a;box-shadow:none;
+}
+html[data-theme=dark] :is(.recent-list,.table-wrap) {border-color:#607282}
+html[data-theme=dark] .table-wrap th {background:var(--surface);color:var(--muted)}
+html[data-theme=dark] .table-wrap tr:hover {background:var(--raised)}
+html[data-theme=dark] :is(.table-wrap td:first-child,.match-score-cell span) {color:var(--muted)}
+html[data-theme=dark] :is(.source-button strong,.dispatch .signoff,.formula) {color:var(--ink)}
+html[data-theme=dark] .outcome {background:#18372f;color:#a4d9b8;border-color:#32574b}
+html[data-theme=dark] .outcome.loss {background:#ac392515;color:#ff9c86;border-color:#b765564d}
+html[data-theme=dark] .outcome.draw {background:#1c354a;color:#b0d6f3;border-color:#36546d}
+html[data-theme=dark] dialog:not(#hull-dialog) {background:var(--surface);border-color:var(--edge);border-top-color:var(--lit)}
+html[data-theme=dark] .score-track {background:#415365}
+html[data-theme=dark] .score-track span {background:#d55d48}
+
+/* Journal, footnotes, tables and plots */
+html[data-theme=dark] :is(.season,.rs-history,.rs-chart,.rs-levels,.rs-equation) {background:var(--surface);border-color:var(--edge)}
+html[data-theme=dark] :is(.season .model-note,.season figcaption small,.rs-totals dt,.rs-levels small,.rs-legend,.red-issue p.rs-note) {color:var(--muted)}
+html[data-theme=dark] .dispatch footer:target {background:#3a3327}
+html[data-theme=dark] :is(.rs-totals dd,.rs-table td:last-child),html[data-theme=dark] .allocation li::before {color:var(--warm)}
+html[data-theme=dark] .rs-table tbody :is(th,td) {color:var(--ink);background:transparent}
+html[data-theme=dark] .rs-table tbody tr:nth-child(even) {background:#203142}
+html[data-theme=dark] .rs-table tbody tr:hover {background:#284053}
+html[data-theme=dark] .rs-chart label {background:var(--raised);color:var(--copy)}
+html[data-theme=dark] .rs-chart input:checked+label {background:#96372a;color:white}
+html[data-theme=dark] .rs-track {background:#354655}
+html[data-theme=dark] :is(.rs-legend i,.rs-track i) {filter:brightness(1.42)}
+html[data-theme=dark] .activity-plot g[text-anchor] {fill:var(--muted)}
+html[data-theme=dark] .activity-plot [stroke-dasharray] {stroke:var(--edge)}
+html[data-theme=dark] .activity-plot path[stroke-linejoin] {stroke:var(--warm)}
+html[data-theme=dark] .activity-plot g[stroke] {stroke:var(--surface);fill:var(--warm)}
+html[data-theme=dark] .activity-plot g[font-weight] {fill:var(--gold)}
