@@ -236,7 +236,7 @@ def main():
     copy_static()
     layout = read("layout")
     versions = {name: sha256((OUT / name).read_bytes()).hexdigest()[:12]
-                for name in ("style.css", "roster.css", "members.js")}
+                for name in ("style.css", "theme.css", "roster.css", "members.js")}
     records_text = (OUT / "records.js").read_text().splitlines()[0]
     records = json.loads(records_text.removeprefix("const matches = ").removesuffix(";"))
     for key, (name, english, description) in PAGES.items():
