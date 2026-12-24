@@ -267,6 +267,7 @@ def main():
         if key in ("fleet", "guide"):
             html = html.replace("</head>", '<link rel="stylesheet" href="hangar.css">\n</head>')
         if key in ("member", "members"):
+            html = html.replace("</head>", '<link rel="stylesheet" href="roster.css?v=1">\n</head>')
             html = re.sub(r'members\.js\?v=[a-z0-9]+', f'members.js?v={roster_version}', html)
         if key == "fleet":
             html = html.replace('href="hangar.css"', 'href="hangar.css?v=4"')
