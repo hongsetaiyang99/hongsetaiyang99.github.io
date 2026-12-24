@@ -1,0 +1,40 @@
+@font-face {
+  font-family: RosterTibetan;
+  src: url("assets/roster-tibetan.woff") format("woff");
+  font-display: swap;
+  unicode-range: U+0F00-0FFF;
+}
+.roster,.person-sheet {font-family:RosterTibetan,var(--sans);overflow-wrap:anywhere}
+.roster-tools,.roster-filter,.crew-group h2 {display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
+.roster-tools {justify-content:space-between;gap:1rem}
+.roster .member-search {display:flex;align-items:center;gap:.85rem;font-weight:700;max-width:100%;flex-wrap:wrap}
+.roster .member-search input {padding:.7rem .9rem;border:1px solid #aca997;border-radius:4px;font-size:1rem;font-weight:400}
+.roster-filter button {color:#3c4146;cursor:pointer;border:1px solid #aba99b;background:transparent;padding:.63rem .95rem;min-height:44px;border-radius:4px;font-size:.92rem;font-weight:600}
+.roster-filter button:hover {background:#d8d5c9}
+.roster-filter button[aria-pressed=true] {background:#253846;color:white;border-color:#253846}
+.roster-groups {border-block:1px solid #c8c4b8;padding-block:1rem;margin-top:1.4rem}
+.roster-groups button {border-color:transparent}
+.roster-groups button[aria-pressed=true] {color:#81271e;border-color:#ab9284;background:#f4efe4}
+#member-count {font-size:.9rem;line-height:1.8;color:#56564e}
+.crew-group {margin-top:2.5rem}
+.crew-group h2 {font-size:clamp(1.45rem,3vw,2rem);margin:0;gap:1rem}
+.crew-group h2 small {font-size:.9rem;color:#675539;letter-spacing:0;font-weight:500}
+.crew-group .member-grid {margin-top:1rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr))}
+.crew-group .member-card {grid-template-rows:auto;display:flex;flex-direction:column;gap:.35rem;min-width:0;padding:1rem;background:#ecebe4;transition:background .15s,border-color .15s}
+.crew-group .member-card strong {font-size:1.1rem;line-height:1.65}
+.crew-group .member-card:hover,.crew-group .member-card:focus-visible {background:#f5f4ec;border-color:#975a37}
+.member-card .crew-status,.person-sheet .crew-status {width:fit-content;display:inline-flex;gap:.38rem;align-items:center;font-size:.79rem;letter-spacing:.02em;line-height:1.65;border-radius:3px;padding:.1rem .48rem;font-weight:600;background:#e6decc;color:#684e24}
+.crew-status::before {content:'';width:.48rem;height:.48rem;border-radius:50%;border:1px solid currentColor}
+.member-card .crew-status.filled,.person-sheet .crew-status.filled {background:#d6e6dc;color:#235343}
+.crew-status.filled::before {background:currentColor}
+.member-card .crew-status {margin-top:auto;position:relative;top:.28rem}
+.person-sheet .crew-status {vertical-align:middle;margin-left:.8rem}
+.person-sheet .crew-note {font-size:.94rem;color:#64583f}
+.person-sheet .crew-affiliation,.member-card .crew-affiliation {font-weight:600;color:#6c5026}
+@media(max-width:600px){
+  .roster-filter {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;width:100%}
+  .roster-filter button {font-size:.83rem;padding:.45rem .1rem}
+  .roster-groups {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .roster .member-search,.roster .member-search input {width:100%}
+  .person-sheet h1 {font-size:1.85rem;line-height:1.55}
+}
