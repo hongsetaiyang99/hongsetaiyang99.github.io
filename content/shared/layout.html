@@ -6,7 +6,42 @@
 <meta name="description" content="@@DESCRIPTION@@">
 <meta name="theme-color" content="#0d0e10">
 <meta property="og:type" content="website"><meta property="og:locale" content="zh_CN"><meta property="og:title" content="@@TITLE@@"><meta property="og:description" content="@@DESCRIPTION@@">
+<script>
+/* Apply the saved choice before the first stylesheet paints. */
+(() => {
+  const key = 'red-sun-theme';
+  const root = document.documentElement;
+  let toggle;
+  function apply(value) {
+    const dark = value === 'dark';
+    root.dataset.theme = dark ? 'dark' : 'light';
+    if (!toggle) return;
+    toggle.setAttribute('aria-checked', String(dark));
+    toggle.title = dark ? '切换到亮色模式' : '切换到暗色模式';
+  }
+  function restore() {
+    try { apply(localStorage.getItem(key)); }
+    catch { apply(root.dataset.theme); }
+  }
+  restore();
+  document.addEventListener('DOMContentLoaded', () => {
+    toggle = document.getElementById('theme-toggle');
+    apply(root.dataset.theme);
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+      apply(root.dataset.theme === 'dark' ? 'light' : 'dark');
+      try { localStorage.setItem(key, root.dataset.theme); }
+      catch { /* The switch still works on this page when storage is blocked. */ }
+    });
+  }, {once:true});
+  window.addEventListener('storage', event => {
+    if (event.key === key || event.key === null) restore();
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+})();
+</script>
 <link rel="icon" href="assets/emblem-red.svg" type="image/svg+xml">@@PRELOAD@@<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="theme.css?v=1">
 <script defer src="records.js?v=12"></script><script defer src="feed.js?v=12"></script><script defer src="app.js?v=15"></script><script defer src="members.js?v=11"></script>
 </head>
 <body data-page="@@PAGE@@"><a class="skip" href="#main">跳到主要内容</a>
@@ -32,7 +67,12 @@
 <header class="topbar"><div class="wrap nav-inside">
 <a class="brand" href="index.html" aria-label="红色太阳首页"><img src="assets/emblem-red.svg" alt="" width="46" height="46"><span><b>红色太阳</b><small>RED SUN CORP.</small></span></a>
 <nav class="main-nav" id="main-nav" aria-label="主导航">@@NAV@@</nav>
-<div class="nav-actions"><a class="btn primary nav-join" href="join.html" @@JOINCURRENT@@><svg class="icon"><use href="#i-fleet"/></svg>加入集团</a><button class="menubtn" type="button" aria-label="打开导航" aria-expanded="false" aria-controls="main-nav"><svg class="icon"><use href="#i-menu"/></svg></button></div>
+<div class="nav-actions">
+<button id="theme-toggle" type="button" role="switch" aria-label="暗色模式" aria-checked="false" hidden>
+  <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.4A9.1 9.1 0 0 1 10.6 3.1a9 9 0 1 0 10.3 10.3Z"/></svg>
+  <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>
+</button>
+<a class="btn primary nav-join" href="join.html" @@JOINCURRENT@@><svg class="icon"><use href="#i-fleet"/></svg>加入集团</a><button class="menubtn" type="button" aria-label="打开导航" aria-expanded="false" aria-controls="main-nav"><svg class="icon"><use href="#i-menu"/></svg></button></div>
 </div></header>
 <main id="main">@@CONTENT@@</main>
 <footer><div class="wrap footer-inner"><a class="brand" href="index.html"><img src="assets/emblem-red.svg" alt="" width="38" height="38"><span><b>红色太阳</b><small>RED SUN CORP.</small></span></a><span>Hades’ Star 玩家集团宣传站</span><a href="fleet.html">舰队图鉴</a><a href="guide.html">白星入门</a><a href="join.html">加入指南</a><button data-sources type="button">数据来源</button></div><div class="wrap art-credit"><a href="https://gabrielbjorkstiernstrom.artstation.com/projects/AK3m5" target="_blank" rel="noopener">Hades’ Star 概念与宣传原画 · Gabriel Björk Stiernström ↗</a><span>美术指导 · John Kanaan</span></div></footer>
