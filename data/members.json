@@ -573,7 +573,10 @@
     "aliases": [
       "歌者文明"
     ],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "红色太阳"
+    ]
   },
   {
     "id": "m026",
@@ -603,14 +606,20 @@
     "aliases": [
       "༺星༒痕༻",
       "༺红༒世༻",
-      "Malfoy Luculus"
+      "Malfoy Luclus"
     ],
     "bio": "",
     "groups": [
       "红色太阳",
       "白虹贯日"
     ],
-    "groupNote": "Aerheris 在红色太阳使用「༺星༒痕༻」和「Malfoy Luculus」，在白虹贯日使用「༺红༒世༻」。"
+    "groupNote": "Aerheris 在红色太阳使用「༺星༒痕༻」和「Malfoy Luclus」，在白虹贯日使用「༺红༒世༻」。",
+    "searchNames": [
+      "Malfoy Luculus"
+    ],
+    "formerIds": [
+      "m062"
+    ]
   },
   {
     "id": "m028",
@@ -687,11 +696,13 @@
     "name": "EF-2",
     "aliases": [
       "乌拉尔军区（小号）",
-      "阿尔汉格尔斯克之春（小号）"
+      "阿尔汉格尔斯克之春（小号）",
+      "poly（小号）"
     ],
     "bio": "2026 年 6 月加入。8 月，小号乌拉尔军区与斩锋共同成立红色太阳红活团。他和多个小号也为红活团早期的白星连胜出过力。",
     "formerIds": [
-      "m037"
+      "m037",
+      "m033"
     ],
     "contributions": [
       "共同创立红活团",
@@ -703,42 +714,51 @@
   },
   {
     "id": "m032",
-    "name": "无限",
+    "name": "༺无༒限༻",
     "aliases": [
       "原名：Thomas",
       "Thomas 小号"
     ],
-    "bio": ""
-  },
-  {
-    "id": "m033",
-    "name": "poly",
-    "aliases": [],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "红色太阳"
+    ]
   },
   {
     "id": "m034",
     "name": "打酱油",
     "aliases": [],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "红色太阳"
+    ]
   },
   {
     "id": "m035",
     "name": "兔喵新人",
     "aliases": [],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "红色太阳"
+    ]
   },
   {
     "id": "m036",
     "name": "H8615310",
     "aliases": [],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "白虹贯日"
+    ]
   },
   {
     "id": "m038",
     "name": "落月黄昏風間银蛇剑道慈悲",
     "aliases": [],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "红色太阳"
+    ]
   },
   {
     "id": "m039",
@@ -775,27 +795,39 @@
     "id": "m041",
     "name": "（虫蛀）重铸",
     "aliases": [],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "红色太阳"
+    ]
   },
   {
     "id": "m042",
-    "name": "solaris",
+    "name": "Solaris",
     "aliases": [
       "Solaris2.0"
     ],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "红色太阳"
+    ]
   },
   {
     "id": "m043",
     "name": "雨秋",
     "aliases": [],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "红色太阳"
+    ]
   },
   {
     "id": "m044",
     "name": "开普勒 5677c",
     "aliases": [],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "红色太阳"
+    ]
   },
   {
     "id": "m045",
@@ -814,7 +846,7 @@
       ]
     ],
     "groups": [
-      "红色太阳"
+      "白虹贯日"
     ]
   },
   {
@@ -823,13 +855,19 @@
     "aliases": [
       "Bailey"
     ],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "红色太阳"
+    ]
   },
   {
     "id": "m047",
     "name": "CashR",
     "aliases": [],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "红色太阳"
+    ]
   },
   {
     "id": "m048",
@@ -848,14 +886,17 @@
       ]
     ],
     "groups": [
-      "红色太阳"
+      "白虹贯日"
     ]
   },
   {
     "id": "m049",
     "name": "Sii",
     "aliases": [],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "白虹贯日"
+    ]
   },
   {
     "id": "m050",
@@ -881,7 +922,7 @@
     "aliases": [],
     "bio": "",
     "groups": [
-      "红色太阳"
+      "白虹贯日"
     ]
   },
   {
@@ -910,68 +951,89 @@
       ]
     ],
     "groups": [
-      "红色太阳"
+      "白虹贯日"
     ]
   },
   {
     "id": "m055",
     "name": "伊甸园",
     "aliases": [],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "白虹贯日"
+    ]
   },
   {
     "id": "m056",
     "name": "张立睿",
     "aliases": [],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "白虹贯日"
+    ]
   },
   {
     "id": "m057",
     "name": "洛伦联合",
     "aliases": [],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "白虹贯日"
+    ]
   },
   {
     "id": "m058",
     "name": "DJMT1238910",
     "aliases": [],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "白虹贯日"
+    ]
   },
   {
     "id": "m059",
     "name": "卡狄弥尔兹",
     "aliases": [],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "白虹贯日"
+    ]
   },
   {
     "id": "m060",
     "name": "土豆条约联邦",
     "aliases": [],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "白虹贯日"
+    ]
   },
   {
     "id": "m061",
     "name": "十三殖民地",
     "aliases": [],
-    "bio": ""
-  },
-  {
-    "id": "m062",
-    "name": "Malfoy Luclus",
-    "aliases": [],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "白虹贯日"
+    ]
   },
   {
     "id": "m063",
     "name": "go o o d",
     "aliases": [],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "白虹贯日"
+    ]
   },
   {
     "id": "m064",
     "name": "yee",
     "aliases": [],
-    "bio": ""
+    "bio": "",
+    "groups": [
+      "红色太阳"
+    ]
   },
   {
     "id": "m065",
@@ -999,6 +1061,9 @@
         "alliance",
         "红色太阳与宇宙联盟•中国结盟"
       ]
+    ],
+    "groups": [
+      "红色太阳"
     ]
   }
 ]
