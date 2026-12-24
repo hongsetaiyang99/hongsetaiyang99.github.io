@@ -25,7 +25,32 @@ async function test(page,width) {
       const layout=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
       const fit=()=>verify(doc.documentElement.scrollWidth<=width,'横向溢出');
       await layout();fit();
-      if(page==='red-star-56'){
+      if(page==='members'){
+        const search=get('#member-search');
+        const query=async value=>{
+          search.value=value;
+          search.dispatchEvent(new frame.contentWindow.Event('input'));
+          await layout();fit();
+        };
+        for(let i=0;i<150 && !get('.member-card');i++) await layout();
+        const total=doc.querySelectorAll('.member-card').length;
+        verify(total>0 && doc.querySelectorAll('.member-card .crew-status').length===total,'贡献标记缺失');
+        await query('我真的不行了');
+        verify(get('.member-card')?.getAttribute('href')==='member.html?id=m026','曾用名未关联');
+        await query('斩锋');
+        verify(get('.member-card')?.getAttribute('href')==='member.html?id=m024','藏文小号未关联');
+        for(const [name,id] of [['大雷音寺','m011'],['星痕','m027'],['红世','m027'],['Malfoy Luculus','m027']]){
+          await query(name);
+          verify(get('.member-card')?.getAttribute('href')==='member.html?id='+id,name+' 未关联');
+        }
+        await query('');
+        get('[data-status="pending"]').click();await layout();fit();
+        verify(!get('.crew-status.filled') && get('.crew-status.pending'),'待填写筛选错误');
+        get('[data-status="filled"]').click();
+        get('[data-group="白虹贯日"]').click();await layout();fit();
+        verify(get('.member-card[href="member.html?id=m011"]') && !get('.crew-status.pending'),'跨团或已填写筛选错误');
+        status.textContent=label+' · 名录搜索与贡献筛选通过';
+      } else if(page==='red-star-56'){
         const rows=doc.querySelectorAll('.rs-chart li');
         verify(rows.length===19 && doc.querySelectorAll('.rs-levels li').length===14,'赛季数据不全');
         for(const [i,mode] of ['score','count','detail'].entries()){
@@ -117,6 +142,6 @@ async function test(page,width) {
   frame.src='../'+page+'.html?v=13';
   box.append(status,frame);document.querySelector('main').append(box);
 }
-for (const page of ['guide','fleet','constellation','archive','first-red-star','red-star-56']) for (const width of [320,390,430]) test(page,width);
+for (const page of ['guide','fleet','constellation','archive','first-red-star','red-star-56','members']) for (const width of [320,390,430]) test(page,width);
 </script>
 </html>
