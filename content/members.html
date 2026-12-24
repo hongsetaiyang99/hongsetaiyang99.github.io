@@ -1,2 +1,19 @@
 @@PAGE_HERO@@
-<section class="paper section-pad"><div class="wrap"><label class="member-search">查找成员 <input id="member-search" type="search" placeholder="输入名字、曾用名或小号"></label><p id="member-count" aria-live="polite"></p><div class="member-grid" id="member-grid"></div></div></section>
+<section class="paper section-pad"><div class="wrap roster">
+<div class="roster-tools">
+<label class="member-search">查找成员<input id="member-search" type="search" placeholder="名字、曾用名或小号，可省略符号"></label>
+<div class="roster-filter" role="group" aria-label="按贡献填写进度筛选">
+<button type="button" data-status="all" aria-pressed="true">全部</button>
+<button type="button" data-status="filled" aria-pressed="false">已填写</button>
+<button type="button" data-status="pending" aria-pressed="false">待填写</button>
+</div>
+</div>
+<div class="roster-filter roster-groups" role="group" aria-label="按集团筛选">
+<button type="button" data-group="all" aria-pressed="true">全部成员</button>
+<button type="button" data-group="红色太阳" aria-pressed="false">红色太阳</button>
+<button type="button" data-group="白虹贯日" aria-pressed="false">白虹贯日</button>
+<button type="button" data-group="unknown" aria-pressed="false">归属待确认</button>
+</div>
+<p id="member-count" aria-live="polite"></p>
+<div id="member-grid"></div>
+</div></section>
