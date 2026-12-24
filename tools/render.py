@@ -235,7 +235,8 @@ def copy_static():
 def main():
     copy_static()
     layout = read("layout")
-    roster_version = sha256((OUT / "members.js").read_bytes()).hexdigest()[:12]
+    versions = {name: sha256((OUT / name).read_bytes()).hexdigest()[:12]
+                for name in ("style.css", "roster.css", "members.js")}
     records_text = (OUT / "records.js").read_text().splitlines()[0]
     records = json.loads(records_text.removeprefix("const matches = ").removesuffix(";"))
     for key, (name, english, description) in PAGES.items():
@@ -268,7 +269,8 @@ def main():
             html = html.replace("</head>", '<link rel="stylesheet" href="hangar.css">\n</head>')
         if key in ("member", "members"):
             html = html.replace("</head>", '<link rel="stylesheet" href="roster.css?v=1">\n</head>')
-            html = re.sub(r'members\.js\?v=[a-z0-9]+', f'members.js?v={roster_version}', html)
+        for filename, version in versions.items():
+            html = re.sub(re.escape(filename) + r'\?v=[a-z0-9]+', f'{filename}?v={version}', html)
         if key == "fleet":
             html = html.replace('href="hangar.css"', 'href="hangar.css?v=4"')
         if "@@" in html:
