@@ -9,6 +9,11 @@ function contributionBadge(person) {
   return element('span', filled ? '贡献已填写' : '贡献待填写',
     'crew-status ' + (filled ? 'filled' : 'pending'));
 }
+function serviceBand({group, role, account}) {
+  const badge=element('span','现役 · '+role,'service-band');
+  badge.title=(account ? account+' · ' : '')+group+'现役玩家 · '+role;
+  return badge;
+}
 function nameKey(value) {
   return value.normalize('NFKC').toLowerCase().replace(/[\u0f00-\u0fff\p{P}\s]/gu, '');
 }
@@ -17,6 +22,12 @@ function profileView(profile, person) {
   profile.replaceChildren(element('p','特别鸣谢 · 贡献成员','event-date'),element('h1',person.name));
   if (person.epithet) profile.append(element('p','「'+person.epithet+'」','member-quote'));
   if (person.groups?.length) profile.append(element('p',person.groups.join(' · '),'crew-affiliation'));
+  if (person.service) {
+    const {group, account}=person.service;
+    const line=element('p', (account || person.name)+' · '+group,'service-line');
+    line.append(serviceBand(person.service));
+    profile.append(line);
+  }
   if (person.groupNote) profile.append(element('p',person.groupNote));
   if (person.aliases.length) profile.append(element('p','其他称呼与账号　'+person.aliases.join('、')));
   if (person.nameNote) profile.append(element('p',person.nameNote,'crew-note'));
@@ -40,14 +51,18 @@ function profileView(profile, person) {
     profile.append(element('h2','相关团史'),list);
   }
 }
-function memberCard(person) {
+function memberCard(person, group) {
   const card = element('a',undefined,'member-card');
   card.href = 'member.html?id=' + encodeURIComponent(person.id);
-  card.append(element('strong',person.name));
+  const post=person.service;
+  const account=post?.group===group && post.account;
+  card.append(element('strong',account || person.name));
   if (person.epithet) card.append(element('span','「'+person.epithet+'」','member-quote'));
-  if (person.aliases.length) card.append(element('span',person.aliases.join(' · ')));
+  if (account) card.append(element('span',person.name+' 的账号'));
+  else if (person.aliases.length) card.append(element('span',person.aliases.join(' · ')));
   if (person.groups?.length>1) card.append(element('span',person.groups.join(' · '),'crew-affiliation'));
   card.append(contributionBadge(person));
+  if (post && post.group===group) card.append(serviceBand(post));
   return card;
 }
 function rosterView(grid, people) {
@@ -57,9 +72,14 @@ function rosterView(grid, people) {
   const state = {group:'all', status:'all'};
   const statusButtons = [...document.querySelectorAll('.roster-filter [data-status]')];
   const groupButtons = [...document.querySelectorAll('.roster-filter [data-group]')];
+  const selected=new URLSearchParams(location.search).get('group');
+  if (selected && groupButtons.some(b=>b.dataset.group===selected && selected!=='unknown')) {
+    state.group=selected;
+    groupButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.group===selected)));
+  }
   const entries = people.map(p=>({
     person:p,
-    names:[p.name,...p.aliases,...(p.searchNames||[]),p.epithet || ''].map(nameKey),
+    names:[p.name,...p.aliases,p.service?.account || '',...(p.searchNames||[]),p.epithet || ''].map(nameKey),
     groups:p.groups?.length ? p.groups : ['unknown'],
     status:hasContribution(p) ? 'filled' : 'pending'
   }));
@@ -79,18 +99,29 @@ function rosterView(grid, people) {
     if (term) shown.sort((a,b)=>Number(b.names[0]===term)-Number(a.names[0]===term));
     grid.replaceChildren();
     for (const [key,title] of groups) {
-      // In the full list, a contributor appears once, under the first group.
-      const rows=shown.filter(e=>(state.group==='all'?e.groups[0]:state.group)===key);
+      // Keep one profile per player, using the current account in its own group.
+      const rows=shown.filter(e=>(state.group==='all' ? e.person.service?.group || e.groups[0] : state.group)===key);
       if (!rows.length) continue;
-      const section=element('section',undefined,'crew-group');
-      const heading=element('h2',title);
-      heading.append(element('small',rows.length+' 位'));
-      const cards=element('div',undefined,'member-grid');
-      cards.append(...rows.map(e=>memberCard(e.person)));
-      section.append(heading,cards);
-      grid.append(section);
+      const serving=rows.filter(e=>e.person.service?.group===key);
+      const other=rows.filter(e=>e.person.service?.group!==key);
+      const ranks=['首席干事','干事','高级成员','成员'];
+      const rank=e=>ranks.indexOf(e.person.service.role);
+      serving.sort((a,b)=>rank(a)-rank(b));
+      function sectionFor(label,items) {
+        if (!items.length) return;
+        const section=element('section',undefined,'crew-group');
+        const heading=element('h2',label);
+        heading.append(element('small',items.length+' 位'));
+        const cards=element('div',undefined,'member-grid');
+        cards.append(...items.map(e=>memberCard(e.person,key)));
+        section.append(heading,cards);
+        grid.append(section);
+      }
+      sectionFor(title+' · 现役玩家',serving.filter(e=>!e.person.service.developing));
+      sectionFor(title+' · 成长中的成员',serving.filter(e=>e.person.service.developing));
+      sectionFor(title+(serving.length?' · 其他贡献成员':''),other);
     }
-    count.textContent=shown.length ? '共 '+shown.length+' 位成员。按主要贡献的填写情况标记，跨团成员在总表中只列一次。'
+    count.textContent=shown.length ? '共 '+shown.length+' 位成员。跨团成员只计一次。右下角标出本次确认的白虹贯日现役玩家及职务。'
       : '没有匹配的成员，试试其他名字或放宽筛选条件。';
   }
   for(const [key,buttons] of [['status',statusButtons],['group',groupButtons]]) {
