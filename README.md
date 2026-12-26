@@ -77,7 +77,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory _site
 \[A(t)=0.10+0.90P(t-7)+0.55P(t-1.5)\]
 ```
 
-生成脚本调用 Pandoc 把公式排成 MathML，读者无需安装 LaTeX。[年终回顾的示意图](https://hongsetaiyang99.github.io/review-2026.html#activity) 由脚本里的 `activity` 函数绘制。修改模型时，记得同步更新公式、曲线和标注。
+生成脚本用 Pandoc 保留可访问的 MathML。站内现有公式还附带 Computer Modern 矢量排版，电脑和手机都能离线显示。修改公式后，先确认源码可信，再在装有 pdfLaTeX 和 PyMuPDF 的本机运行 `python3 tools/formula_art.py`，将生成的 `assets/art/display-*.svg` 文件一同提交。没有对应矢量图时，页面会直接显示 MathML。[年终回顾的示意图](https://hongsetaiyang99.github.io/review-2026.html#activity) 由脚本里的 `activity` 函数绘制。修改模型时，记得同步更新公式、曲线和标注。
 
 ## 战报从哪里来
 
