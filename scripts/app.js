@@ -81,17 +81,41 @@ const sceneLabels = [
   ['星港暮色','STARPORT']
 ];
 const scenes = $$('[data-scene]');
-scenes.forEach(button => button.addEventListener('click', () => {
-  const index = Number(button.dataset.scene);
-  const hero = $('.hero');
-  if (index !== 0) $('.space-scene.second').classList.add('ready');
-  hero.classList.toggle('alternate',index !== 0);
-  hero.classList.toggle('freighter',index === 2);
-  $('#scene-name').textContent = sceneLabels[index][0];
-  $('#scene-en').textContent = sceneLabels[index][1];
-  markSelection(scenes,button);
-}));
-
+if(scenes.length){
+ const vista=$('.vista'), sky=$$('.sky',vista),reduced=matchMedia('(prefers-reduced-motion:reduce)');
+ let current=0, startPoint, visible=true, anim;
+ function schedule(){
+   if(!anim)return;
+   if(reduced.matches){anim.pause();anim.currentTime=7999}
+   else if(visible&&!document.hidden)anim.play();
+   else anim.pause();
+ }
+ function selectScene(index){
+   current=(index+scenes.length)%scenes.length;
+   sky.forEach((el,i)=>el.classList.toggle('is-on',current===i));
+   $('#scene-name').textContent=sceneLabels[current][0];
+   $('#scene-en').textContent=sceneLabels[current][1];
+   $('#scene-number').textContent='0'+(current+1);
+   markSelection(scenes,scenes[current]);
+   scenes.forEach((btn,i)=>btn.classList.toggle('complete',i<current));
+   if(anim){anim.onfinish=null;anim.cancel()}
+   anim=$('i',scenes[current]).animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:8000,fill:'both'});
+   anim.onfinish=()=>selectScene(current+1);
+   schedule();
+ }
+ scenes.forEach((btn,i)=>btn.onclick=()=>selectScene(i));
+ vista.addEventListener('touchstart',e=>{startPoint=e.touches.length===1?e.touches[0]:null},{passive:true});
+ vista.addEventListener('touchend',e=>{
+   if(!startPoint)return;
+   const dx=e.changedTouches[0].clientX-startPoint.clientX,dy=e.changedTouches[0].clientY-startPoint.clientY;
+   if(Math.abs(dx)>48&&Math.abs(dx)>1.6*Math.abs(dy))selectScene(current+(dx<0?1:-1));
+   startPoint=null;
+ },{passive:true});
+ document.addEventListener('visibilitychange',schedule);
+ reduced.addEventListener('change',()=>selectScene(current));
+ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(vista);
+ selectScene(0);
+}
 function openDialog(dialog) {
   toggleMenu(false);
   dialog.showModal();
@@ -133,20 +157,45 @@ const initialData={matches,sources,branchMatches,branchSources,empireMatches,emp
 const corporations=Object.fromEntries(Object.entries(groupNames).map(([key,name])=>[key,{
   name,matches:initialData[matchKey(key)],sources:initialData[sourceKey(key)],stats:ratings[key]||{}
 }]));
+// Retain the owner of each match, including games on the same day.
+const owners=new WeakMap();
+const allTeams=Object.values(corporations);
+corporations.all={name:'全部集团',matches:[],stats:{}};
+function mergeReports(){
+  const rows=[];
+  for(const team of allTeams){
+    for(const row of team.matches){
+      owners.set(row,team);
+      rows.push(row);
+    }
+  }
+  corporations.all.matches=rows.sort((a,b)=>b[0].localeCompare(a[0]));
+}
+mergeReports();
 const archiveParams = new URLSearchParams(location.search);
 const pageName=document.body.dataset.page;
-const requestedGroup=pageName==='archive' ? archiveParams.get('corp') : pageName;
+const requestedGroup=pageName==='archive' ? (archiveParams.get('corp') || (archiveParams.has('match')?'main':'all')) : pageName;
 let corpKey=Object.hasOwn(corporations,requestedGroup) ? requestedGroup : 'main';
 function showSources() {
   const corp=corporations[corpKey];
-  $$('[data-source]').forEach(link => { link.href = corp.sources[link.dataset.source]; });
+  const block=$('#source-dialog .source-list');
+  block.replaceChildren();
+  for(const team of corpKey==='all'?allTeams:[corp]){
+    for(const [key,label] of [['wiki','Hades’ Star Wiki'],['tsl','TSL']]){
+      const link=element('a');
+      link.target='_blank';link.rel='noopener';link.href=team.sources[key];
+      link.append(element('b',corpKey==='all'?team.name:label),element('span',corpKey==='all'?label:key==='wiki'?'集团与对手 Elo、单场分数变化':'比分、常规与竞技评分、白星加成和连胜纪录'));
+      block.append(link);
+    }
+  }
+  $$('[data-source]').forEach(link=>{if(corp.sources)link.href=corp.sources[link.dataset.source]});
   $('#source-title').textContent=corp.name+' · 数据来源';
 }
 showSources();
 const formatNumber = value => value==null ? '—' : value.toLocaleString('en-US');
 const signed = n=>n>0 ? '+'+n : String(n);
 function ratingLine(row) {
-  if (row[4]==null) return row[0]>=corporations[corpKey].matches[0][0] ? '等待 Wiki 评分' : '暂无 Wiki 评分';
+  if (row[4]==null) return row[0]>=owners.get(row).matches[0][0] ? '等待 Wiki 评分' : '暂无 Wiki 评分';
   return '对手 Elo '+formatNumber(row[4])+' · 我方 Elo '+signed(row[5]);
 }
 let selectedRecord;
@@ -168,7 +217,7 @@ function openMatch(record) {
   selectedRecord=record;
   const [date, opponent, own, rival, elo, delta, source] = record;
   $('#match-meta').textContent = date.replaceAll('-','.') + '   /   ' + (own === rival ? '平局' : own > rival ? '胜利' : '失利');
-  $('#match-own').textContent = corporations[corpKey].name;
+  $('#match-own').textContent = owners.get(record).name;
   $('#match-rival').textContent = opponent;
   $('#match-score').replaceChildren(element('span',own),element('small','圣物比分'),element('span',rival));
   $('#score-share').style.width = ((own + rival) ? own / (own + rival) * 100 : 50) + '%';
@@ -180,7 +229,7 @@ function openMatch(record) {
     item.append(element('dt',label),element('dd',value));
     return item;
   }));
-  $('#match-source').href = corporations[corpKey].sources[source];
+  $('#match-source').href = owners.get(record).sources[source];
   if (!$('#match-dialog').open) openDialog($('#match-dialog'));
 }
 function matchRow(record) {
@@ -193,10 +242,16 @@ function matchRow(record) {
   const cell = element('td');
   const details = element('button',undefined,'row-detail');
   details.type = 'button';
-  details.setAttribute('aria-label',date + ' 对阵 ' + opponent + ' 的战报');
+  details.setAttribute('aria-label',date + ' ' +owners.get(record).name+' 对阵 ' + opponent + ' 的战报');
   details.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>';
   cell.append(details);
   const name = element('td',opponent,'op-name');
+  const info=element('span',undefined,'row-info');
+  const day=element('time',date.replaceAll('-','.'),'short-date');
+  day.dateTime=date;
+  info.append(day);
+  if(corpKey==='all') info.append(element('small',owners.get(record).name,'our-team'));
+  name.prepend(info);
   name.append(element('small',ratingLine(record),'match-rating'));
   tr.append(element('td',date.replaceAll('-','.')),name,score,status,cell);
   tr.addEventListener('click', () => {
@@ -258,7 +313,8 @@ function setupArchive() {
     const wins = rows.filter(row => row[2] > row[3]).length;
     const losses = rows.filter(row => row[2] < row[3]).length;
     $('#archive-corp-name').textContent = corp.name;
-    $('#archive-corp-name').href=corpKey==='main'?'corporation.html':corpKey+'.html';
+    $('#archive-corp-name').href=corpKey==='all'?'#history':corpKey==='main'?'corporation.html':corpKey+'.html';
+    $('.table-wrap thead th:nth-child(2)').textContent=corpKey==='all'?'我方 / 对手集团':'对手集团';
     $('#archive-cutoff').textContent = rows[0][0].replaceAll('-','.');
     $('#stat-games').textContent = rows.length;
     $('#stat-wins').textContent = wins;
@@ -280,8 +336,8 @@ function setupArchive() {
     markSelection(outcomes,outcomes[0]);
     $('#opponent').value = '';
     const nextUrl = new URL(location.href);
-    nextUrl.search = '';
-    if (corpKey !== 'main') nextUrl.searchParams.set('corp',corpKey);
+    nextUrl.search = '';nextUrl.hash='';
+    if (corpKey !== 'all') nextUrl.searchParams.set('corp',corpKey);
     pendingLink=false;
     showSources();
     history.replaceState(null,'',nextUrl);
@@ -293,7 +349,7 @@ function setupArchive() {
     showCorporation();
     const rows=corporations[corpKey].matches;
     if ($('#match-dialog').open && selectedRecord) {
-      const updated=rows.find(r=>sameGame(r,selectedRecord));
+      const updated=rows.find(r=>owners.get(r)===owners.get(selectedRecord) && sameGame(r,selectedRecord));
       if (updated) openMatch(updated);
     } else if (pendingLink) {
       const url=new URLSearchParams(location.search);
@@ -323,14 +379,22 @@ const phases = [
   ['RELIC LOADING','装进运输舰','有了可装载的圣物，运输舰就能前往行星。在装载完成之前，护航舰还要留意接近行星的对手。','transport','运输舰'],
   ['JUMP HOME','穿过星门','运输舰带着圣物穿过星门，这趟航行才算得分。战列舰的掩护能为队友留出最后的返航窗口。','battleship','战列舰']
 ];
+const stageArt=[
+ ['miner-restored.webp','驶向小行星带的采矿舰'],
+ ['hs-city-lights.webp','接收氢的行星'],
+ ['transport-restored.webp','准备装载圣物的运输舰'],
+ ['hs-blue-gate.webp','舰队跃出白星的星门']
+];
 const steps = $$('[data-step]');
 steps.forEach(button => button.addEventListener('click', () => {
   const [tag,title,copy,ship,name] = phases[Number(button.dataset.step)];
   $('#phase-en').textContent=tag;
   $('#phase-title').textContent=title;
   $('#phase-copy').textContent=copy;
-  $('#phase-art').src='assets/'+ship+'-restored.webp';
-  $('#phase-art').alt=name;
+  const [file,description]=stageArt[Number(button.dataset.step)];
+  $('#phase-art').src='assets/'+file;
+  $('#phase-art').alt=description;
+  $('#phase-art').classList.toggle('gate',button.dataset.step==='3');
   $('#phase-link').href='fleet.html#'+ship;
   $('#phase-link').textContent='查看'+name;
   markSelection(steps,button);
@@ -356,13 +420,19 @@ function updateScorePanels() {
   }
   const list=$('.recent-list');
   if (list) {
-    $('.recent-section .section-head a').textContent='全部 '+rows.length+' 场战报';
+    $('.recent-section .section-head a').textContent='全部 '+corporations.all.matches.length+' 场战报';
     list.replaceChildren(...rows.slice(0,3).map(r=>{
       const a=element('a',undefined,'recent-row'); a.href=matchLink(r,false);
       a.append(element('time',r[0].replaceAll('-','.')),element('strong',r[1]),element('b',r[2]+' : '+r[3]),element('span',r[2]===r[3]?'平局':r[2]>r[3]?'胜利':'失利','outcome '+(r[2]<r[3]?'loss':r[2]===r[3]?'draw':'win')));
       $('strong',a).append(element('small',ratingLine(r),'match-rating'));
       return a;
     }));
+  }
+  if(pageName==='corporation'){
+    const numbers=$$('.branch-metric-row b');
+    [rows.length,m.wins,m.rate+'%',formatNumber(corporations.main.stats.wiki?.elo)].forEach((v,i)=>numbers[i].textContent=v);
+    $$('.branch-metric-row span')[1].textContent='胜场 · '+m.losses+' 负 '+m.draws+' 平';
+    $('.branch-metrics p').textContent='红色太阳 · 最近完场 '+rows[0][0];
   }
   const profile=$('.branch-score') ? corporations[corpKey] : corporations.branch;
   const branch=profile.matches, last=branch[0], b=totals(branch);
@@ -400,6 +470,14 @@ if (['index','corporation','archive'].includes(pageName) || $('.branch-score')) 
   function status() {
     const el=$('#sync-status');
     if (!el) return;
+    if (corpKey==='all') {
+      const checked=Object.values(checks);
+      const success=checked.filter(x=>x.startsWith('TSL 已核对')).length;
+      el.textContent=checked.length<allTeams.length?'正在核对各集团战报':
+        success===allTeams.length?'已核对全部 '+success+' 个集团的 TSL 战报':
+        (allTeams.length-success)+' 个集团暂用已保存战绩';
+      return;
+    }
     const {stats,matches}=corporations[corpKey];
     const wiki=stats.wiki;
     const info=wiki ? 'Wiki 已收录 '+wiki.total+' 场'+(wiki.total<matches.length?'，新场次待评分':'') : 'Wiki 暂无评分';
@@ -412,11 +490,11 @@ if (['index','corporation','archive'].includes(pageName) || $('.branch-score')) 
   }
   async function refresh() {
     const group=corpKey;
-    if (syncing.has(group) || document.hidden) return;
+    if (syncing.has(group) || syncing.has('all') || document.hidden) return;
     syncing.add(group);
     try {
       const snapshot=read('records.js').then(readRecords).catch(()=>null);
-      const entries=Object.entries(corporations).filter(([key])=>key===group || (key==='branch' && $('.branch-summary')));
+      const entries=Object.entries(corporations).filter(([key])=>key!=='all' && (group==='all' || key===group || (key==='branch' && $('.branch-summary'))));
       let changed=false;
       await Promise.all(entries.map(async ([key,corp])=>{
         const id=corp.sources.wiki.split('/').pop();
@@ -443,6 +521,7 @@ if (['index','corporation','archive'].includes(pageName) || $('.branch-score')) 
         if (!next?.wiki) checks[key]+=' · Wiki 暂用已保存评分';
         if (before!==JSON.stringify([corp.matches,corp.stats])) changed=true;
       }));
+      mergeReports();
       if (changed) {
         updateScorePanels();
         document.dispatchEvent(new Event('scores-updated'));
