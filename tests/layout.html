@@ -54,7 +54,16 @@ async function test(page,width) {
         const total=doc.querySelectorAll('.member-card').length;
         verify(total>0 && doc.querySelectorAll('.member-card .crew-status').length===total,'贡献标记缺失');
         const cards=[...doc.querySelectorAll('.member-card')];
-        verify(get('.member-card[href="member.html?id=m011"] .service-band')?.textContent==='现役 · 首席干事','首席职务缺失');
+        const groups=[...doc.querySelectorAll('.crew-group h2')];
+        verify(groups.map(h=>h.firstChild.textContent).join(',')==='红色太阳,白虹贯日','名录分组错误');
+        const roles=cards.map(c=>c.querySelector('.service-band')).filter(Boolean);
+        verify(new Set(roles.map(el=>el.dataset.role)).size===4,'职务不完整');
+        for(const id of ['m011','m024']){
+          const bands=doc.querySelectorAll('.member-card[href="member.html?id='+id+'"] .service-band');
+          verify([...bands].some(el=>el.textContent==='现役 · 首席干事') && [...bands].some(el=>el.textContent==='现役 · 干事'),'主副账号职务错误');
+        }
+        const icon=doc.defaultView.getComputedStyle(roles[0],'::before');
+        verify(icon.backgroundImage.includes('ranks.webp') && parseFloat(icon.width)>0,'职务图标缺失');
         verify(!get('.member-card[href="member.html?id=m030"] .service-band'),'退役成员标注错误');
         const first=cards[0].getBoundingClientRect();
         for (const card of cards) {
@@ -71,7 +80,7 @@ async function test(page,width) {
         verify(get('.member-card')?.getAttribute('href')==='member.html?id=m026','曾用名未关联');
         await query('斩锋');
         verify(get('.member-card')?.getAttribute('href')==='member.html?id=m024','藏文小号未关联');
-        for(const [name,id] of [['大雷音寺','m011'],['星痕','m027'],['红世','m027'],['Malfoy Luclus','m027'],['poly','m031'],['无限','m032'],['Solaris','m042'],['弥尔达桑克斯','m059'],['v BCd','m069'],['WeaklyJockey99','m065'],['WeeklyJockey','m065']]){
+        for(const [name,id] of [['DJMT1238910','m036'],['兔喵星人','m035'],['大雷音寺','m011'],['星痕','m027'],['红世','m027'],['Malfoy Luclus','m027'],['poly','m031'],['无限','m032'],['Solaris','m042'],['弥尔达桑克斯','m059'],['v BCd','m069'],['WeaklyJockey99','m065'],['WeeklyJockey','m065']]){
           await query(name);
           verify(get('.member-card')?.getAttribute('href')==='member.html?id='+id,name+' 未关联');
         }
@@ -81,7 +90,7 @@ async function test(page,width) {
         get('[data-status="filled"]').click();
         get('[data-group="白虹贯日"]').click();await layout();fit();
         verify(get('.member-card[href="member.html?id=m011"]') && !get('.crew-status.pending'),'跨团或已填写筛选错误');
-        status.textContent=label+' · 现役条、名录搜索与贡献筛选通过';
+        status.textContent=label+' · 两团名录、职务图标、搜索与贡献筛选通过';
       } else if(page==='red-star-56'){
         const rows=doc.querySelectorAll('.rs-chart li');
         verify(rows.length===19 && doc.querySelectorAll('.rs-levels li').length===14,'赛季数据不全');
