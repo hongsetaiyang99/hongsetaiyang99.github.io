@@ -1,16 +1,31 @@
-<section id="home" class="hero" aria-labelledby="hero-title">
-<div class="space-scene first"></div><div class="space-scene second"></div><div class="hero-shade"></div>
-<div class="wrap hero-inner"><div class="hero-content">
-<div class="kicker hero-kicker"><i></i>HADES’ STAR <span>/</span> CORPORATION</div>
-<h1 id="hero-title">红色太阳</h1><p class="hero-en" lang="en">RED SUN<span class="hero-en-tail"></span></p>
-@@MAIN_LEVEL@@
-<p class="hero-copy"><b>同赴白星，并肩归航。</b><br>采集第一份氢，护送最后一艘运输舰穿过星门。</p>
-<div class="hero-actions"><a class="btn primary" href="#profile"><svg class="icon"><use href="#i-planet"/></svg>探索集团</a><a class="btn glass" href="archive.html"><svg class="icon"><use href="#i-archive"/></svg>查看战报</a></div>
+<section id="home" class="vista" aria-labelledby="hero-title">
+<div class="vista-sky" aria-hidden="true"><div class="sky is-on"></div><div class="sky"></div><div class="sky"></div></div>
+<div class="orbit-drawing" aria-hidden="true">
+ <svg viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" fill="none">
+ <g transform="rotate(-22 890 335)" stroke="#f0ca78" stroke-width="1">
+ <ellipse cx="890" cy="335" rx="536" ry="228" stroke-opacity=".68" stroke-dasharray="1010 250 640 700" stroke-dashoffset="78"/>
+ <ellipse cx="890" cy="335" rx="547" ry="237" stroke-opacity=".5" stroke-dasharray="1 9"/>
+ <circle cx="890" cy="107" r="3.6" fill="#fff7df"/><circle cx="890" cy="107" r="9" opacity=".6"/>
+ <circle cx="890" cy="563" r="3.5" fill="#ffd4a6"/>
+ </g></svg>
 </div>
-<div class="viewfinder" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
-<div class="hero-foot"><div class="scene-index"><span class="locator" aria-hidden="true"></span><span id="scene-name">赤星破晓</span><small>/</small><span class="scene-en" id="scene-en" lang="en">RED DAWN</span></div>
-<div class="scenes" role="group" aria-label="切换星际风景"><button type="button" data-scene="0" aria-label="显示赤星破晓" aria-pressed="true">01</button><button type="button" data-scene="1" aria-label="显示行星灯火" aria-pressed="false">02</button><button type="button" data-scene="2" aria-label="显示星港暮色" aria-pressed="false">03</button></div></div></div>
-</section>
+<div class="wrap fold">
+ <div class="cover">
+  <div class="eyeline"><i></i>HADES’ STAR<span></span>RED SUN CORP.</div>
+  <h1 id="hero-title">红色太阳</h1>
+  @@MAIN_LEVEL@@
+  <p>同赴白星，并肩归航。</p><p class="cover-note">采集第一份氢，护送最后一艘运输舰穿过星门。</p>
+  <div class="destinations"><a class="embark" href="#profile">探索集团<svg class="icon" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a><a class="to-log" href="archive.html">查看战报<svg class="icon" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+ </div>
+ <div class="vista-foot">
+  <div class="scene-title"><b id="scene-number">01</b><span id="scene-name">赤星破晓</span><small id="scene-en">RED DAWN</small></div>
+  <div class="scene-bars" role="group" aria-label="切换星际风景">
+   <button data-scene="0" aria-label="显示赤星破晓" aria-pressed="true"><i></i></button>
+   <button data-scene="1" aria-label="显示行星灯火" aria-pressed="false"><i></i></button>
+   <button data-scene="2" aria-label="显示星港暮色" aria-pressed="false"><i></i></button>
+  </div>
+ </div>
+</div></section>
 <section class="stats" aria-label="红色太阳白星战绩"><div class="wrap stats-inner">
 <div class="stat"><div><svg class="icon"><use href="#i-fleet"/></svg><span>主团出战</span></div><strong>—</strong><small>场</small></div>
 <div class="stat"><div><svg class="icon"><use href="#i-trophy"/></svg><span>累计胜利</span></div><strong>—</strong><small>场</small></div>
