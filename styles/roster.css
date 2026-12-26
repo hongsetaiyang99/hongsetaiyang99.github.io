@@ -19,7 +19,7 @@
 .crew-group {margin-top:2.5rem}
 .crew-group h2 {font-size:clamp(1.45rem,3vw,2rem);margin:0;gap:1rem}
 .crew-group h2 small {font-size:.9rem;color:#675539;letter-spacing:0;font-weight:500}
-.crew-group .member-grid {margin-top:1rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr))}
+.crew-group .member-grid {margin-top:1rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,16.5rem),1fr))}
 .crew-group .member-card {block-size:11.75rem;display:flex;flex-direction:column;gap:.28rem;min-width:0;padding:1rem;background:#ecebe4;transition:background .15s,border-color .15s}
 .crew-group .member-card strong {font-size:1.1rem;line-height:1.5}
 .crew-group .member-card span:not(.crew-status) {line-height:1.5}
@@ -58,7 +58,7 @@
   font:600 .76rem/1.3 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
   letter-spacing:.025em;white-space:nowrap;min-height:1.58rem;
   background:#263e50;color:#ffdfa2;border-right:3px solid #ba944c;
-  padding:.28rem .5rem .22rem .96rem;
+  gap:.32rem;padding:.2rem .45rem .2rem .88rem;
   clip-path:polygon(0 0,100% 0,100% 100%,0 100%,.39rem 50%);
 }
 .person-sheet .service-line .service-band {
@@ -67,4 +67,17 @@
 .crew-group .member-card .service-band {position:absolute;inset:auto -1px .57rem auto}
 html[data-theme=dark] :is(.member-card,.person-sheet) .service-band {
   background:#3b5064;color:#ffe2a7;border-right-color:#e0b86e;
+}
+
+/* Transparent 4 × 192 px rank sprite. The visible label supplies the accessible name. */
+.service-band::before {
+  content:'';flex:none;width:1.14rem;height:1.14rem;
+  background:url("assets/ranks.webp") no-repeat 0 center / 400% 100%;
+}
+.service-band[data-role="干事"]::before {background-position-x:33.333333%}
+.service-band[data-role="高级成员"]::before {background-position-x:66.666667%}
+.service-band[data-role="成员"]::before {background-position-x:100%}
+@media(max-width:330px){
+  .crew-group .member-card {padding-inline:.7rem}
+  .crew-group .member-card .service-band {font-size:.72rem;gap:.2rem}
 }
