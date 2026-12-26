@@ -105,6 +105,12 @@ async function test(page,width) {
         }
         get('.rs-chart').scrollIntoView({behavior:'instant',block:'start'});
         status.textContent=label+' · 19 个账号，3 种视图通过';
+      } else if(page==='review-2026'){
+        const eqs=doc.querySelectorAll('.formula.typeset>svg');
+        verify(eqs.length===2 && doc.querySelectorAll('.formula math').length===2,'排版或 MathML 不完整');
+        for(const svg of eqs)verify(svg.clientHeight>10 && svg.clientWidth<=svg.parentElement.clientWidth+1,'公式越界');
+        get('.equations').scrollIntoView({block:'center',behavior:'instant'});
+        status.textContent=label+' · 两条矢量公式通过';
       } else if(page==='first-red-star'){
         verify(get('math'),'缺少积分公式');
         get('.rs-history summary').click();
@@ -133,7 +139,7 @@ async function test(page,width) {
         }
         get('.menubtn').click();
         const choices=doc.querySelectorAll('[data-corp]');
-        verify(choices.length===5,'集团数目不符');
+        verify(choices.length===6 && get('[data-corp=all]').ariaPressed==='true' && get('#match-rows .our-team'),'集团数目不符');
         for(const choice of choices){
           choice.click();await layout();fit();
           verify(choice.ariaPressed==='true','集团切换失败');
@@ -147,14 +153,16 @@ async function test(page,width) {
       } else if(page==='guide'){
         const steps=doc.querySelectorAll('[data-step]');
         verify(steps.length===4,'缺少按钮');
+        const art=new Set();
         for(const step of steps){
           step.click();
-          await get('#phase-art').decode(); await layout();
+          await get('#phase-art').decode(); art.add(get('#phase-art').src); await layout();
           verify(step.ariaPressed==='true','切换失败');
           verify(bounds('#phase-art').top>=bounds('.route-buttons').bottom+12,'图片遮住按钮');
           verify(bounds('.phase-panel').top>=bounds('.route-buttons').bottom+12,'面板遮住按钮');
           fit();
         }
+        verify(art.size===4,'阶段配图重复');
         steps[0].click();
         get('.route-buttons').scrollIntoView({behavior:'instant',block:'center'});
         const gap=Math.round(bounds('#phase-art').top-bounds('.route-buttons').bottom);
@@ -185,6 +193,6 @@ async function test(page,width) {
   frame.src='../'+page+'.html?v=26';
   box.append(status,frame);document.querySelector('main').append(box);
 }
-for (const page of ['guide','fleet','constellation','archive','first-red-star','red-star-56','members']) for (const width of [320,390,430]) test(page,width);
+for (const page of ['guide','fleet','constellation','archive','review-2026','first-red-star','red-star-56','members']) for (const width of [320,390,430]) test(page,width);
 </script>
 </html>

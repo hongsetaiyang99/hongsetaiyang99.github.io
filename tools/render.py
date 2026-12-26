@@ -14,7 +14,7 @@ SRC = ROOT / "content"
 OUT = ROOT / "_site"
 PAGES = {
     "index": ("首页", "", "同赴白星，并肩归航。认识红色太阳，探索舰队与白星战史。"),
-    "corporation": ("集团档案", "CORPORATION PROFILE", "认出我们的星徽，翻开红色太阳一路航行留下的公开战史。"),
+    "corporation": ("红色太阳", "CORPORATION PROFILE", "认出我们的星徽，翻开红色太阳一路航行留下的公开战史。"),
     "branch": ("白虹贯日", "AFFILIATED CORPORATION", "红色太阳分团的白星档案。查看集团成绩、代表性对局和完整战报。"),
     "empire": ("神圣群星帝国", "HOLY STELLAR EMPIRE", "2026 年 6 月 25 日，天津八开拓者创立了神圣群星帝国。次月，帝国迎来了第一场有记录的白星。"),
     "little": ("小红色太阳", "LITTLE RED SUN", "2021 年下半年，TaoTao 创办了小红色太阳。这是我们最早的小团。"),
@@ -43,11 +43,11 @@ PROFILES = {
 def navigation(current):
     def link(slug, label=None):
         active = ' aria-current="page"' if slug == current else ''
-        return f'<a href="{slug}.html"{active}>{label or PAGES[slug][0]}</a>'
+        return f'<a href="{slug}.html"{active}><span>{label or PAGES[slug][0]}</span></a>'
     def menu(title, keys):
         active = ' class="active"' if current in keys else ''
         items = ''.join(link(k, "红色太阳" if k == "corporation" else None) for k in keys)
-        return f'<details{active}><summary>{title}</summary><div>{items}</div></details>'
+        return f'<details{active}><summary><span>{title}</span></summary><div>{items}</div></details>'
     return ''.join([link("index"), menu("集团档案", ["corporation", *PROFILES]),
                     link("fleet"), link("guide"), link("archive"),
                     menu("团内故事", ["history", "journal", "members"])])
@@ -172,7 +172,7 @@ def mast(key, title, english, description):
 ARTICLES = {"first-red-star", "red-star-56", "ideology", "review-2026", "ice-planet"}
 
 def typeset(content):
-    """Turn display LaTeX in article templates into offline MathML at build time."""
+    """Use local Computer Modern outlines when available, retaining accessible MathML."""
     equations = []
     def convert(match):
         tex = match.group(1).strip()
@@ -183,6 +183,11 @@ def typeset(content):
         ).stdout.strip().removeprefix("<p>").removesuffix("</p>")
         if not result.startswith("<math ") or not result.endswith("</math>"):
             raise ValueError("Invalid display formula in template")
+        stem = 'display-' + sha256(tex.encode()).hexdigest()[:16]
+        art = ROOT / 'assets' / 'art' / (stem + '.svg')
+        if art.is_file():
+            svg = art.read_text().replace(stem, stem + '-' + str(len(equations)))
+            return '<div class="formula typeset">' + svg + '<div class="math-reader">' + result + '</div></div>'
         return '<div class="formula">' + result + '</div>'
 
     page = re.sub(r"\\\[(.*?)\\\]", convert, content, flags=re.S)
@@ -236,7 +241,7 @@ def main():
     copy_static()
     layout = read("layout")
     versions = {name: sha256((OUT / name).read_bytes()).hexdigest()[:12]
-                for name in ("style.css", "theme.css", "roster.css", "members.js")}
+                for name in ("style.css", "theme.css", "roster.css", "members.js", "app.js", "interface.js", "journal.css", "visual.css", "records.js")}
     records_text = (OUT / "records.js").read_text().splitlines()[0]
     records = json.loads(records_text.removeprefix("const matches = ").removesuffix(";"))
     for key, (name, english, description) in PAGES.items():
@@ -254,7 +259,11 @@ def main():
             "ARCHIVE_TABLE":read("archive-table").replace("<h2>白星战报</h2>", "<h2>战报检索</h2>"),
         }
         if key in ARTICLES:
-            values["CONTENT"] = typeset(values["CONTENT"])
+            bodytext=typeset(values["CONTENT"])
+            old_header=re.search(r'<header>(.*?)</header>',bodytext,flags=re.S)[1]
+            date=re.search(r'<p class="event-date">(.*?)</p>',old_header,flags=re.S)[1]
+            bodytext=re.sub(r'<a class="underlink" href="journal.html">返回团刊</a>\s*<header>.*?</header>', '',bodytext,count=1,flags=re.S)
+            values["CONTENT"]=mast(key,name,english,date).replace('href="index.html">首页','href="journal.html">返回团刊')+bodytext
         if key == "red-star-56":
             from red_stars import red_star_charts
             values.update(red_star_charts())
@@ -269,6 +278,7 @@ def main():
             html = html.replace("</head>", '<link rel="stylesheet" href="hangar.css">\n</head>')
         if key in ("member", "members"):
             html = html.replace("</head>", '<link rel="stylesheet" href="roster.css?v=1">\n</head>')
+        html = html.replace("</head>", '<link rel="stylesheet" href="visual.css?v=1">\n</head>')
         for filename, version in versions.items():
             html = re.sub(re.escape(filename) + r'\?v=[a-z0-9]+', f'{filename}?v={version}', html)
         if key == "fleet":

@@ -24,8 +24,9 @@ function nameKey(value) {
 }
 function profileView(profile, person) {
   document.title = person.name + ' · 红色太阳成员档案';
-  profile.replaceChildren(element('p','特别鸣谢 · 贡献成员','event-date'),element('h1',person.name));
-  if (person.epithet) profile.append(element('p','「'+person.epithet+'」','member-quote'));
+  $('#crew-name').textContent=person.name;
+  if(person.epithet) $('#crew-caption').textContent='「'+person.epithet+'」';
+  profile.replaceChildren();
   if (person.groups?.length) profile.append(element('p',person.groups.join(' · '),'crew-affiliation'));
   for (const post of services(person)) {
     const {group, account}=post;
@@ -56,16 +57,39 @@ function profileView(profile, person) {
     profile.append(element('h2','相关团史'),list);
   }
 }
-function memberCard({person, post}) {
-  const card = element('a',undefined,'member-card');
-  card.href = 'member.html?id=' + encodeURIComponent(person.id);
+function cardExcerpt(person,account) {
+  const bio=person.bio?.trim() || person.contributions?.join(' · ') || person.groupNote || '';
+  if (!account) return bio;
+  // Start at the account's own entry when several names share a biography.
+  const parts=bio.split(/(?<=[。！？])|\n/u).map(s=>s.trim()).filter(Boolean);
+  const i=parts.findIndex(s=>nameKey(s).includes(nameKey(account)));
+  if (i>=0) return parts.slice(i).join('');
+  return person.groupNote || bio;
+}
+function measureExcerpts(items) {
+  const clipped=items.map(el=>el.scrollHeight>el.clientHeight+1);
+  items.forEach((el,i)=>el.classList.toggle('fades',clipped[i]));
+}
+const excerptObserver=typeof ResizeObserver==='function' ?
+  new ResizeObserver(batch=>measureExcerpts(batch.map(entry=>entry.target))) : null;
+function memberCard({person,post}) {
+  const card=element('a',undefined,'member-card');
+  card.href='member.html?id='+encodeURIComponent(person.id);
   const account=post?.account;
   card.append(element('strong',account || person.name));
-  if (!account && person.epithet) card.append(element('span','「'+person.epithet+'」','member-quote'));
-  if (account) card.append(element('span',person.name+' 的账号'));
-  else if (person.aliases.length) card.append(element('span',person.aliases.join(' · ')));
-  if (!post && person.groups?.length>1) card.append(element('span',person.groups.join(' · '),'crew-affiliation'));
-  card.append(contributionBadge(person));
+  const notes=account ? [person.name+' 的账号'] : [
+    person.epithet && '「'+person.epithet+'」',
+    ...person.aliases,
+    !post && person.groups?.length>1 && person.groups.join(' · ')
+  ].filter(Boolean);
+  if (notes.length) {
+    const meta=element('span',notes.join(' · '),'card-alias');
+    meta.title=meta.textContent;
+    card.append(meta);
+  }
+  const excerpt=element('span',cardExcerpt(person,account).replace(/\n+/g,' '),'card-excerpt');
+  excerpt.setAttribute('aria-hidden','true');
+  card.append(excerpt,contributionBadge(person));
   if (post) card.append(serviceBand(post));
   return card;
 }
@@ -109,6 +133,7 @@ function rosterView(grid, people) {
     const shown=matches.filter(e=>state.status==='all'||state.status===e.status);
     const rank=e=>e.post ? ranks.indexOf(e.post.role)+(e.post.state ? ranks.length : 0) : 2*ranks.length;
     shown.sort((a,b)=>Number(b.name===term)-Number(a.name===term) || rank(a)-rank(b));
+    excerptObserver?.disconnect();
     grid.replaceChildren();
     for (const group of groups) {
       const rows=shown.filter(e=>e.group===group);
@@ -121,6 +146,9 @@ function rosterView(grid, people) {
       section.append(heading,cards);
       grid.append(section);
     }
+    const excerpts=Array.from(grid.querySelectorAll('.card-excerpt'));
+    if (excerptObserver) excerpts.forEach(el=>excerptObserver.observe(el));
+    else measureExcerpts(excerpts);
     const unique=new Set(shown.map(e=>e.person.id)).size;
     count.textContent=shown.length ? '共 '+shown.length+' 个账号，'+unique+' 份成员档案。同一人的不同账号共用一份档案。'
       : '没有匹配的成员，试试其他名字或放宽筛选条件。';
@@ -132,6 +160,7 @@ function rosterView(grid, people) {
       display();
     });
   }
+  document.fonts?.ready.then(()=>measureExcerpts(Array.from(grid.querySelectorAll('.card-excerpt'))));
   search.addEventListener('input',display);
   display();
 }
