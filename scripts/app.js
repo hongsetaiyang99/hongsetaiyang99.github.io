@@ -155,7 +155,7 @@ $('#copy-name')?.addEventListener('click', async () => {
 const initialData={matches,sources,branchMatches,branchSources,empireMatches,empireSources,
   littleMatches,littleSources,eventMatches,eventSources};
 const corporations=Object.fromEntries(Object.entries(groupNames).map(([key,name])=>[key,{
-  name,matches:initialData[matchKey(key)],sources:initialData[sourceKey(key)],stats:ratings[key]||{}
+  key,name,matches:initialData[matchKey(key)],sources:initialData[sourceKey(key)],stats:ratings[key]||{}
 }]));
 // Retain the owner of each match, including games on the same day.
 const owners=new WeakMap();
@@ -218,6 +218,7 @@ function openMatch(record) {
   const [date, opponent, own, rival, elo, delta, source] = record;
   $('#match-meta').textContent = date.replaceAll('-','.') + '   /   ' + (own === rival ? '平局' : own > rival ? '胜利' : '失利');
   $('#match-own').textContent = owners.get(record).name;
+  $('#match-own').dataset.team = owners.get(record).key;
   $('#match-rival').textContent = opponent;
   $('#match-score').replaceChildren(element('span',own),element('small','圣物比分'),element('span',rival));
   $('#score-share').style.width = ((own + rival) ? own / (own + rival) * 100 : 50) + '%';
@@ -250,7 +251,12 @@ function matchRow(record) {
   const day=element('time',date.replaceAll('-','.'),'short-date');
   day.dateTime=date;
   info.append(day);
-  if(corpKey==='all') info.append(element('small',owners.get(record).name,'our-team'));
+  if(corpKey==='all'){
+    const team=owners.get(record);
+    const label=element('small',team.name,'our-team');
+    label.dataset.team=team.key;
+    info.append(label);
+  }
   name.prepend(info);
   name.append(element('small',ratingLine(record),'match-rating'));
   tr.append(element('td',date.replaceAll('-','.')),name,score,status,cell);
