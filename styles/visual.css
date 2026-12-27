@@ -168,7 +168,7 @@ html[data-theme=dark] .crew-group .member-card .card-excerpt{color:#c1ccd8}
 @font-face{font-family:DM;src:url(assets/DMSans700.woff) format("woff");font-weight:600 900;font-display:swap}
 :root{
  --head:78px;--sun:#ee593c;--accent:#ad2518;--lit:#9d170e;
- --serif:SongHead,"Songti SC","Noto Serif CJK SC",STSong,SimSun,serif;
+ --serif:SongHead,StoryHead,"Songti SC","Noto Serif CJK SC",STSong,SimSun,serif;
  --digits:OrbitType,LocalHan,sans-serif;--sans:DM,LocalHan,"PingFang SC","Microsoft YaHei",sans-serif;
  --stroke:#bdbbb3;--nav-red:#b3291b;
 }
@@ -471,6 +471,16 @@ body .ship-card:is(:hover,:focus-visible) .card-open{background:#f3d69f;color:#1
  .bulletin-tag svg{width:19px}
 }
 .mast-notices{--panorama:url(assets/hs-trade-station.webp)}
+/* The station artwork is 16:9. Cover the full mast at every screen ratio. */
+body .mast-notices:before{background-size:cover;background-position:center 25%}
+
+/* Keep each total and its unit together on a shared baseline. */
+.archive-numbers{align-items:baseline}
+.archive-numbers>div{white-space:nowrap}
+@media(max-width:700px){
+ .archive-numbers{grid-template-columns:repeat(4,max-content);justify-content:space-between;gap:12px 4px}
+ .archive-numbers b{font-size:clamp(19px,6vw,23px)}
+}
 .mast-memories{--panorama:url(assets/hs-warp-lane.webp)}
 .notices .logbook{max-width:790px}
 .notice{font-size:clamp(16px,1.2vw,18px);line-height:1.95;scroll-margin-top:36px}
