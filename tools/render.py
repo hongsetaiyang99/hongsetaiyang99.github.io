@@ -24,7 +24,7 @@ PAGES = {
     "guide": ("白星入门", "WHITE STAR FIELD GUIDE", "跟随一份圣物，从小行星带出发，最终穿过星门。"),
     "archive": ("白星战报", "WHITE STAR ARCHIVE", "选择集团，按月份、对手或战果查找白星记录。"),
     "history": ("集团简史","CORPORATION HISTORY","从创团时的几位舰长，到主团与分团并肩航行。以下记事据团内成员回忆整理。"),
-    "notices": ("集团公告", "BULLETIN", "白星出战安排与团内通知。"),
+    "notices": ("集团公告", "BULLETIN", "游戏更新、白星出战安排与团内通知。"),
     "memories": ("老版本回忆", "FROM THE ALBUM", "还记得以前的白星吗？点开照片，看看那时的舰队和星门。"),
     "journal": ("团刊","CORPORATION JOURNAL","红色太阳成员写下的游戏随笔与观察。"),
     "first-red-star": ("第一次红活的回顾与复盘", "RED STAR · 54", "从 150 万分的目标到半小时抄一次记录，移民者回顾红色太阳第一次参加红星活动的经历。"),
@@ -265,6 +265,8 @@ def main():
             "SHIP_ENTRIES": "".join(map(entry,SHIPS)), "RECENT":"".join(map(recent, records[:3])),
             "ARCHIVE_TABLE":read("archive-table").replace("<h2>白星战报</h2>", "<h2>战报检索</h2>"),
         }
+        if key == "notices":
+            values["CONTENT"] = typeset(values["CONTENT"])
         if key in ARTICLES:
             bodytext=typeset(values["CONTENT"])
             old_header=re.search(r'<header>(.*?)</header>',bodytext,flags=re.S)[1]

@@ -1,5 +1,77 @@
 @@PAGE_HERO@@
 <section class="paper section-pad notices"><div class="wrap logbook">
+<nav class="notice-links" aria-label="公告目录">
+  <a href="#blue-star-elo">蓝星个人评分</a><a href="#white-star">白星报名与调派</a>
+</nav>
+<article id="blue-star-elo" class="notice">
+  <header>
+    <div class="kicker"><i></i>2027.1 更新前瞻</div>
+    <h2>蓝星拟引入个人 Elo 评分</h2>
+    <p class="notice-author">红色太阳 · 团内整理 <time datetime="2026-12-27">2026 年 12 月 27 日</time></p>
+  </header>
+  <p>@所有人</p>
+  <p>经常打蓝星的各位，下一次更新有个变化值得留意。根据团内收到的消息，游戏管理团队计划在 <strong>2027.1 版本</strong>着重改善蓝星竞技的公平性，给每位玩家引入个人 Elo 评分。咱们在白星战报里见过集团的 Elo，这次说的是你自己打蓝星的表现。</p>
+  <p>先说大家最关心的事。假如你今天打了两把蓝星，都活到了最后，第二把险些被一位高手送走，好不容易才翻了盘。这两把赢下来，加的分会一样吗？</p>
+  <blockquote>按常见的 Elo 算法，赢下越难赢的对局，通常加分越多。同样，输给比你强得多的对手，扣分也比较少。</blockquote>
+  <p>下面咱们先拿两个人的对局算一遍。<strong>文中的分数和公式只用来讲原理。</strong>蓝星是多人同场，具体怎么按名次结算、评分是否参与匹配，都要等官方公布细则。</p>
+  <h3>先看一场翻盘</h3>
+  <p>Elo 是一套根据比赛结果估计相对实力的评分方法，名字来自它的设计者阿帕德·埃洛（Arpad Elo）。只看一个人赢了多少场，很难判断他打得怎么样。还得问一句，他赢的是谁？</p>
+  <p>假设你有 1,500 分，对方有 1,700 分。只分胜负时，按下面的算法，你大约有 24% 的机会赢。换句话说，如果双方水平和分数一直不变，打 100 场，预计你能赢 24 场左右。当然，第一场你就可能赢。</p>
+  <p>这时候，你赢了能加约 24 分，输了只扣约 8 分。换成同分的对手，输赢就都是 16 分。如果换你当高分方，结果又会怎样？</p>
+  <figure class="elo-demo" aria-labelledby="elo-caption">
+    <figcaption id="elo-caption">试算一局 <small>双人示例 · 你的评分为 1,500</small></figcaption>
+    <div class="elo-slider" hidden>
+      <label for="elo-opponent">对手评分 <output id="elo-value" for="elo-opponent">1,700</output></label>
+      <input type="range" id="elo-opponent" min="1100" max="1900" step="10" value="1700">
+      <div aria-hidden="true"><span>1,100</span><span>同分</span><span>1,900</span></div>
+    </div>
+    <noscript>对手评分为 1,700。</noscript>
+    <dl aria-live="polite" aria-atomic="true">
+      <div><dt>预计胜率</dt><dd id="elo-chance">24%</dd></div>
+      <div><dt>赢一局</dt><dd id="elo-win">+24.3</dd></div>
+      <div><dt>输一局</dt><dd id="elo-loss">−7.7</dd></div>
+    </dl>
+    <small>示例取 K = 32，每次都从 1,500 分重新计算。</small>
+  </figure>
+  <script>
+  (() => {
+    const opponent = document.getElementById('elo-opponent');
+    function calculate() {
+      const rating = Number(opponent.value);
+      const expected = 1 / (1 + 10 ** ((rating - 1500) / 400));
+      document.getElementById('elo-value').value = rating.toLocaleString('en-US');
+      document.getElementById('elo-chance').textContent = Math.round(100 * expected) + '%';
+      document.getElementById('elo-win').textContent = '+' + (32 * (1 - expected)).toFixed(1);
+      document.getElementById('elo-loss').textContent = '−' + (32 * expected).toFixed(1);
+    }
+    opponent.addEventListener('input', calculate);
+    calculate();
+    opponent.parentElement.hidden = false;
+  })();
+  </script>
+  <h3>这 24 分是怎么算出来的？</h3>
+  <p><strong>第一步，算赛前预期。</strong>把你的评分记作 <var>R</var>，对手的评分记作 <var>R</var><sub>B</sub>，你的预期得分记作 <var>E</var>。常见的 Elo 公式长这样。</p>
+  <div class="elo-math">\[E=\frac{1}{1+10^{(R_B-R)/400}}\]</div>
+  <p>从右上角的指数看起。对手比你高 200 分，除以 400 得到 0.5。10 的 0.5 次方约等于 3.16，再加 1，用 1 除以 4.16，就得到了 0.24。这里的 400 控制分差对预期的影响。两人同分时，分差为零，10 的零次方是 1，所以双方的预期都是 0.5。</p>
+  <p><strong>第二步，拿实际结果跟预期比。</strong>把这局的实际得分记作 <var>S</var>，赢了记 1，输了记 0。允许平局的比赛通常把平局记作 0.5，这时预期得分也把平局算了进去，不能直接当胜率看。</p>
+  <div class="elo-math">\[R'=R+K(S-E)\]</div>
+  <p>左边的 <var>R′</var> 是你打完这局的新评分。括号里的差值表示你比预期多拿了多少。<var>K</var> 决定一场比赛能让评分变动多少，取值越大，涨跌就越快。咱们拿 32 举例，沿用刚才的 0.24 来算。</p>
+  <ul class="elo-calc">
+    <li><strong>赢了</strong>，32 × (1 − 0.24) ≈ 24.3。你的评分涨到约 <strong>1,524.3</strong>。</li>
+    <li><strong>输了</strong>，32 × (0 − 0.24) ≈ −7.7。你的评分降到约 <strong>1,492.3</strong>。</li>
+  </ul>
+  <p>再想想，假如你是那位 1,700 分的玩家呢？这场本来就更看好你。赢了加约 7.7 分，翻车却要扣约 24.3 分。两边用同一个 K 值时，一边加多少，另一边就扣多少。</p>
+  <h3>蓝星好几个人一起打，第二名怎么算？</h3>
+  <p>为了好算，假设一局蓝星只有三个人。你先后躲过两次攻击，撑到了最后一个圈，结果还是没能拿第一。你排在一位 1,800 分的玩家后面，却比另一位 1,700 分的玩家多活了十几秒。你自己只有 1,500 分，这局到底算打得好，还是打得差？</p>
+  <p>多人比赛有一种做法，是把名次拆开，分别跟每位对手比。这局你输给了 1,800 分的，赢了 1,700 分的，两个结果取平均，实际得分是 0.5。按赛前分差，你对他们的预期分别只有约 0.15 和 0.24，平均约 0.20。这样一算，<strong>虽然只拿了第二，你依然超过了预期</strong>，用同样的 K 值能加约 9.7 分。</p>
+  <p>这也解释了为什么光看“第二名”还不够。换成两位评分都比你低的对手，同一个名次就可能掉分。这只是多人计分的一种思路，蓝星是否这样算，还得看正式规则。</p>
+  <h3>对咱们打蓝星有什么好处？</h3>
+  <p><strong>新手有机会碰到更合适的对手。</strong>如果匹配会参考个人评分，刚开始摸索怎么走位、什么时候开盾的玩家，就有更多机会跟水平接近的人练习。两个人的舰船配置看着差不多，实战经验可能差得很远，长期战绩能补上这部分信息。</p>
+  <p><strong>敢跟高手打，也有回报。</strong>一场硬仗输掉，代价相对小。哪天靠一次漂亮的走位把局面扳回来，拿到的分数也更能体现那场胜利的难度。</p>
+  <p><strong>同样的胜率，也能看出进步。</strong>刚开始你跟 1,300 分的对手打，十局赢五局。过了一阵，跟 1,600 分的对手打，你还是十局赢五局。胜率没变，可你已经能跟更强的人打得有来有回了。这就是个人评分有意思的地方。</p>
+  <p>当然，单局碰上两个人同时盯着你打，或者最后一步走错了，谁都可能早早出局。评分也没法保证每把都公平，尤其是排队的人少的时候。真等更新上线了，大家不妨多打几局，留意一下自己的名次、对手的评分和每局的涨跌。回头咱们拿几份实际战报放在一起看，就更容易弄明白了。</p>
+  <footer class="elo-source">延伸阅读　<a href="https://cran.wustl.edu/web/packages/elo/vignettes/intro.html">双人 Elo 公式与算例</a> · <a href="https://blog.hadesstar.com/">游戏开发日志</a></footer>
+</article>
 <article id="white-star" class="notice">
   <header>
     <div class="kicker"><i></i>白星出战</div>
