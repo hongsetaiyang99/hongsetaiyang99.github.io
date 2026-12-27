@@ -23,24 +23,44 @@ new ResizeObserver(updateScroll).observe(document.body);
 document.fonts.ready.then(updateScroll);
 progress();
 
-// Only page loads count. The mobile mirror and embedded tests do not inflate the count.
+// One shared page-view counter across all production pages. No visitor identifiers.
 (() => {
- const key='redsun-device-views-v1';
  const counter=$('#views');
- function display(n) {
-   counter.textContent=n.toLocaleString('zh-CN');
-   counter.parentElement.hidden=false;
- }
  const mirror=window.frameElement?.classList.contains('phone-content');
- if (window===window.top || mirror) {
-   try {
-     const value=Number(localStorage.getItem(key));
-     const count=(Number.isSafeInteger(value)&&value>=0 ? value : 0) + (mirror ? 0 : 1);
-     if (!mirror) localStorage.setItem(key,String(count));
-     display(count);
-     window.addEventListener('storage', e=>{ if(e.key===key) display(Number(e.newValue)||0) });
-     window.addEventListener('pageshow',e=>{ if(e.persisted)display(Number(localStorage.getItem(key))||0) });
-   } catch {counter.parentElement.hidden=true}
+ const site='hongsetaiyang99.github.io';
+ if(counter && location.hostname===site && window===window.top){
+   const stat=counter.parentElement;
+   let total=0;
+   async function updateViews(action){
+     const controller=new AbortController();
+     const timer=setTimeout(()=>controller.abort(),10000);
+     try {
+       const res=await fetch('https://abacus.jasoncameron.dev/'+action+'/'+site+'/redsun-pageviews-v1',{
+         credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:controller.signal,
+         keepalive:action==='hit'
+       });
+       if(!res.ok) return false;
+       const {value}=await res.json();
+       if(!Number.isSafeInteger(value) || value<1) return false;
+       total=Math.max(total,value);
+       counter.textContent=total.toLocaleString('zh-CN');
+       return true;
+     } catch {
+       return false;
+     } finally {
+       clearTimeout(timer);
+     }
+   }
+   async function countPage(){
+     stat.hidden=false;
+     // A timed-out write may already have succeeded. Retry only the read.
+     if(!await updateViews('hit') && !await updateViews('get') && !total){
+       counter.textContent='暂不可用';
+     }
+   }
+   if(document.prerendering) document.addEventListener('prerenderingchange',countPage,{once:true});
+   else countPage();
+   window.addEventListener('pageshow',e=>{if(e.persisted)updateViews('get')});
  }
 
  // Open a genuine mobile viewport. Keep page navigation, query strings and deep links
@@ -65,6 +85,18 @@ progress();
      phone.focus();
      const doc=phone.contentDocument;
      if(!doc)return;
+     // Display the parent's result even when the phone opens before the fetch ends.
+     const copy=doc.getElementById('views');
+     if(counter && copy){
+       function syncViews(){
+         copy.parentElement.hidden=counter.parentElement.hidden;
+         copy.textContent=counter.textContent;
+       }
+       syncViews();
+       const observer=new MutationObserver(syncViews);
+       observer.observe(counter,{childList:true});
+       panel.addEventListener('close',()=>observer.disconnect(),{once:true});
+     }
      doc.addEventListener('click',event=>{
        const a=event.target.closest('a[href]');
        if(!a||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||a.target==='_blank'||a.origin!==location.origin)return;
