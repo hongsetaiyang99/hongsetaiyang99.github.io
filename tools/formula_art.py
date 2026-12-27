@@ -36,6 +36,6 @@ def export(tex):
     svg=re.sub(r'width="([.\d]+)" height="[.\d]+"',lambda m:f'style="width:{float(m[1])*72.27/720:.4f}em"',svg,count=1)
     (art/(name+'.svg')).write_text(svg)
 
-for path in (root/'content'/'journal').glob('*.html'):
+for path in [root/'content'/'notices.html', *(root/'content'/'journal').glob('*.html')]:
     for expr in re.findall(r'\\\[(.*?)\\\]',path.read_text(),re.S):
         export(expr.strip())
