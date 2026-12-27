@@ -1,5 +1,6 @@
 """Render the public pages from their shared layout and page bodies."""
 from html import escape
+from sections import inline_data, roster, index_article
 from hashlib import sha256
 import json
 import re
@@ -23,6 +24,8 @@ PAGES = {
     "guide": ("白星入门", "WHITE STAR FIELD GUIDE", "跟随一份圣物，从小行星带出发，最终穿过星门。"),
     "archive": ("白星战报", "WHITE STAR ARCHIVE", "选择集团，按月份、对手或战果查找白星记录。"),
     "history": ("集团简史","CORPORATION HISTORY","从创团时的几位舰长，到主团与分团并肩航行。以下记事据团内成员回忆整理。"),
+    "notices": ("集团公告", "BULLETIN", "白星出战安排与团内通知。"),
+    "memories": ("老版本回忆", "FROM THE ALBUM", "还记得以前的白星吗？点开照片，看看那时的舰队和星门。"),
     "journal": ("团刊","CORPORATION JOURNAL","红色太阳成员写下的游戏随笔与观察。"),
     "first-red-star": ("第一次红活的回顾与复盘", "RED STAR · 54", "从 150 万分的目标到半小时抄一次记录，移民者回顾红色太阳第一次参加红星活动的经历。"),
     "red-star-56": ("第 56 季红活记录", "RED STAR · 56", "19 个账号，205 次出战，2,429,454 分。查看各账号的积分占比、总次数及分级明细。"),
@@ -50,7 +53,7 @@ def navigation(current):
         return f'<details{active}><summary><span>{title}</span></summary><div>{items}</div></details>'
     return ''.join([link("index"), menu("集团档案", ["corporation", *PROFILES]),
                     link("fleet"), link("guide"), link("archive"),
-                    menu("团内故事", ["history", "journal", "members"])])
+                    menu("团内故事", ["notices", "history", "journal", "memories", "members"])])
 
 def body(key):
     if key not in PROFILES:
@@ -82,7 +85,7 @@ def link_to_match(record):
 
 def card(ship):
     key, name, role, _, _, _, task, _ = ship
-    return f'''<a class="ship-card" href="fleet.html#{key}"><div class="ship-stage"><img loading="lazy" src="assets/{key}-restored.webp" alt="{name}高清舰影"></div><div class="card-copy"><small>{key.upper()}</small><h3>{name}</h3><p>{task}</p></div><span class="card-open" aria-hidden="true">＋</span></a>'''
+    return f'''<a class="ship-card" href="fleet.html#{key}"><div class="ship-stage"><img loading="lazy" src="assets/{key}-restored.webp" alt="{name}高清舰影"></div><div class="card-copy"><small>{key.upper()}</small><h3>{name}</h3><p>{task}</p></div><span class="card-open" aria-hidden="true"></span></a>'''
 
 # Seven values per attribute, from level 1 to 7. Preserve the precision of in-game rates.
 COSTS = {
@@ -239,12 +242,16 @@ def copy_static():
 
 def main():
     copy_static()
-    layout = read("layout")
+    layout = read("layout").replace('<script defer src="members.js?v=11"></script>', '')
+    people = json.loads((OUT / "members.json").read_text())
+    articles = {}
+    # Render articles before their index so search includes generated tables and charts.
     versions = {name: sha256((OUT / name).read_bytes()).hexdigest()[:12]
-                for name in ("style.css", "theme.css", "roster.css", "members.js", "app.js", "interface.js", "journal.css", "visual.css", "records.js")}
+                for name in ("style.css", "theme.css", "roster.css", "members.js", "app.js", "interface.js", "journal.css", "visual.css", "records.js", "reading.js")}
     records_text = (OUT / "records.js").read_text().splitlines()[0]
     records = json.loads(records_text.removeprefix("const matches = ").removesuffix(";"))
-    for key, (name, english, description) in PAGES.items():
+    for key in sorted(PAGES, key=lambda k: k == "journal"):
+        name, english, description = PAGES[key]
         current = "journal" if key in ARTICLES else "members" if key == "member" else key
         title = ("红色太阳 RED SUN" if key == "index" else name + " · 红色太阳") + " | Hades’ Star"
         values = {
@@ -270,6 +277,16 @@ def main():
         if key == "review-2026":
             values["CONTENT"] = values["CONTENT"].replace("@@ACTIVITY_PLOT@@", activity_plot())
         html = layout
+        if key == 'members':
+            values.update(roster(people))
+        if key == 'member':
+            values['CONTENT'] += inline_data('crew-data', people)
+        if key in ('members', 'member'):
+            html = html.replace('</head>', '<script defer src="members.js?v=1"></script></head>')
+        if key in ('journal', 'memories'):
+            html = html.replace('</head>', '<script defer src="reading.js?v=1"></script></head>')
+        if key == 'journal':
+            values['CONTENT'] += inline_data('journal-index', articles)
         if key == "journal" or key in ARTICLES:
             html = html.replace("</head>", '<link rel="stylesheet" href="journal.css?v=4">\n</head>')
         for placeholder, value in values.items():
@@ -285,6 +302,8 @@ def main():
             html = html.replace('href="hangar.css"', 'href="hangar.css?v=4"')
         if "@@" in html:
             raise ValueError(f"Unresolved content in {key}")
+        if key in ARTICLES:
+            articles[key + '.html'] = index_article(html)
         (OUT / (key+".html")).write_text(html)
 if __name__ == "__main__":
     main()
