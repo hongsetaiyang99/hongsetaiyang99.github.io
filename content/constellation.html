@@ -73,7 +73,7 @@ const scenes = [
   ['SPIRAL','旋涡星系','试着拨开星系中心。指尖移过，连最亮的星核也会散开，松手后再慢慢聚拢。',['#548bdf','#84beff','#ffe3ae','#fff5d8']]
 ];
 const count = innerWidth < 420 ? 2400 : 4000;
-const dust = Array.from({length:340},()=>({
+const dust = Array.from({length:480},()=>({
   x:random(),y:random(),r:random(),seed:tau*random(),dx:0,dy:0
 }));
 const stars = Array.from({length:count},()=>({
@@ -121,10 +121,10 @@ function glyph(char) {
 }
 function layoutLetters() {
   const empire=scenes[scene][0]==='EMPIRE';
-  const em=empire ? Math.min(w*.28,(h-46)*.46) : 184*w*.97/800;
+  const em=empire ? Math.min(w*.222,(h-46)*.37) : 184*w*.97/800;
   letters=Array.from(scenes[scene][1],(char,i)=>({
-    char, em, x:empire ? (Math.floor(i/2)-1)*1.15*em : (i-1.5)*em,
-    y:empire ? (i%2-.5)*1.08*em : 0
+    char, em, x:empire ? (i%3-1)*1.19*em : (i-1.5)*em,
+    y:empire ? (Math.floor(i/3)-.5)*1.15*em : 0
   }));
   if(scene===1){
     const small=Math.min(em*.43, Math.max(15,(h*.465-em*.52-8)*.84));
@@ -174,7 +174,10 @@ const clouds=Array.from({length:Math.floor(count/8)},(_,i)=>{
     spread:.025+random()*.049, color:r<.15?'255,196,138':i%9?'62,143,247':'255,194,170'};
 });
 // CSS pixels, independent of scene geometry, image density and device pixel ratio.
-function hoverRadius(){return Math.min(w*.078,27)}
+let touchPoint=false, releaseTimer;
+function hoverRadius(){
+  return touchPoint || innerWidth<=480 ? Math.min(48, w*.155, h*.225) : Math.min(w*.078,27);
+}
 let direction=1, orbitClock=0, stepSeconds=0;
 function repel(p,x,y,radius,margin,variation) {
   const dx=x-mx,dy=y-my,limit=radius+margin;
@@ -208,14 +211,16 @@ function repel(p,x,y,radius,margin,variation) {
 }
 function drawDust(radius,palette) {
   const accent=scene===0||scene===2;
-  const n=accent?dust.length:130;
+  // Keep a fine, quieter field behind the lettering even on narrow screens.
+  const density=Math.min(1,Math.max(.56,w*h/157000));
+  const n=Math.round(density*(accent?dust.length:scene===5?250:320));
   for(let i=0;i<n;i++){
     const p=dust[i],a=p.seed+drift*(.08+p.r*.06);
     const x=p.x*w+cos(a)*7,y=p.y*h+sin(a*1.3)*6;
-    const d=.45+p.r*(accent?1.45:1);
+    const d=.64+p.r*(accent?1.36:1.15);
     repel(p,x,y,radius,d*.72,p.r);
-    ctx.fillStyle=accent ? palette[i%4] : '#bddcff';
-    ctx.globalAlpha=(accent?.29:.2)+.15*sin(a*3);
+    ctx.fillStyle=i%5===0 ? '#b9d1e5' : palette[i%4];
+    ctx.globalAlpha=(accent ? .39 : .33)+.115*sin(a*3)+p.r*.06;
     ctx.fillRect(x+p.dx-d/2,y+p.dy-d/2,d,d);
   }
 }
@@ -287,7 +292,7 @@ function draw() {
   const tilt=scene===2?.47*sin(.35*time):galaxyScene?.48+.16*sin(time*.44):0;
   const cs=cos(spin),ss=sin(spin),ct=cos(tilt),st=sin(tilt);
   const m=blend*blend*(3-2*blend),scatter=sin(m*PI)*Math.min(w,h)*.25;
-  if(!galaxyScene) drawDust(radius,palette);
+  drawDust(radius,palette);
   const dot=Math.min(1.85,Math.max(1.08,w/325));
   const ox=w*.5,oy=h*.535;
   ctx.globalCompositeOperation='lighter';
@@ -432,6 +437,8 @@ next.onclick=()=>select(1);
 pause.onclick=()=>setPlaying(!running);
 let pointerActive=false;
 function point(e) {
+  clearTimeout(releaseTimer);
+  touchPoint=e.pointerType==='touch'||e.pointerType==='pen';
   const rect=canvas.getBoundingClientRect();
   mx=e.clientX-rect.left; my=e.clientY-rect.top;
   if(!pointerActive) direction=random()<.5?-1:1;
@@ -440,7 +447,8 @@ function point(e) {
 }
 canvas.onpointermove=canvas.onpointerdown=canvas.onpointerenter=point;
 function release(){
-  mx=my=-1000;pointerActive=false;
+  clearTimeout(releaseTimer);
+  mx=my=-1000;pointerActive=false;touchPoint=false;
   for(const layer of [stars,clouds,dust]) for(const p of layer){
     p.entered=null;
     if(reduced.matches&&!running) p.dx=p.dy=0;
@@ -449,8 +457,10 @@ function release(){
     draw();
   }
 }
-canvas.onpointerleave=canvas.onpointercancel=release;
-canvas.onpointerup=e=>{if(e.pointerType!=='mouse')release()};
+// A tap can end before the next paint. Keep its rim visible briefly after lift.
+canvas.onpointercancel=release;
+canvas.onpointerleave=e=>{if(!touchPoint)release()};
+canvas.onpointerup=()=>{if(touchPoint)releaseTimer=setTimeout(release,360)};
 document.addEventListener('visibilitychange',schedule);
 reduced.addEventListener('change',()=>setPlaying(!reduced.matches));
 resize();
