@@ -54,7 +54,7 @@ main{padding:0 5%;max-width:none;background:radial-gradient(ellipse at 50% 36%,#
       <button aria-label="下一幅"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
     </nav>
   </section>
-  <p id="particleDescription">双环围着一颗红星。把鼠标移过星徽，或用指尖轻触，看星尘散开再聚拢。</p>
+  <p id="particleDescription">用鼠标或手指碰一下红星，看看它要多久才能拼回去。</p>
 </footer>
 </main>
 <script>
@@ -66,11 +66,11 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const {sin,cos,random,PI} = Math, tau = 2*PI;
 const scenes = [
   ['INSIGNIA','集团星徽',document.querySelector('p').textContent,['#ff5033','#ff7545','#ffae68','#ffe7bc']],
-  ['RED SUN','红色太阳','左上角的「小」和右下角的「红活团」，分别与中间的四个字组成两个分团的名字。',['#e88d42','#ffb150','#ffda85','#fff0cf']],
-  ['TREFOIL','三叶结','跟着亮点绕一圈，穿过三个交错的环，就会回到同一条曲线的起点。',['#508edc','#62c9ff','#8aeeeb','#dcffff']],
-  ['WHITE RAINBOW','白虹贯日','白虹贯日是红色太阳的分团。两支舰队各有自己的白星航程和战报。',['#77ace9','#a1d9ff','#d6eeff','#fffbee']],
-  ['EMPIRE','神圣群星帝国','神圣群星帝国是红色太阳的第二分团。主团的队友也会来这里，和分团成员一起打白星。',['#847dea','#b3a7ff','#dcd4ff','#fff1c2']],
-  ['SPIRAL','旋涡星系','试着拨开星系中心。指尖移过，连最亮的星核也会散开，松手后再慢慢聚拢。',['#548bdf','#84beff','#ffe3ae','#fff5d8']]
+  ['RED SUN','红色太阳','四个字，三个团。往前添个「小」是小红色太阳，往后接上「红活团」就是红色太阳·红活团。',['#e88d42','#ffb150','#ffda85','#fff0cf']],
+  ['TREFOIL','三叶结','看着像三个圈。盯住一个亮点，你会发现它把三个圈都跑了一遍。',['#508edc','#62c9ff','#8aeeeb','#dcffff']],
+  ['WHITE RAINBOW','白虹贯日','2026 年情人节，移民者用小号「移民尊者」建了白虹贯日。',['#77ace9','#a1d9ff','#d6eeff','#fffbee']],
+  ['EMPIRE','神圣群星帝国','天津八开拓者建的第二分团。帝国打白星，主团也有人过去帮忙。',['#847dea','#b3a7ff','#dcd4ff','#fff1c2']],
+  ['SPIRAL','旋涡星系','碰一下正中间最亮的地方，松开手，星星又会慢慢聚回来。',['#548bdf','#84beff','#ffe3ae','#fff5d8']]
 ];
 const count = innerWidth < 420 ? 2400 : 4000;
 const dust = Array.from({length:480},()=>({
