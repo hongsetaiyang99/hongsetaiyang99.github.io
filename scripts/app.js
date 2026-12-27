@@ -149,7 +149,7 @@ $('#copy-name')?.addEventListener('click', async () => {
   }
   $('#copy-name span').textContent = copied ? '已复制' : '复制名称';
   $('#copy-name use').setAttribute('href', copied ? '#i-check' : '#i-copy');
-  $('#copy-status').textContent = copied ? '已复制「红色太阳」，可在游戏中粘贴。' : '名称已选中，请使用系统的复制功能。';
+  $('#copy-status').textContent = copied ? '已复制「红色太阳」，去游戏里粘贴就行。' : '名称已选中，请使用系统的复制功能。';
 });
 
 const initialData={matches,sources,branchMatches,branchSources,empireMatches,empireSources,
@@ -380,10 +380,10 @@ $$('.ship-view').forEach(view => {
   }));
 });
 const phases = [
-  ['HYDROGEN COLLECTION','从氢开始','采矿舰驶向小行星带收集氢。选定采矿区域后，先确认从矿区到目标行星的航线。','miner','采矿舰'],
-  ['PLANET DELIVERY','让行星生成圣物','采矿舰将氢送到白星行星，加快圣物生成。运输队可以据此安排到达时间。','miner','采矿舰'],
-  ['RELIC LOADING','装进运输舰','有了可装载的圣物，运输舰就能前往行星。在装载完成之前，护航舰还要留意接近行星的对手。','transport','运输舰'],
-  ['JUMP HOME','穿过星门','运输舰带着圣物穿过星门，这趟航行才算得分。战列舰的掩护能为队友留出最后的返航窗口。','battleship','战列舰']
+  ['HYDROGEN COLLECTION','去哪儿采氢','先跟队友定好往哪颗行星送氢，再挑附近的小行星带。矿多的地方要是离得远，来回一趟也费时间。','miner','采矿舰'],
+  ['PLANET DELIVERY','把氢送到行星上','氢送到了，行星上的圣物就能出得快些。记得告诉开运输舰的队友，免得人家白等。','miner','采矿舰'],
+  ['RELIC LOADING','装进运输舰','看一眼圣物还要多久才出，再安排运输舰过去。装货要花时间，先问问护航的队友能守到几点。','transport','运输舰'],
+  ['JUMP HOME','穿过星门','运输舰得带着圣物过星门，团里才能拿到分。回程要是有人拦路，赶紧叫战列舰来接。','battleship','战列舰']
 ];
 const stageArt=[
  ['miner-restored.webp','驶向小行星带的采矿舰'],
@@ -438,13 +438,13 @@ function updateScorePanels() {
     const numbers=$$('.branch-metric-row b');
     [rows.length,m.wins,m.rate+'%',formatNumber(corporations.main.stats.wiki?.elo)].forEach((v,i)=>numbers[i].textContent=v);
     $$('.branch-metric-row span')[1].textContent='胜场 · '+m.losses+' 负 '+m.draws+' 平';
-    $('.branch-metrics p').textContent='红色太阳 · 最近完场 '+rows[0][0];
+    $('.branch-metrics p').textContent='红色太阳 · 最近一场 '+rows[0][0];
   }
   const profile=$('.branch-score') ? corporations[corpKey] : corporations.branch;
   const branch=profile.matches, last=branch[0], b=totals(branch);
   const summary=$('.branch-summary');
   if (summary) {
-    $('small',summary).textContent='最近完场 '+last[0];
+    $('small',summary).textContent='最近一场 '+last[0];
     $('strong',summary).textContent=b.wins+' 胜　'+b.losses+' 负';
     $(':scope > span',summary).textContent=branch.length+' 场白星 · '+b.rate+'% 胜率 · Wiki Elo '+formatNumber(corporations.branch.stats.wiki?.elo);
   }
@@ -459,11 +459,11 @@ function updateScorePanels() {
     const recent=branch.slice(0,5), form=totals(recent);
     $('.identity-grid .lead').textContent='近 '+recent.length+' 场 · '+form.wins+' 胜 '+form.losses+' 负 '+form.draws+' 平';
     $('.branch-score .match-rating').textContent=ratingLine(last);
-    $('.branch-metrics p').textContent=profile.name+' · 最近完场 '+last[0];
+    $('.branch-metrics p').textContent=profile.name+' · 最近一场 '+last[0];
     const counts=$$('.branch-metric-row b');
     [branch.length,b.wins,b.rate+'%',formatNumber(wiki?.elo)].forEach((v,i)=>counts[i].textContent=v);
     $$('.branch-metric-row span')[1].textContent='胜场 · '+b.losses+' 负 '+b.draws+' 平';
-    $('.identity-grid a.underlink').textContent='浏览全部 '+branch.length+' 场战报';
+    $('.identity-grid a.underlink').textContent='查看全部 '+branch.length+' 场战报';
     $('.branch-score h3').textContent=profile.name+' 对阵 '+last[1];
     $('.branch-score b').textContent=last[2]+' : '+last[3];
     $('.branch-score time').textContent=last[0];

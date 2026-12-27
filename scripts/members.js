@@ -50,7 +50,7 @@ function profileView(profile, person) {
   heading.append(contributionBadge(person));
   profile.append(heading);
   if (hasContribution(person)) profile.append(element('p',person.contributions.join(' · ')));
-  else profile.append(element('p','已收录在特别鸣谢名单中，具体贡献待补记。'));
+  else profile.append(element('p','名字先记在这儿，团里的经历以后再补。'));
   if (person.history && person.history.length) {
     const list=element('ul',undefined,'member-events');
     for (const [anchor,label] of person.history) {
@@ -113,7 +113,7 @@ function rosterView(grid) {
     for(const b of status.concat(group))
       b.setAttribute('aria-pressed', String(b.dataset.status===state.status || b.dataset.group===state.group));
     $('#member-count').textContent=count ? '共 '+count+' 个账号，'+seen.size+' 份成员档案。同一人的不同账号共用一份档案。'
-      : '没有匹配的成员，试试其他名字或放宽筛选条件。';
+      : '没找到这个人。换个名字或小号试试，也可以清掉筛选条件。';
     if (!excerptObserver) measureExcerpts(excerpts);
   }
   for (const b of status.concat(group)) b.addEventListener('click',()=>{
@@ -135,6 +135,6 @@ if (profile) {
   if (person) {
     profileView(profile,person);
     if (person.id!==id) history.replaceState(null,'','?id='+encodeURIComponent(person.id));
-  } else profile.textContent='名录中没有这份档案，请返回名录按名字查找。';
+  } else profile.textContent='没找到这份档案。回名录搜一下名字试试。';
 }
 })();
