@@ -138,9 +138,13 @@ html[data-theme=dark] .crew-group .member-card{border-color:var(--edge)}
 html[data-theme=dark] .crew-group .member-card:is(:hover,:focus-visible),html[data-theme=dark] .crew-group .member-card:has([data-role="首席干事"]){border-color:#ad905c}
 /* Roster excerpts */
 .crew-group .member-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,15.5rem),1fr));gap:.75rem}
-.crew-group .member-card{block-size:10.25rem;padding:.72rem .88rem 2.58rem;gap:.22rem;overflow:hidden}
+.crew-group .member-card{block-size:11.125rem;padding:.72rem .88rem 2.65rem;gap:.22rem;overflow:hidden}
 .crew-group .member-card strong{flex:none;font-size:1.045rem;line-height:1.4}
-.crew-group .member-card .card-alias{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none;font-size:.785rem;line-height:1.4;color:#865b31}
+/* Leave room for the full height of CJK and Tibetan glyphs. Only the bio fades. */
+.crew-group .member-card span.card-alias{
+ flex:none;white-space:normal;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere;
+ font-size:.785rem;line-height:1.7;padding-block:.08em;padding-inline-end:.4em;color:#865b31
+}
 html[data-theme=dark] .crew-group .member-card .card-alias{color:#dfbd8d}
 .crew-group .member-card .card-excerpt{display:block;flex:1;overflow:hidden;overflow:clip;line-height:1.51;font-size:.875rem;color:#535761;overflow-wrap:anywhere}
 html[data-theme=dark] .crew-group .member-card .card-excerpt{color:#c1ccd8}
@@ -148,15 +152,14 @@ html[data-theme=dark] .crew-group .member-card .card-excerpt{color:#c1ccd8}
   -webkit-mask-image:linear-gradient(to top,transparent,#0009 1.12em,#000 2.45em);
   mask-image:linear-gradient(to top,transparent,#0009 1.12em,#000 2.45em)
 }
-.crew-group .member-card .crew-status,.crew-group .member-card .service-band{position:absolute;inset:auto auto .55rem .85rem;height:1.53rem;min-height:0;font-size:.745rem}
+.crew-group .member-card .crew-status,.crew-group .member-card .service-band{position:absolute;inset:auto auto .55rem .85rem;height:1.65rem;min-height:0;font-size:.745rem}
 .crew-group .member-card .crew-status{padding:.08rem .42rem 0;gap:.28rem}
-.crew-group .member-card .service-band{left:auto;right:-1px;padding-inline:.78rem .4rem;gap:.23rem}
+.crew-group .member-card .service-band{left:auto;right:-1px;padding:0 .48rem 0 .78rem;gap:.23rem}
 .crew-group .member-card .crew-status:before{height:.46rem;width:.46rem}
-@media(max-width:560px){.crew-group .member-grid{gap:.625rem}.crew-group .member-card{block-size:10rem}}
+@media(max-width:560px){.crew-group .member-grid{gap:.625rem}}
 .crew-group .member-card span.card-excerpt{line-height:1.43}
-.crew-group .member-card span.card-alias{line-height:1.4}
 @media(max-width:560px){
- .crew-group .member-card{padding-block:.625rem 2.48rem}
+ .crew-group .member-card{padding-block:.625rem 2.6rem}
 }
 @font-face{font-family:SongHead;src:url(assets/SongHead.woff) format("woff");font-weight:700;font-display:swap}
 @font-face{font-family:OrbitType;src:url(assets/SpaceGrotesk700.woff) format("woff");font-weight:600 900;font-display:swap}
@@ -221,7 +224,7 @@ body .page-mast:before{
 body .page-mast>.wrap{padding:calc(var(--head) + 38px) 0 58px}
 body .page-mast .kicker{margin-top:26px;color:#e2c389}
 body .page-mast .kicker i{background:#e2c389}
-body .page-mast h1{margin:12px 0 18px;max-width:15em;font-size:clamp(48px,5.05vw,90px);line-height:1.3;letter-spacing:.025em;color:#fff9ed;text-wrap:balance;overflow-wrap:anywhere}
+body .page-mast h1{margin:12px 0 18px;max-width:15em;font-size:clamp(48px,5.05vw,90px);line-height:1.3;letter-spacing:.025em;color:#fff9ed;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
 body .page-mast p{font-size:clamp(16px,1.18vw,20px);max-width:min(49%,600px);color:#e5e6e8;line-height:1.85}
 body .page-mast .breadcrumb,body .page-mast .crumb-current{font-size:14px;color:#c3cad1}
 body[data-page=member] .page-mast h1{font-family:RosterTibetan,var(--serif);font-size:clamp(39px,4vw,66px)}
@@ -283,7 +286,7 @@ html[data-theme=dark] .era-links a:is([aria-current],:hover){background:#e5ad531
  .era-links a[aria-current]{border-bottom-color:var(--accent)}
 }
 /* Numeric typography, tables and controls */
-body .stats .stat strong,body .branch-metric-row b,body .score-large span,body .featured-score :is(b,i),body .archive-numbers b,body .branch-score b,body .branch-summary strong,body .recent-row b,body .rs-totals dd,body .log-list b,body .branch-dl dd,body .match-score-cell,body .rs-levels b,body .levels b,body .rs-view,body .ship-numeral,body .view-stat b{
+body .stats .stat strong,body .branch-metric-row b,body .score-large span,body .featured-score :is(b,i),body .archive-numbers b,body .branch-score b,body .branch-summary strong,body .recent-row b,body .rs-totals dd,body .log-list b,body .branch-dl dd,body .match-score-cell,body .rs-levels b,body .levels b,body .rs-view,body .ship-numeral{
  font-family:var(--digits);font-variant-numeric:tabular-nums;letter-spacing:-.025em
 }
 body .stats .stat strong{font-weight:700}
@@ -320,8 +323,6 @@ body .phase-panel #phase-art[src*="miner-restored"]{height:105%;top:-2.5%;bottom
 .ship-stage img[src*="miner-restored"]{scale:1.055;object-position:61% center}
 .ship-view[data-ship="miner"]:not(.original) .ship-stage{min-height:0;aspect-ratio:3.16}
 .ship-view[data-ship="miner"]:not(.original) .ship-stage img{height:100%;object-fit:cover}
-.view-stat{font:13px var(--sans);color:#c1c9d3;display:inline-flex;align-items:baseline;gap:8px;white-space:nowrap}
-body .view-stat b{font-size:16px;color:#edd1a1}
 @media(max-width:960px){
  body .phase-panel{grid-template-columns:1fr;gap:14px}
  .phase-window{grid-row:1;order:-1;flex:none;max-height:240px}
@@ -372,7 +373,6 @@ body .view-stat b{font-size:16px;color:#edd1a1}
 .rs-equation{padding:24px 16px}
 .dispatch var{font-family:"Cambria Math","Times New Roman",serif;font-size:1.1em}
 .table-wrap .match-rating{text-wrap:balance}
-.view-stat[hidden]{display:none}
 html:has(.phone-display[open]){overflow:hidden}
 body dialog.phone-display{margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:radial-gradient(ellipse at 50% 40%,#293446,#0a1019);border:0;border-radius:0}
 .phone-display[open]{display:grid;place-items:center}
