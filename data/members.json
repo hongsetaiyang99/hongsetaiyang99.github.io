@@ -1804,5 +1804,21 @@
     "contributions": [
       "量子星"
     ]
+  },
+  {
+    "id":"m087",
+    "name": "可观测宇宙（Kayden）",
+    "aliases": [],
+    "groups": [
+      "红色太阳"
+    ],
+    "service": {
+      "group": "红色太阳",
+      "role": "高级成员"
+    },
+    "bio": "2026 年 12 月 26 日加入了红色太阳，并参与了量子星的合作。",
+    "contributions": [
+      "量子星"
+    ]
   }
 ]
