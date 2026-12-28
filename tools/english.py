@@ -11,6 +11,12 @@ from sections import roster, inline_data, index_article
 
 HERE = Path(__file__).parent
 COPY = json.loads((HERE / 'en.json').read_text())
+COPY.update({
+    '模组':'Skills', '模组等级':'Skills',
+    '模组等级 · 红色太阳 | Hades’ Star':'Skills · Sol Ruber | Hades’ Star',
+    '记录舰船和模组等级，生成一张可以发给队友的配装图。':'Track your ships and modules and share a snapshot with your crew.',
+    '请开启 JavaScript 使用模组工具。':'Enable JavaScript to use the skills editor.'
+})
 FIELDS = re.compile(r'\b(content|alt|title|aria-label|placeholder|data-name|data-label)="([^"]*)"')
 TOKENS = re.compile(r'<script\b[^>]*>.*?</script>|<style\b[^>]*>.*?</style>|<[^>]*>|[^<]+',re.S)
 
@@ -101,6 +107,7 @@ def localized(page, src, players, search):
     src = TOKENS.sub(token,src)
     src = src.replace('lang="zh-CN"', 'lang="en"').replace('content="zh_CN"', 'content="en_US"')
     src = re.sub(r'((?:src|href)="|url\()(assets/|[\w-]+\.css)',r'\1../\2',src)
+    src = src.replace('src="skills.js?', 'src="../skills.js?')
     # Copy the searchable, in-game name even when the English brand changes.
     src = src.replace(f'class="copy-target">{COPY["红色太阳"]}<','class="copy-target" lang="zh-CN">红色太阳<')
     src = src.replace('</b><small>SOL RUBER CORP.</small>', '</b><small>HADES’ STAR</small>')

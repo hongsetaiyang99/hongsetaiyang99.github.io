@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "content"
 OUT = ROOT / "_site"
 PAGES = {
+    "skills": ("模组等级", "SKILLS", "记录舰船和模组等级，生成一张可以发给队友的配装图。"),
     "index": ("首页", "", "红色太阳是《Hades’ Star》里的中文集团。这里有我们的白星战报、老照片和团里人写的文章。"),
     "corporation": ("红色太阳", "CORPORATION PROFILE", "2020 年，TaoTao 建了红色太阳。刚建团时，团里人最多的那一拨才 60 级左右。"),
     "branch": ("白虹贯日", "AFFILIATED CORPORATION", "移民者用小号「移民尊者」建的分团。建团那天正好是 2026 年 2 月 14 日。"),
@@ -52,10 +53,12 @@ def navigation(current):
         items = ''.join(link(k, "红色太阳" if k == "corporation" else None) for k in keys)
         return f'<details{active}><summary><span>{title}</span></summary><div>{items}</div></details>'
     return ''.join([link("index"), menu("集团档案", ["corporation", *PROFILES]),
-                    link("fleet"), link("guide"), link("archive"),
+                    link("fleet"), link("skills","模组"), link("guide"), link("archive"),
                     menu("团内故事", ["notices", "history", "journal", "memories", "members"])])
 
 def body(key):
+    if key == "skills":
+        return '<div id="skills"></div><noscript>请开启 JavaScript 使用模组工具。</noscript>'
     if key not in PROFILES:
         return read("home" if key == "index" else key)
     title, story = PROFILES[key]
@@ -222,8 +225,13 @@ def activity_plot():
 
 
 def copy_static():
-    # Keep the original public URLs even though the source files are grouped.
+    # Bundle local HStar Hub icons only on the Skills page.
+    tools = ROOT / "tools"
     OUT.mkdir(exist_ok=True)
+    shutil.copyfile(tools / "skills.css", OUT / "skills.css")
+    catalog = (tools / "skill-icons.json").read_text()
+    (OUT / "skills.js").write_text((tools / "skills.js").read_text().replace("__ICONS__", catalog))
+    # Keep the original public URLs even though the source files are grouped.
     for folder, pattern in (("scripts", "*.js"), ("styles", "*.css")):
         for source in (ROOT / folder).glob(pattern):
             shutil.copyfile(source, OUT / source.name)
@@ -247,7 +255,7 @@ def main():
     articles = {}
     # Render articles before their index so search includes generated tables and charts.
     versions = {name: sha256((OUT / name).read_bytes()).hexdigest()[:12]
-                for name in ("style.css", "theme.css", "roster.css", "members.js", "app.js", "interface.js", "journal.css", "visual.css", "records.js", "reading.js")}
+                for name in ("skills.js", "skills.css", "style.css", "theme.css", "roster.css", "members.js", "app.js", "interface.js", "journal.css", "visual.css", "records.js", "reading.js")}
     records_text = (OUT / "records.js").read_text().splitlines()[0]
     records = json.loads(records_text.removeprefix("const matches = ").removesuffix(";"))
     for key in sorted(PAGES, key=lambda k: k == "journal"):
@@ -298,6 +306,8 @@ def main():
         if key in ("member", "members"):
             html = html.replace("</head>", '<link rel="stylesheet" href="roster.css?v=1">\n</head>')
         html = html.replace("</head>", '<link rel="stylesheet" href="visual.css?v=1">\n</head>')
+        if key == "skills":
+            html = html.replace("</head>", '<link rel="stylesheet" href="skills.css?v=1"><script defer src="skills.js?v=1"></script></head>')
         for filename, version in versions.items():
             html = re.sub(re.escape(filename) + r'\?v=[a-z0-9]+', f'{filename}?v={version}', html)
         if key == "fleet":
