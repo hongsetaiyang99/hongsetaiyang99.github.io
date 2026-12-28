@@ -73,6 +73,17 @@ html:lang(en) .cover p.cover-note{
   line-height:1.48;letter-spacing:0;color:#e4e4e6;text-wrap:pretty
 }
 html:lang(en) .cover .levels,html:lang(en) .cover .destinations a{letter-spacing:.01em}
+/* Keep the tall decorative name font out of the header's line metrics. */
+.topbar{
+  --display:var(--sans);
+  --serif:SourceSerif,MastSC,"Songti SC","Noto Serif CJK SC",var(--cjk)
+}
+.topbar .main-nav :is(a,summary){font-family:var(--display)}
+@media(min-width:1024px){
+  .topbar .main-nav>a,.topbar .main-nav>details>summary{
+    display:flex;align-items:center;height:100%
+  }
+}
 html:lang(en) .topbar .brand b{font-weight:660;letter-spacing:-.012em}
 .topbar .brand small,.footer-inner .brand small{font-family:var(--display)}
 /* Equal weight, optical size and baseline on both tiers of navigation. */
