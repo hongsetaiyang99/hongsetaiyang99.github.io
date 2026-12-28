@@ -60,7 +60,8 @@ body :is(.kicker,.eyeline){letter-spacing:.155em}
 body :is(.nav-join,.destinations a){border-radius:3px}
 html:lang(en) .era-links a{font-family:var(--display);letter-spacing:0;word-break:normal}
 html:lang(en) body :is(.journal-entry,.dispatch,.notice,.person-sheet) p:not([class]){font-size:clamp(17px,1.18vw,20px)}
-html:lang(en) .roster :is(.roster-filter button,.member-search),
+/* Use the search input's font metrics on both rows of filters. */
+html:lang(en) .roster :is(.roster-filter button,.member-search){font-family:var(--sans)}
 html:lang(en) :is(.member-card,.person-sheet) :is(.crew-status,.member-quote,.service-band,.service-line){
   font-family:RosterTibetan,var(--sans)
 }
