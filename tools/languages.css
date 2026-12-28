@@ -1,23 +1,38 @@
-/* Source Serif 4, Latin variable cut. See assets/SourceSerif4-OFL.txt. */
+/* Local variable fonts for Latin text. The two SC cuts include names in the
+   bilingual roster and battle reports. See the OFL notices in assets/fonts. */
 @font-face{
-  font-family:SourceSerif;
-  src:url(assets/SourceSerif4.woff2) format("woff2");
-  font-weight:200 900;
-  font-display:swap;
+  font-family:Exo2;src:url(assets/Exo2.woff2) format("woff2");
+  font-weight:100 900;font-display:swap
 }
-:root{--roman:SourceSerif,Georgia,"Times New Roman",serif}
-html:lang(en){
-  --serif:SourceSerif,Georgia,SongHead,StoryHead,"Songti SC",serif;
-  --sans:SourceSerif,Georgia,LocalHan,"PingFang SC","Microsoft YaHei",serif;
+@font-face{
+  font-family:SpaceGrotesk;src:url(assets/SpaceGroteskVF.woff2) format("woff2");
+  font-weight:300 700;font-display:swap
 }
-html:lang(en) body{font-optical-sizing:auto;font-kerning:normal;font-weight:440}
-html:lang(en) body :is(h1,h2,h3,h4){letter-spacing:-.015em}
+@font-face{
+  font-family:HanSC;src:url(assets/HanSC-Regular.woff2) format("woff2");
+  font-weight:100 500;font-display:swap
+}
+@font-face{
+  font-family:HanSC;src:url(assets/HanSC-Bold.woff2) format("woff2");
+  font-weight:501 950;font-display:swap
+}
+:root{
+  --cjk:HanSC,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+  --sans:SpaceGrotesk,var(--cjk);
+  --display:Exo2,RosterTibetan,var(--cjk)
+}
+html:lang(en){--serif:var(--display)}
+html:lang(en) body{font-kerning:normal;font-weight:420}
+html:lang(en) body :is(h1,h2,h3,h4){font-family:var(--display);letter-spacing:-.012em}
 html:lang(en) body .journal-entry h2{font-weight:660;line-height:1.14}
 html:lang(en) body :is(.journal-entry,.dispatch,.notice,.person-sheet) p:not([class]){font-size:clamp(17px,1.18vw,20px)}
-html:lang(en) .roster :is(.roster-filter button,.member-search){font-family:var(--sans)}
-html:lang(en) .cover #hero-title{font-weight:630;letter-spacing:-.035em;line-height:1.07}
+html:lang(en) .roster :is(.roster-filter button,.member-search),
+html:lang(en) :is(.member-card,.person-sheet) :is(.crew-status,.member-quote,.service-band,.service-line){
+  font-family:RosterTibetan,var(--sans)
+}
+html:lang(en) .cover #hero-title{font-weight:660;letter-spacing:-.025em;line-height:1.07}
 html:lang(en) .cover p:not(.cover-note){
-  font-family:var(--roman);font-weight:540;letter-spacing:0;
+  font-family:var(--display);font-weight:530;letter-spacing:.005em;
   font-size:clamp(20px,1.75vw,30px);line-height:1.26;text-wrap:balance
 }
 html:lang(en) .cover p.cover-note{
@@ -26,7 +41,7 @@ html:lang(en) .cover p.cover-note{
 }
 html:lang(en) .cover .levels,html:lang(en) .cover .destinations a{letter-spacing:.01em}
 html:lang(en) .topbar .brand b{font-weight:680;letter-spacing:-.015em}
-html:lang(en) .brand small{font-family:DM,sans-serif}
+.topbar .brand small,.footer-inner .brand small{font-family:var(--display)}
 /* Equal weight, optical size and baseline on both tiers of navigation. */
 .topbar .main-nav :is(a,summary)>span{font-weight:700}
 html:lang(zh) .topbar .main-nav details a{font-size:15px}
@@ -34,7 +49,7 @@ html:lang(zh) .topbar .main-nav details a{font-size:15px}
   html:lang(zh) .topbar .main-nav details a{font-size:16px}
 }
 html:lang(en) .topbar .main-nav :is(a,summary)>span{
-  font-family:var(--roman);font-weight:640;font-size:clamp(15px,1.15vw,17px);
+  font-family:var(--display);font-weight:640;font-size:clamp(15px,1.15vw,17px);
   line-height:1.45;letter-spacing:.005em
 }
 html:lang(en) .topbar .main-nav details a{padding-inline:11px}
@@ -69,7 +84,7 @@ html[data-theme=dark] .rs-chart legend{
 }
 /* Keep the Latin apostrophe in the same typeface as its surrounding letters. */
 .game-name {
-  font-family: var(--roman);
+  font-family: var(--display);
   font-kerning: normal;
   letter-spacing: -.018em;
   word-spacing: normal;
@@ -84,7 +99,7 @@ html[data-theme=dark] .rs-chart legend{
   min-width: 38px;
   border-radius: 5px;
   color: #ebe5dc;
-  font: 700 13px/1 DM, var(--sans);
+  font: 650 13px/1 var(--display);
   letter-spacing: .05em;
   transition: color .2s, background .2s;
 }

@@ -118,7 +118,7 @@ def localized(page, src, players, search):
     if page == 'journal':
         src = re.sub(r'<script [^>]*id="journal-index".*?</script>',lambda m:inline_data('journal-index',search),src,flags=re.S)
     if page == 'constellation':
-        src = src.replace('</style>', '@font-face{font-family:SourceSerif;src:url(../assets/SourceSerif4.woff2) format("woff2");font-weight:200 900;font-display:swap} body{font-family:SourceSerif,Georgia,LocalHan,serif} h1{letter-spacing:0;font:700 clamp(15px,4vw,21px)/1.15 SourceSerif,Georgia,serif} p{line-height:1.45;font-size:clamp(12px,3vw,14px)} nav{flex:none}</style>')
+        src = src.replace('</style>', 'body{font-family:var(--sans)} h1,h1.song{letter-spacing:0;font:700 clamp(15px,4vw,21px)/1.15 var(--display)} p{line-height:1.45;font-size:clamp(12px,3vw,14px)} nav{flex:none}</style>')
     return src
 
 
@@ -150,7 +150,8 @@ def publish(out, pages, articles, people):
         if page in articles:
             search[name] = index_article(en)
         if page == 'constellation':
-            (dest/name).write_text(en)
+            stylesheet = f'<link rel="stylesheet" href="../{css}">'
+            (dest/name).write_text(en.replace('</head>', stylesheet+'</head>'))
             continue
         en = re.sub(r'src="([\w-]+\.js)(?:\?v=\w+)?"',lambda m:'src="'+m[1]+'?v='+scripts[m[1]]+'"' if m[1] in scripts else m[0],en)
         for is_en,doc,folder in ((False,original,out),(True,en,dest)):
