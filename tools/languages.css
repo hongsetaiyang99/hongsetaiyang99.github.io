@@ -9,16 +9,22 @@
   font-weight:700;font-display:swap
 }
 @font-face{
-  font-family:Tomorrow;src:url(assets/Tomorrow500.woff2) format("woff2");
-  font-weight:500;font-display:swap
+  font-family:"Reddit Sans";src:url(assets/RedditSans.woff2) format("woff2");
+  font-weight:200 900;font-display:swap
+}
+/* Keep the original Space Grotesk numerals. Restrict the scoreboard faces
+   to numbers and separators so units and labels still use Reddit Sans. */
+@font-face{
+  font-family:ScoreDigits;src:url(assets/SpaceGrotesk400.woff) format("woff");
+  font-weight:100 599;font-display:swap;unicode-range:U+0025,U+002B-003A,U+2212
 }
 @font-face{
-  font-family:Tomorrow;src:url(assets/Tomorrow600.woff2) format("woff2");
-  font-weight:600;font-display:swap
+  font-family:ScoreDigits;src:url(assets/SpaceGrotesk700.woff) format("woff");
+  font-weight:600 900;font-display:swap;unicode-range:U+0025,U+002B-003A,U+2212
 }
 @font-face{
-  font-family:Saira;src:url(assets/Saira.woff2) format("woff2");
-  font-weight:100 900;font-display:swap
+  font-family:InlineDigits;src:url(assets/SpaceGroteskVF.woff2) format("woff2");
+  font-weight:300 700;font-display:swap;unicode-range:U+0030-0039
 }
 @font-face{
   font-family:HanSC;src:url(assets/HanSC-Regular.woff2) format("woff2");
@@ -30,9 +36,9 @@
 }
 :root{
   --cjk:HanSC,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
-  --sans:Saira,var(--cjk);
-  --display:Tomorrow,RosterTibetan,var(--sans);
-  --digits:Tomorrow,var(--sans);
+  --sans:InlineDigits,"Reddit Sans",var(--cjk);
+  --display:RosterTibetan,var(--sans);
+  --digits:ScoreDigits,var(--sans);
   --serif:SourceSerif,RosterTibetan,MastSC,"Songti SC","Noto Serif CJK SC",var(--cjk)
 }
 /* Editorial mastheads, including mixed-script member names. */
@@ -52,9 +58,6 @@ body :is(.kicker,.eyeline,.scene-title,.ship-card .card-copy small,.nav-join,.li
 }
 body :is(.kicker,.eyeline){letter-spacing:.155em}
 body :is(.nav-join,.destinations a){border-radius:3px}
-body :is(.recent-row b,.archive-numbers b,.match-score-cell,.featured-score b,.stats .stat strong){
-  font-variant-numeric:tabular-nums;letter-spacing:-.01em
-}
 html:lang(en) .era-links a{font-family:var(--display);letter-spacing:0;word-break:normal}
 html:lang(en) body :is(.journal-entry,.dispatch,.notice,.person-sheet) p:not([class]){font-size:clamp(17px,1.18vw,20px)}
 html:lang(en) .roster :is(.roster-filter button,.member-search),
