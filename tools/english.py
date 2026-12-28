@@ -150,8 +150,9 @@ def publish(out, pages, articles, people):
         if page in articles:
             search[name] = index_article(en)
         if page == 'constellation':
-            stylesheet = f'<link rel="stylesheet" href="../{css}">'
-            (dest/name).write_text(en.replace('</head>', stylesheet+'</head>'))
+            for folder, doc, prefix in ((out, original, ''), (dest, en, '../')):
+                stylesheet = f'<link rel="stylesheet" href="{prefix}{css}">'
+                (folder/name).write_text(doc.replace('</head>', stylesheet+'</head>'))
             continue
         en = re.sub(r'src="([\w-]+\.js)(?:\?v=\w+)?"',lambda m:'src="'+m[1]+'?v='+scripts[m[1]]+'"' if m[1] in scripts else m[0],en)
         for is_en,doc,folder in ((False,original,out),(True,en,dest)):
