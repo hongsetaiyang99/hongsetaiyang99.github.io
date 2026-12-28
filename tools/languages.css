@@ -1,0 +1,80 @@
+/* The Chinese headline subset uses a full-width apostrophe. Keep the title together. */
+.game-name {
+  font-family: Georgia, "Times New Roman", "Liberation Serif", serif;
+  font-kerning: normal;
+  letter-spacing: -.018em;
+  word-spacing: normal;
+  white-space: nowrap;
+}
+.topbar .language {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 40px;
+  min-width: 38px;
+  border-radius: 5px;
+  color: #ebe5dc;
+  font: 700 13px/1 DM, var(--sans);
+  letter-spacing: .05em;
+  transition: color .2s, background .2s;
+}
+.topbar .language:is(:hover,:focus-visible){color:#ffe0a2;background:#ffffff10}
+html:lang(en) {--serif:Georgia,"Times New Roman","Liberation Serif",serif}
+html:lang(en) body .page-mast h1,
+html:lang(en) .era-links a {font-family:var(--serif);letter-spacing:-.025em;word-break:normal}
+html:lang(en) .topbar .brand b {letter-spacing:.01em}
+html:lang(en) .topbar .main-nav :is(a,summary){letter-spacing:0}
+html:lang(en) .topbar .main-nav details>div{min-width:190px}
+html:lang(en) .page-mast h1{line-height:1.1}
+html:lang(en) body .dispatch p,html:lang(en) .notice p,html:lang(en) .time-rail p,html:lang(en) .person-sheet p {
+  text-align:left;line-height:1.72;word-break:normal
+}
+html:lang(en) #scene-en{display:none}
+html:lang(en) .levels{letter-spacing:0;white-space:nowrap}
+html:lang(en) .crew-group .member-card .service-band,
+html:lang(en) .crew-group .member-card .crew-status {font-size:11px;letter-spacing:0}
+html:lang(en) .crew-group .member-card .crew-status{left:8px}
+html:lang(en) .crew-group .member-card .service-band{padding-inline:10px 5px}
+html:lang(en) .member-card .crew-status::before{display:none}
+html:lang(en) .rs-line span {font-size:.82em}
+html:lang(en) .page-mast .kicker{display:none}
+html:lang(en) .page-mast .breadcrumb{display:inline-block;margin-bottom:.7rem}
+html:lang(en) .archive-numbers,html:lang(en) .match-rating{letter-spacing:0}
+html:lang(en) .recent-row,html:lang(en) .portal-grid a{overflow-wrap:anywhere}
+@media(min-width:1024px) and (max-width:1260px){
+  .topbar .main-nav{gap:clamp(9px,1.3vw,17px)}
+  .topbar .nav-inside{gap:10px}
+  .topbar .nav-actions{gap:1px}
+  html:lang(en) .topbar .main-nav :is(a,summary){font-size:14px}
+  .topbar .nav-join{padding-inline:12px}
+}
+@media(max-width:730px) {
+  .topbar .nav-actions{gap:0}
+  .topbar .nav-inside{gap:4px}
+  .topbar .language{min-width:34px;font-size:12px}
+  html:lang(en) .destinations :is(.embark,.to-log){font-size:13px;padding:0 11px;gap:6px}
+  html:lang(en) .levels{font-size:12px;gap:7px}
+  html:lang(en) .cover p:not(.cover-note){font-size:18px;letter-spacing:0}
+  html:lang(en) .cover .cover-note{max-width:28em}
+  html:lang(en) .roster-filter button,html:lang(en) .corp-picker button{padding-inline:5px;letter-spacing:0}
+  html:lang(en) .archive-footer{flex-wrap:wrap}
+}
+@media(max-width:420px){
+  .topbar .brand{gap:5px}
+  .topbar .nav-join .icon{display:none}
+  .topbar .nav-join{margin-left:1px;padding-inline:8px}
+  .topbar .nav-actions .menubtn{width:34px}
+  html:lang(en) .levels{font-size:11px}
+}
+@media(max-width:355px) {
+  .topbar .brand img{display:none}
+  html:lang(en) .destinations :is(.embark,.to-log){font-size:12px;padding-inline:8px}
+}
+@media(min-width:731px){
+  html:lang(en) .cover .cover-note{max-width:34em}
+}
+@media(max-width:420px){
+  html:lang(en) .roster-filter.roster-groups{grid-template-columns:1fr .92fr 1.32fr}
+  html:lang(en) .roster-filter button{font-size:12px;padding-inline:2px}
+}

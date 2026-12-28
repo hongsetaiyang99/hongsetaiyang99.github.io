@@ -307,5 +307,7 @@ def main():
         if key in ARTICLES:
             articles[key + '.html'] = index_article(html)
         (OUT / (key+".html")).write_text(html)
+    from english import publish
+    publish(OUT, PAGES, ARTICLES, people)
 if __name__ == "__main__":
     main()
