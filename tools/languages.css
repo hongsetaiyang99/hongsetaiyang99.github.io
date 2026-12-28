@@ -1,6 +1,75 @@
-/* The Chinese headline subset uses a full-width apostrophe. Keep the title together. */
+/* Source Serif 4, Latin variable cut. See assets/SourceSerif4-OFL.txt. */
+@font-face{
+  font-family:SourceSerif;
+  src:url(assets/SourceSerif4.woff2) format("woff2");
+  font-weight:200 900;
+  font-display:swap;
+}
+:root{--roman:SourceSerif,Georgia,"Times New Roman",serif}
+html:lang(en){
+  --serif:SourceSerif,Georgia,SongHead,StoryHead,"Songti SC",serif;
+  --sans:SourceSerif,Georgia,LocalHan,"PingFang SC","Microsoft YaHei",serif;
+}
+html:lang(en) body{font-optical-sizing:auto;font-kerning:normal;font-weight:440}
+html:lang(en) body :is(h1,h2,h3,h4){letter-spacing:-.015em}
+html:lang(en) body .journal-entry h2{font-weight:660;line-height:1.14}
+html:lang(en) body :is(.journal-entry,.dispatch,.notice,.person-sheet) p:not([class]){font-size:clamp(17px,1.18vw,20px)}
+html:lang(en) .roster :is(.roster-filter button,.member-search){font-family:var(--sans)}
+html:lang(en) .cover #hero-title{font-weight:630;letter-spacing:-.035em;line-height:1.07}
+html:lang(en) .cover p:not(.cover-note){
+  font-family:var(--roman);font-weight:540;letter-spacing:0;
+  font-size:clamp(20px,1.75vw,30px);line-height:1.26;text-wrap:balance
+}
+html:lang(en) .cover p.cover-note{
+  max-width:30em;font-size:clamp(16px,1.17vw,19px);
+  line-height:1.48;letter-spacing:0;color:#e4e4e6;text-wrap:pretty
+}
+html:lang(en) .cover .levels,html:lang(en) .cover .destinations a{letter-spacing:.01em}
+html:lang(en) .topbar .brand b{font-weight:680;letter-spacing:-.015em}
+html:lang(en) .brand small{font-family:DM,sans-serif}
+/* Equal weight, optical size and baseline on both tiers of navigation. */
+.topbar .main-nav :is(a,summary)>span{font-weight:700}
+html:lang(zh) .topbar .main-nav details a{font-size:15px}
+@media(max-width:1023px){
+  html:lang(zh) .topbar .main-nav details a{font-size:16px}
+}
+html:lang(en) .topbar .main-nav :is(a,summary)>span{
+  font-family:var(--roman);font-weight:640;font-size:clamp(15px,1.15vw,17px);
+  line-height:1.45;letter-spacing:.005em
+}
+html:lang(en) .topbar .main-nav details a{padding-inline:11px}
+@media(min-width:1024px) and (max-width:1260px){
+  html:lang(en) .topbar .main-nav :is(a,summary)>span{font-size:14px}
+}
+@media(max-width:1023px){
+  html:lang(en) .topbar .main-nav details>div{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+}
+@media(max-width:730px){
+  html:lang(en) .cover #hero-title{font-size:clamp(48px,15.2vw,84px)}
+  html:lang(en) .cover p.cover-note{font-size:15px;max-width:24em}
+  html:lang(en) .topbar .main-nav :is(a,summary)>span{font-size:16px}
+}
+/* A fieldset legend straddles two different background colours. */
+body .rs-chart legend{
+  max-width:100%;padding:.28em .8em;
+  background:#eee9dd;color:#49382c;border:1px solid #d3ccbe;
+  border-radius:6px;font-weight:650;line-height:1.35
+}
+html[data-theme=dark] .rs-chart legend{
+  background:#1e2c3b;color:#f3d69f;border-color:#394959
+}
+/* Cover fills the entire wide panel, with the photograph fading in behind the copy. */
+@media(min-width:761px){
+  .feature-match::before{
+    background-size:100% 100%,cover;
+    background-position:center,right center;
+    -webkit-mask-image:linear-gradient(90deg,transparent 5%,#0005 25%,#000 58%);
+    mask-image:linear-gradient(90deg,transparent 5%,#0005 25%,#000 58%)
+  }
+}
+/* Keep the Latin apostrophe in the same typeface as its surrounding letters. */
 .game-name {
-  font-family: Georgia, "Times New Roman", "Liberation Serif", serif;
+  font-family: var(--roman);
   font-kerning: normal;
   letter-spacing: -.018em;
   word-spacing: normal;
@@ -20,10 +89,8 @@
   transition: color .2s, background .2s;
 }
 .topbar .language:is(:hover,:focus-visible){color:#ffe0a2;background:#ffffff10}
-html:lang(en) {--serif:Georgia,"Times New Roman","Liberation Serif",serif}
 html:lang(en) body .page-mast h1,
 html:lang(en) .era-links a {font-family:var(--serif);letter-spacing:-.025em;word-break:normal}
-html:lang(en) .topbar .brand b {letter-spacing:.01em}
 html:lang(en) .topbar .main-nav :is(a,summary){letter-spacing:0}
 html:lang(en) .topbar .main-nav details>div{min-width:190px}
 html:lang(en) .page-mast h1{line-height:1.1}
@@ -55,8 +122,6 @@ html:lang(en) .recent-row,html:lang(en) .portal-grid a{overflow-wrap:anywhere}
   .topbar .language{min-width:34px;font-size:12px}
   html:lang(en) .destinations :is(.embark,.to-log){font-size:13px;padding:0 11px;gap:6px}
   html:lang(en) .levels{font-size:12px;gap:7px}
-  html:lang(en) .cover p:not(.cover-note){font-size:18px;letter-spacing:0}
-  html:lang(en) .cover .cover-note{max-width:28em}
   html:lang(en) .roster-filter button,html:lang(en) .corp-picker button{padding-inline:5px;letter-spacing:0}
   html:lang(en) .archive-footer{flex-wrap:wrap}
 }
@@ -70,9 +135,6 @@ html:lang(en) .recent-row,html:lang(en) .portal-grid a{overflow-wrap:anywhere}
 @media(max-width:355px) {
   .topbar .brand img{display:none}
   html:lang(en) .destinations :is(.embark,.to-log){font-size:12px;padding-inline:8px}
-}
-@media(min-width:731px){
-  html:lang(en) .cover .cover-note{max-width:34em}
 }
 @media(max-width:420px){
   html:lang(en) .roster-filter.roster-groups{grid-template-columns:1fr .92fr 1.32fr}

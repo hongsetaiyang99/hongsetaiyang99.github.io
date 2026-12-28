@@ -43,10 +43,10 @@ def player_data(people):
         for key in ('bio','groupNote','nameNote','epithet'):
             if key in player:
                 player[key] = translate(player[key])
-        player['contributions'] = ['Founded Red Sun' if s == '创立红色太阳' else translate(s)
+        player['contributions'] = ['Founded Sol Ruber' if s == '创立红色太阳' else translate(s)
                                    for s in player.get('contributions',[])]
         for link in player.get('history',[]):
-            link[1] = 'Founded Red Sun' if link[1] == '创立红色太阳' else translate(link[1])
+            link[1] = 'Founded Sol Ruber' if link[1] == '创立红色太阳' else translate(link[1])
         player['searchNames'] = player.get('searchNames',[]) + player['aliases']
         for i, alias in enumerate(player['aliases']):
             for note in ('（小号）','（主号）','（原名大雷音寺）','原名：','以及其余号','Thomas 小号'):
@@ -101,8 +101,9 @@ def localized(page, src, players, search):
     src = TOKENS.sub(token,src)
     src = src.replace('lang="zh-CN"', 'lang="en"').replace('content="zh_CN"', 'content="en_US"')
     src = re.sub(r'((?:src|href)="|url\()(assets/|[\w-]+\.css)',r'\1../\2',src)
-    src = src.replace('class="copy-target">Red Sun<','class="copy-target" lang="zh-CN">红色太阳<')
-    src = src.replace('<small>RED SUN CORP.</small>', '<small>HADES’ STAR</small>')
+    # Copy the searchable, in-game name even when the English brand changes.
+    src = src.replace(f'class="copy-target">{COPY["红色太阳"]}<','class="copy-target" lang="zh-CN">红色太阳<')
+    src = src.replace('</b><small>SOL RUBER CORP.</small>', '</b><small>HADES’ STAR</small>')
     if page == 'member':
         players = deepcopy(players)
         for p in players:
@@ -114,12 +115,10 @@ def localized(page, src, players, search):
         src = re.sub(r'<script [^>]*id="crew-data".*?</script>',lambda m:inline_data('crew-data',players),src,flags=re.S)
     if page == 'index':
         src = src.replace('<small>played</small>', '')
-    if page == 'archive':
-        src = src.replace('>Sister corp · White Rainbow<','>White Rainbow<')
     if page == 'journal':
         src = re.sub(r'<script [^>]*id="journal-index".*?</script>',lambda m:inline_data('journal-index',search),src,flags=re.S)
     if page == 'constellation':
-        src = src.replace('</style>', 'h1{letter-spacing:0;font:700 clamp(15px,4vw,21px)/1.15 Georgia,serif} p{line-height:1.45;font-size:clamp(12px,3vw,14px)} nav{flex:none}</style>')
+        src = src.replace('</style>', '@font-face{font-family:SourceSerif;src:url(../assets/SourceSerif4.woff2) format("woff2");font-weight:200 900;font-display:swap} body{font-family:SourceSerif,Georgia,LocalHan,serif} h1{letter-spacing:0;font:700 clamp(15px,4vw,21px)/1.15 SourceSerif,Georgia,serif} p{line-height:1.45;font-size:clamp(12px,3vw,14px)} nav{flex:none}</style>')
     return src
 
 
@@ -170,9 +169,8 @@ try {
 } catch {}
 </script>''')
             doc = doc.replace('</head>',head+'</head>')
-            if page in ('ideology','journal'):
+            if not is_en and page in ('ideology','journal'):
                 doc = doc.replace('论 Hades’ Star 的意识形态<','论 <span class="game-name" lang="en">Hades’ Star</span> 的意识形态<')
-                doc = doc.replace('On the Ideologies of Hades’ Star<','On the Ideologies of <span class="game-name">Hades’ Star</span><')
             doc = doc.replace('</body>', SWITCH+'</body>')
             (folder/name).write_text(doc)
 

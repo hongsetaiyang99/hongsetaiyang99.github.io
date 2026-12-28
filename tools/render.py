@@ -18,8 +18,8 @@ PAGES = {
     "corporation": ("红色太阳", "CORPORATION PROFILE", "2020 年，TaoTao 建了红色太阳。刚建团时，团里人最多的那一拨才 60 级左右。"),
     "branch": ("白虹贯日", "AFFILIATED CORPORATION", "移民者用小号「移民尊者」建的分团。建团那天正好是 2026 年 2 月 14 日。"),
     "empire": ("神圣群星帝国", "HOLY STELLAR EMPIRE", "天津八开拓者在 2026 年 6 月 25 日建了这个团。能查到的第一场白星打在 7 月。"),
-    "little": ("小红色太阳", "LITTLE RED SUN", "2021 年下半年，TaoTao 建了小红色太阳。这是我们最早的分团。"),
-    "event": ("红色太阳·红活团", "RED STAR EVENTS", "为了凑在一起打红星活动，斩锋和乌拉尔军区在 2026 年 8 月 17 日建了这个团。乌拉尔军区是 EF-2 的小号。"),
+    "little": ("小红色太阳", "SOL RUBER II", "2021 年下半年，TaoTao 建了小红色太阳。这是我们最早的分团。"),
+    "event": ("红色太阳·红活团", "RED STAR DIVISION", "为了凑在一起打红星活动，斩锋和乌拉尔军区在 2026 年 8 月 17 日建了这个团。乌拉尔军区是 EF-2 的小号。"),
     "fleet": ("舰队图鉴", "FLEET HANGAR", "三种船，1 到 7 级的样子都在这儿。点开船图就能查参数和升级费用。"),
     "guide": ("白星入门", "WHITE STAR FIELD GUIDE", "白星里，怎么把行星上的圣物变成记分板上的一分？"),
     "archive": ("白星战报", "WHITE STAR ARCHIVE", "记得对手的名字，或者大概是几月打的，就能往下找。"),
@@ -34,7 +34,7 @@ PAGES = {
     "ideology": ("论 Hades’ Star 的意识形态","ESSAY","团刊 · 玩家随笔"),
     "members": ("贡献成员","CREW ARCHIVE","这里有现在还在打的队友，也有早就退游的老朋友。点名字能看到他们在团里的事。"),
     "member": ("成员档案","CREW PROFILE","红色太阳集团贡献成员档案"),
-    "join": ("加入集团", "JOIN RED SUN", "游戏里搜「红色太阳」。下面这枚团徽就是我们的。"),
+    "join": ("加入集团", "JOIN SOL RUBER", "游戏里搜「红色太阳」。下面这枚团徽就是我们的。"),
 }
 PROFILES = {
     "branch": ("第一场白星", "2026 年 7 月 1 日，白虹贯日以 19 比 12 赢了「红日初升，其道大光」。这是目前能查到的第一场白星。"),
@@ -62,7 +62,7 @@ def body(key):
     name, english, _ = PAGES[key]
     return (read("branch").replace("@@CORP@@", key).replace("@@GROUP@@", name)
             .replace("@@PROFILE_TITLE@@", title).replace("@@PROFILE_STORY@@", story)
-            .replace("@@PROFILE_TAG@@", "WHITE RAINBOW" if key == "branch" else english))
+            .replace("@@PROFILE_TAG@@", "MOONBOW" if key == "branch" else english))
 
 SHIPS = [
     ("battleship", "战列舰", "护航", "三艘里最长的一艘", "舰身中间有两道长槽，顺着往后看，到了船尾，两边的护板就张开了。", "运输舰还在装货，对面的船先到了，这时候得有人守在行星旁边。你能守到几点、能送队友到哪儿，提前在团里说一声。", "保护运输航线", "i-ship"),
@@ -253,7 +253,7 @@ def main():
     for key in sorted(PAGES, key=lambda k: k == "journal"):
         name, english, description = PAGES[key]
         current = "journal" if key in ARTICLES else "members" if key == "member" else key
-        title = ("红色太阳 RED SUN" if key == "index" else name + " · 红色太阳") + " | Hades’ Star"
+        title = ("红色太阳 SOL RUBER" if key == "index" else name + " · 红色太阳") + " | Hades’ Star"
         values = {
             "TITLE": title, "DESCRIPTION": description, "PAGE": key, "FILE": "" if key == "index" else key+".html",
             "NAV": navigation(current), "JOINCURRENT": 'aria-current="page"' if key == "join" else "",
