@@ -33,7 +33,16 @@
     if(f){previewURL=URL.createObjectURL(f);preview.src=previewURL}
     else preview.removeAttribute('src');
   }
-  async function prepare(file){
+  // Standard JPEG APP15 segment. Older viewers still see an ordinary photo.
+  async function attachCard(jpeg,card){
+    const json=new TextEncoder().encode('SR01'+JSON.stringify(card));
+    const size=json.length+2;
+    if(size>8192)throw Error();
+    const start=new Uint8Array(await jpeg.slice(0,6).arrayBuffer());
+    const at=start[3]===224 ? 4+start[4]*256+start[5] : 2;
+    return new Blob([jpeg.slice(0,at),new Uint8Array([255,239,size>>8,size&255]),json,jpeg.slice(at)],{type:'image/jpeg'});
+  }
+  async function prepare(file,card){
     const version=++seq;
     previewFile(null);
     if(!file)return;
@@ -53,20 +62,23 @@
       for(const quality of [.93,.84,.72,.55,.36]){
         const result=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
         if(version!==seq)return;
-        if(result&&result.size<=1800000){previewFile(result);feedback.textContent='';return}
+        if(result&&result.size<=1790000){
+          const ready=card?await attachCard(result,card):result;
+          if(version!==seq)return;
+          previewFile(ready);feedback.textContent='';return}
       }
       throw Error();
     }catch{if(version===seq)feedback.textContent=t('请选一张 24 MB 以内的 JPG、PNG 或 WebP 图片。','Choose a JPG, PNG or WebP up to 24 MB.')}
   }
   let destination;
-  window.openGalleryPost=(file,album)=>{
+  window.openGalleryPost=(file,album,card)=>{
     destination=gallery?album:'modules';
     form.reset();
     $('destination').textContent=t('发布到「'+sections[destination]+'」','Posting to '+sections[destination]);
     feedback.textContent='';
     fileInput.hidden=!!file;
     previewFile(null);box.showModal();
-    if(file)prepare(file);
+    if(file)prepare(file,card);
   };
   fileInput.onchange=()=>prepare(fileInput.files[0]);
   $('cancel').onclick=()=>box.close();
@@ -110,33 +122,108 @@
       feedback.textContent=e.message==='429'?t('发布太频繁，请稍后再试。','Please wait a minute before posting again.'):t('发布未确认，请检查网络和相册。','Post not confirmed. Check your connection and album.');
     }finally{lock(false);localStorage.removeItem(pending)}
   };
+  const viewer=make('dialog','');
+  viewer.id='sr-view';viewer.className='sr-dialog sr-view';
+  viewer.setAttribute('aria-label',t('查看大图','View image'));
+  viewer.innerHTML=`<div class="sr-head"><p></p>
+    <button id="sr-scale" aria-label="${t('放大图片','Zoom in')}">＋</button>
+    <button id="sr-close" aria-label="${t('关闭','Close')}" autofocus><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M5 5L19 19M5 19L19 5"/></svg></button>
+    </div><div id="sr-scroll"><div id="sr-art"></div></div>`;
+  document.body.append(viewer);
+  const art=$('art'),zoom=$('scale'),pane=$('scroll');
+  let magnification=1;
+  function scale(value){
+    magnification=value;art.classList.toggle("fit",value===1);
+    art.style.width=value*100+'%';
+    zoom.textContent=value===1?'＋':value+'×';
+    zoom.setAttribute('aria-label',value===4?t('恢复原大小','Reset zoom'):t('放大图片','Zoom in'));
+  }
+  zoom.onclick=()=>scale(magnification===4?1:magnification*2);
+  $('close').onclick=()=>viewer.close();
+  viewer.onclick=e=>{if(e.target===viewer)viewer.close()};
+  viewer.onclose=()=>art.replaceChildren();
+  window.showGalleryImage=(src,title,svg)=>{
+    const img=new Image();
+    if(src)img.src=src;
+    img.alt=title||'';
+    viewer.querySelector('p').textContent=title||'';
+    art.replaceChildren(svg||img);scale(1);
+    viewer.showModal();pane.scrollTo(0,0);
+    return img;
+  };
   if(!gallery)return;
-  // The upload UUID is random. Keep its hue through theme changes and reloads.
+  // Two pre-SVG cards. Each transcription can be read only with its matching
+  // JPEG, so withdrawing the post also removes the gallery's data source.
+  const legacy={
+    "375253": "ncf0lwFpsMAiZVod6nO/1d/vny1MVEvV7ncOG9bsVXU124/dejQngIa8zkJ8r/WET+XJuaVbQCFTFcgxymr9BIZobBMserM/D9WzLYe5li2dJNB64qIOrGF1zbDGqXq2ocdOLzkgegCbwb5bIurY3IFe2zODrFKlFvPXhJcB0UMqhJvDPL3XEMjl6seIqjk0d5ec8IRIhA9SN14sGnKI8xvxvfYopag9aOYD+mWFyAm+FOz6Jt9R2cJJ3swNcd4Ek8mJKl+CGfA4NyfQq4QXlaoVsdYntZiHYisHpXmtPTB9Gf4Y2gSKFM0XkHRXqBMCuam+FmugwU4AuA8XOl4qrnzoDsMzsjquPYGibHcPSsIxt9/sxTbMQzk0JRL/4co/5adufIf0YwrCLf50xiKS/dNH8OcS+MZuZ6aIfOLBLKOy3OQIdiBc07Jk4re+1JHwxRG0oA4Gh8COG4JHugwgeC4g4TCnJrMqyNLRdqhzwTdi7lJE0Xfv8oTf0OcVvRyMf5a6oZNCr2z/Cx6SRc62ShipA7FNY/Rw7z+eF6v05YH7iuOae+q4LsMzxW5MDxFqFWBNics47mbZdeNYmx3a1jjr7ldIVJMVNVj2SIBf1SG4UfYIhPhdQv4phOf+mFLqnd836zD+L6kQM+MYoIfdtsiFPCCnU4awPQVTIpkBymsB+jXcT3pQBwVEyqpi+253/yKm5vUSOhj+iFD5HFd9Wwg7kDbwtXvkMuCSTXUXJuUJuRD8iCHu328SJiKUxrZCcTl61+UFFSk3fTrMbdB34rGA114oGzmyU5nAlq1+0tt5wbtnh0Myb3/wDPRQwhzWwdAERCfxRDWzgXiEox+4ytH5p8bVaC2WqKVzWNLUIDsjMYYEEfT2jw5eH1wUm45UtEnAQZ0w40yhzXyl7Qtr27zydX1PQjUOrs1YMCJiub1RWMOfmdcqYPfYOlOLm5BmQOjjz82GZ51T2wv6Ftc6iDTBEoAzl7RXQIScvxMVDSCofDZOw5j++RmABddXPAJmFG3gPb9gNfJZSMjWKCFybKgtVYW2tnZcYS0ANah/PCIBzPJ0cbaK7ivb+i4R3SigL2kynhXcIw3lO3jjQQTmiKylTLhY2zyDgqlGQGHIIr4NhCaZs6qME0cT3XiFVzGLQE1WuxaHsQMtBQfF5DtthzuC6s/FSaX07pdW6KUyjP8BVC2eZbjyILwpUj9UT0Ck5ir+TJvfeoJeQR0b2dbjKeaaMnnZHS5wlItlUo7VIwO+93I5C4dYM4tHcXEv0uQRzIx/Mcrpu8a6B+JWOV+RmCE1PVw6h8dk9oakwSfbCrc6pAms+KwJWXSvaSwKUdcz7ILn9a02qOg0mjD1Rr6u9LevVFmcjd7hKD8a36sjitLP+uHaqLL3zT6H8xukTHVYP89oSgB0KMVbgg6DGS3+UOMfhw4KTHKpTjxb3mVFXrYYU1XQAd5XQ4fk7FWOFjdgT3W3BsF2/s2MTRymKva3Acpc3EOR+lz59noaxyA0qRp/H/dFCQYZTRN1nRJdaeXFMQf9dzD9dJEmE39PBYoDQ1mg1bCwnsatt1OxsuyCIUju8uqgqCyVqfDoc3yzvLSRsuMA/3ieaJcT8mBbS5Bq45lG4C46kSho3cQzwDKsaBiw48HmIoEhZWh8oUKN9UXSpPGbvi1VYAuS/b/4Et4XeW72u+OPrkJ19zV4nSKotPnp",
+    "394005": "9jFqS2JDW2RF/IrU/3c7/SMOwWrT/YaXrt4W0Fa3JlPtgTuCKavNH12xAtClnwfA2qyelpRTcTKp4VcYHkso85x/b2WNLHNCtJDDvLDNSkOCciTDKBM07EomptpmjcS46+kMRgqxx/Eq5R3OPyJrWFdw6WgFWC7PBoIHZm5CdyFSEZQLEN0ik8xRFaTw62flhr6r7ZZ40woUCfwoZrbHkALChLiSjgqRDgPuRPCEF+bcuSnJUBdx1JRokf7xj0rWvvFP/rhx7KnJNw9YR9lSXgdfYNd7DF25qVoZ0wBgAu1f2jErdgjWYR+S2NLAxXyh0kKZ3t6gTovK//MtQ/fKwEm5c2is0AKwHPWRcK/4oVfXdulcPMZA+jGoXQXqx8Gnu7zgTDgSWE7lx2k1e/X9YWIejyEgCwepioesI0HBKdCkHmqgSLhIWwicpBcS94G9rW2WyUAp2aLOBkEsPZR6RhfFuHafg3bm3p16+0GYlxyOaHG4AFLC9axyhdTbUH9wpRbCI2ixUO7VnDRTWcG99B9DZQp5QdZHWcTyw2CyeYJSoJt4lbOO9QBRRMs8LuxptpfqbbZMKw0vQYzMFn8c/YIX7JBAdO1yMMmUtbzW9fuxkXUu5DLo74MdX06wgnb7hLoIO7WTX5LH3k7mVqAjmBTP+Fm2y2ybuj27X1XcqCOEJmk0sP6kUZdgqjAc5vEz3FFI0WKrYZA8ij5IhHyurcfQ1TwRgVeSDzIYdx94ro+Etg6B/lN+35hk3DqQfSafkBD5RrFYuvk1H8GNGRDOgLV7TZ98WbtM8HjEqBeppKfQYzAlY9KpMSWWRU7XGMYEHId2E4EpXsUHKPmoOdpSmZoC3FQ5GWJOAyvGufRdv2rgOumXboephelbk6l7pWjfImSh0xB0QNB3fXOH84IsO9z1FF0jsMp9t1nkJLa7e5tU/35Ht4lI7XxLxLe8F9m8YDdZlq9+507PMbzESSN0zjZfyUtbLtYWJR0jRHa2/J/0JRaNYlLqxKZBB+CQRy0G6fZ+K4010HEVIl1k1Lkthh39z1YoJY86yBFKIvM4i5TD5ZytqNO1BqMDAxL6oUcNas1JkPPY14d69nTCuhw+rlp83oM1+FYBDey6HYk+nKC7DgMMFQ0139ak4lT6Fye93YthTrL7+Rzqy15Ug0bUuyrmhZ5ggzflzYJ+sW0EKahq7aQQm3/k/tPGawIIJHDB0qRW1+JFmR8uEqH9kV+mb/GhzQJscCUDLTQ3pWzX7J8jmTSceTKzwENQkCWCk9MozvpJzkGg3EmGDGhhGWztPGAi9StoY0vnd7HB5UwAr1zDnbU5eJs4dzzkGjadkmKHRf4L/umTyMTh/gBllhh1ER/CjgOaQ3x+pXxdtedXiYtdIvoAuYUPR9Bb5NXfanChV7vRSzSO5BOwsJypBWDxn3L4DultBzC1pUlks/QyX4GvYxzP1idg6grPXj9SHoRMzBit9yfamqj6WgHt5lcJrBhI+Rexl8mm/TFhNoS1tNN1hLwLIz8L1SfSwWMWpEjg8kbvznAMkzVx4KP6uUn7zC6vcj/rup+VX+PsyCzPZ1dRK8RfdYhyNox/icsmL/mBBnpDvg5NOyaC5AKPOlgHj1EoCPdsNA3lYZ6BvbM5Zz+BcIW0jVjSmBofAKIv8fWyHHR+Qyl81ffQCvREzEhUdAcnoeE1xJLi+ry2JQs74Y90bweM4uQCRiYQr/qk/Qm8EKugGyZlrDEgoZR8qWd5Ktk07UF9MxJA9O4DLgINZKGEd5g7U4RseWP/I+citXlOa0jHYArXECIV7VPezDgBtmNEsWtt3yV2lJRKIaAh3L9TPXpnObO8PaQgCCuin7d/sRM8bKK++lJhD+qo/gZZxF+VkQrDa5wZTpSilK8MNQ=="
+};
+  async function cardFromPhoto(src){
+    const res=await fetch(src,{credentials:'omit',cache:'no-store'});
+    if(!res.ok)return;
+    const bytes=new Uint8Array(await res.arrayBuffer());
+    const decoder=new TextDecoder();
+    let pos=2;
+    while(pos<bytes.length-8&&bytes[pos]===255&&bytes[pos+1]>=224&&bytes[pos+1]<=239){
+      const size=bytes[pos+2]*256+bytes[pos+3];
+      if(size<2||pos+2+size>bytes.length)return;
+      if(bytes[pos+1]===239&&size<=8192&&decoder.decode(bytes.subarray(pos+4,pos+8))==='SR01'){
+        return window.moduleCard(JSON.parse(decoder.decode(bytes.subarray(pos+8,pos+2+size))));
+      }
+      pos+=size+2;
+    }
+    const record=legacy[bytes.length];
+    if(!record)return;
+    const digest=await crypto.subtle.digest('SHA-256',bytes);
+    const key=await crypto.subtle.importKey('raw',digest,'AES-GCM',false,['decrypt']);
+    const data=Uint8Array.from(atob(record),c=>c.charCodeAt(0));
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12));
+    return window.moduleCard(JSON.parse(decoder.decode(plain)));
+  }
+  // Upload IDs provide stable, varied frame colours and angles.
   function tint(el,seed){
     let h=2166136261;
     for(const ch of seed)h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;
     el.style.setProperty('--photo-hue',h%360);
+    el.style.setProperty('--tilt',((h&256?1:-1)*(.55+(h%135)/100))+'deg');
   }
   document.querySelectorAll('#classic-board .photo').forEach(el=>tint(el,el.getAttribute('href')));
   const albums=new Map();
   const board=make('div','');
   board.className='wrap sr-board';
   gallery.append(board);
-  const viewer=make('dialog','');
-  viewer.id='sr-view';viewer.className='sr-dialog sr-view';
-  viewer.innerHTML=`<button id="sr-close" aria-label="${t('关闭','Close')}">×</button><img alt=""><p></p>`;
-  gallery.append(viewer);
-  viewer.onclick=()=>viewer.close();
-  function album(group,index){
-    const panel=make('section','');
-    panel.id=group;panel.className='sr-album';
-    panel.setAttribute('aria-labelledby','album-'+group);
-    panel.innerHTML=`<div class="sr-tools">
-      <h2 id="album-${group}"><small>0${index+1}</small>${sections[group]}</h2>
-      <button class="sr-primary">＋ ${t('分享图片','Share a photo')}</button>
-    </div>`;
+  const tools=make('div',''),tabs=make('div',''),share=make('button','＋ '+t('分享图片','Share a photo'));
+  tools.className='sr-tools';share.className='sr-primary';
+  tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label',t('相册分区','Albums'));
+  tools.append(tabs,share);board.append(tools);
+  let active;
+  share.onclick=()=>window.openGalleryPost(null,active);
+  function select(group,write=false){
+    active=group;
+    for(const [key,{tab,panel}] of albums){
+      tab.setAttribute('aria-selected',String(key===group));
+      tab.tabIndex=key===group?0:-1;panel.hidden=key!==group;
+    }
+    const current=albums.get(group);
+    if(!current.loaded){current.loaded=true;current.reload()}
+    if(write){
+      history.replaceState(null,'','#'+group);
+      window.dispatchEvent(new Event('hashchange'));
+    }
+  }
+  tabs.onkeydown=e=>{
+    const i=Object.keys(sections).indexOf(active),n=tabs.children.length;
+    const next={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[e.key];
+    if(next===undefined)return;
+    e.preventDefault();tabs.children[next].click();tabs.children[next].focus();
+  };
+  function album(group){
+    const panel=make('section',''),tab=make('button',sections[group]);
+    tab.id='album-'+group;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',group);
+    tab.onclick=()=>select(group,true);tabs.append(tab);
+    panel.id=group;panel.className='sr-album';panel.hidden=true;
+    panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',tab.id);
     board.append(panel);
-    panel.querySelector('button').onclick=()=>window.openGalleryPost(null,group);
     const grid=make('div',''),state=make('div',''),more=make('button',t('查看更多','Load more'));
     grid.className='sr-grid';state.className='sr-state';more.className='sr-more';
     state.setAttribute('role','status');
@@ -149,11 +236,13 @@
       tint(figure,key);figure.dataset.photo=key;
       img.loading='lazy';img.alt=title||sections[group];img.src=api+'/'+key;
       open.append(img);
-      open.onclick=()=>{
-        viewer.querySelector('img').src=img.src;
-        viewer.querySelector('img').alt=img.alt;
-        viewer.querySelector('p').textContent=title;
-        viewer.showModal();
+      open.onclick=async()=>{
+        const fallback=window.showGalleryImage(img.src,title);
+        if(group!=='modules')return;
+        try{
+          const vector=await cardFromPhoto(img.src);
+          if(vector&&viewer.open&&art.firstChild===fallback)art.replaceChildren(vector);
+        }catch{/* A plain upload or unavailable metadata keeps its original image. */}
       };
       const cap=make('figcaption','');
       if(title)cap.append(make('strong',title));
@@ -172,7 +261,7 @@
         };
         cap.append(del);
       }
-      figure.append(open,cap);grid.append(figure);
+      figure.append(cap,open);grid.append(figure);
     }
     async function load(append=false){
       const thisRun=++run;
@@ -195,11 +284,15 @@
       }
     }
     more.onclick=()=>load(true);
-    albums.set(group,{reload:load});
-    load();
+    albums.set(group,{reload:load,tab,panel});
   }
   Object.keys(sections).forEach(album);
-  // Old shared links still point to the corresponding section of the board.
-  const anchor=location.hash.slice(1);
-  if(albums.has(anchor))document.getElementById(anchor).scrollIntoView({behavior:'instant'});
+  function fromHash(){
+    const target=location.hash.slice(1);
+    if(albums.has(target))select(target);
+    else select('classic');
+  }
+  fromHash();
+  if(location.hash==='#'+active)board.scrollIntoView({behavior:'instant'});
+  addEventListener('hashchange',fromHash);
 })();

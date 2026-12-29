@@ -22,6 +22,53 @@
   function sync(){link.href=target+location.search+location.hash}
   sync();
   addEventListener('hashchange',sync);
+  const directory=document.querySelector('.notice-links');
+  if(directory){
+    const en=document.documentElement.lang.startsWith('en');
+    const notices=[...document.querySelectorAll('article.notice')];
+    const search=document.createElement('input'),total=document.createElement('span');
+    search.id='notice-search';search.type='search';search.placeholder=en?'Search notices':'搜索公告标题或正文';
+    search.setAttribute('aria-label',search.placeholder);
+    total.setAttribute('role','status');
+    directory.replaceChildren(total,search);
+    function filter(){
+      const term=search.value.trim().toLowerCase();
+      let n=0;
+      for(const el of notices){
+        el.hidden=!el.textContent.toLowerCase().includes(term);
+        if(!el.hidden)n++;
+      }
+      total.textContent=en?(n===1?'1 notice':n+' notices'):'共 '+n+' 条公告';
+    }
+    search.oninput=filter;
+    filter();
+    function read(id,align){
+      for(const el of notices){
+        const expanded=el.id===id;
+        el.querySelector('h2 button').setAttribute('aria-expanded',String(expanded));
+        el.querySelector('.notice-body').hidden=!expanded;
+      }
+      const selected=notices.find(el=>el.id===id);
+      if(selected?.hidden){search.value='';filter()}
+      if(align&&selected)selected.scrollIntoView({behavior:'instant'});
+    }
+    for(const el of notices){
+      const header=el.querySelector('header'),title=header.querySelector('h2');
+      const body=document.createElement('div'),toggle=document.createElement('button');
+      body.id=el.id+'-body';body.className='notice-body';
+      while(header.nextSibling)body.append(header.nextSibling);
+      el.append(body);
+      toggle.type='button';toggle.setAttribute('aria-controls',body.id);
+      toggle.append(...title.childNodes);title.append(toggle);
+      toggle.onclick=()=>{
+        const id=body.hidden?el.id:'';
+        history.replaceState(null,'',location.pathname+location.search+(id?'#'+id:''));
+        sync();read(id,true);
+      };
+    }
+    read(location.hash.slice(1),!!location.hash);
+    addEventListener('hashchange',()=>read(location.hash.slice(1),true));
+  }
   const key='rs-reading-position'+(window===top?'':'-phone');
   const all=selector=>Array.from(document.querySelectorAll(selector));
   const blocks='main :is(section,article,h2,h3,p,blockquote,li,tr,.photo,.member-card,.recent-row,.sr-grid figure,.sk-tools,#sk-share)';
@@ -41,7 +88,7 @@
     const kind=anchor?.matches('.sk-item')?'.sk-item':anchor?.matches('.member-card')?'.member-card':
       anchor?.matches('.photo')?'.photo':anchor?.tagName;
     const siblings=kind?all('main '+kind):[];
-    const input=document.querySelector('#member-search,#sk-search');
+    const input=document.querySelector('#member-search,#sk-search,#notice-search');
     return {url:link.href,time:Date.now(),ratio:scrollY/height(),bottom:height()-scrollY<2,
       id:anchor?.id,photo:anchor?.dataset.photo,kind,index:siblings.indexOf(anchor),
       y:offset?.top,line,within:offset&&offset.height>innerHeight*.6?(line-offset.top)/offset.height:null,
@@ -64,7 +111,7 @@
     const b=all(s)[pos.buttons[i]];
     if(b&&b.getAttribute('aria-pressed')!=='true')b.click();
   });
-  const input=document.querySelector('#member-search,#sk-search');
+  const input=document.querySelector('#member-search,#sk-search,#notice-search');
   if(input&&pos.search){input.value=pos.search;input.dispatchEvent(new Event('input',{bubbles:true}))}
   all('main details').forEach((el,i)=>{if(i<pos.open.length)el.open=pos.open[i]});
   let active=true;

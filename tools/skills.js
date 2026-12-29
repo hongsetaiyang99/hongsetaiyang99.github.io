@@ -4,7 +4,7 @@
   const en = document.documentElement.lang.startsWith('en');
   const t = (zh,english) => en ? english : zh;
   const assets = new URL('assets/',document.currentScript.src).href;
-  const icons = __ICONS__;
+  const {modules:icons,ships:hulls} = __ICONS__;
   const groups = Object.keys(icons);
   const colors = ['#fbb7c7','#65e1e9','#bafe9c','#ffae4d','#fff1a9','#b5a1ff'];
   const labels = ['武器','护盾','战斗','无人机','运输','采矿'];
@@ -98,28 +98,134 @@
     }
     return d;
   };
+  const radar = 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><g stroke="#89cfff" stroke-width="4" fill="none"><circle cx="40" cy="40" r="31"/><circle cx="40" cy="40" r="19"/><path d="M40 40L65 20"/></g><circle fill="#89cfff" cx="40" cy="40" r="5"/><circle fill="#ff747e" cx="51" cy="51" r="4"/></svg>');
+  const palette=['#171923','#777780','#c6c4c6','#faf9fa'];
+  const svgURL=(w,h,paths,tones)=>'data:image/svg+xml,'+encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`+
+    paths.map((path,j)=>`<path fill="${tones[j]}" fill-rule="evenodd" d="${path}"/>`).join('')+'</svg>');
+  const hullURLs=hulls.map(list=>list.map(([w,h,paths])=>svgURL(w,h,paths,palette)));
+  function shipURL(i,n){return i===3 ? radar : hullURLs[i][n-1]}
+
+  function iconURL(i,n){
+    const [w,h,path]=icons[groups[i]][n];
+    return svgURL(w,h,[path],[colors[i]]);
+  }
+  const glyphs=new Map();
+  function glyph(url){
+    if(!glyphs.has(url)){
+      const icon=new DOMParser().parseFromString(decodeURIComponent(url.split(',')[1]),'image/svg+xml').documentElement;
+      glyphs.set(url,icon);
+    }
+    return glyphs.get(url).cloneNode(true);
+  }
+  function stats(read){
+    const slotText = x => x+t(' 个槽位',x===1?' slot':' slots');
+    const lv = n => read().levels[n];
+    const capacity = (level=lv('Transport')) => cargo[level]+extra[lv('Cargo Bay Extension')];
+    const relics = () => Math.floor(capacity()/4)+lv('Relic Drone');
+    const count = list => list.filter(lv).length+'/'+list.length;
+    return {slotText,lv,capacity,relics,count};
+  }
+  // Gallery JPEGs carry only the values printed on the card. Never accept uploaded SVG markup.
+  const ns='http://www.w3.org/2000/svg';
+  const white='#f4f6ff', muted='#a7b6d3';
+  const ctx=document.createElement('canvas').getContext('2d');
+  const font=(weight,size)=>ctx.font=weight+' '+size+'px "Space Grotesk", HanSC, sans-serif';
+  let serial=0;
+  function artwork(data){
+    const {slotText,lv,relics,count}=stats(()=>data);
+    const svg=document.createElementNS(ns,'svg'),id='deck'+(++serial);
+    svg.setAttribute('viewBox','0 0 2048 1132');
+    svg.setAttribute('width',2048);svg.setAttribute('height',1132);
+    svg.setAttribute('font-family','"Space Grotesk", HanSC, sans-serif');
+    svg.innerHTML=`<defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="915" cy="0" r="1330"><stop stop-color="#1b2d50"/><stop offset="1" stop-color="#060912"/></radialGradient></defs>`;
+    function add(tag,attrs){
+      const el=document.createElementNS(ns,tag);
+      for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+      svg.append(el);return el;
+    }
+    function box(x,y,width,height,rx,fill,line,glow){
+      const rect=add('rect',{x,y,width,height,rx,fill,stroke:line||'none'});
+      if(glow)rect.style.filter='drop-shadow(0 0 6px '+line+')';
+    }
+    function label(text,x,y,size,color=white,weight=600,align='left',max=1950){
+      font(weight,size);
+      const width=ctx.measureText(text).width;
+      const el=add('text',{x,y:y+size*.355,fill:color,'font-size':size,'font-weight':weight,
+        'text-anchor':{left:'start',right:'end',center:'middle'}[align]});
+      el.textContent=text;
+      el.style.whiteSpace='pre';
+      if(width>max){el.setAttribute('textLength',max);el.setAttribute('lengthAdjust','spacingAndGlyphs')}
+      return width;
+    }
+    function stamp(url,x,y,size,opacity=1){
+      const pos={x:x-size/2,y:y-size/2,width:size,height:size,opacity};
+      const icon=glyph(url);
+      for(const [k,v] of Object.entries(pos))icon.setAttribute(k,v);
+      svg.append(icon);
+    }
+    box(0,0,2048,1132,0,'url(#'+id+')');
+    label('SOL RUBER   /   SKILLS',52,63,19,'#ffb887',700);
+    label(data.name||t('舰队档案','Fleet profile'),51,110,44,white,700);
+    let px=51;
+    for(const txt of [!data.hide&&data.corp,t('已解锁 ','')+count(modules)+t(' 个模组',' modules'),t('圣物容量 ','Relic capacity ')+relics(),data.day].filter(Boolean)){
+      font(600,18);
+      const w=Math.min(800,ctx.measureText(txt).width+24);
+      box(px,149,w,30,14,'#ffffff12');
+      label(txt,px+12,164,18,'#d4e1f8',600,'left',w-24);px+=w+10;
+    }
+    ships.forEach((n,i)=>{
+      const v=lv(n),max=limit(n),y=215+i*192;
+      box(51,y,320,177,17,'#0b1020','#35405a');
+      box(69,y+18,97,97,21,'#161e30');
+      stamp(shipURL(i,v),118,y+67,84);
+      label(t(shipTitles[i],n.toUpperCase()),187,y+36,15,muted,700);
+      const w=label(v,187,y+77,44,white,700);
+      label('/ '+max,196+w,y+83,19,muted);
+      const seg=170/max;
+      for(let j=0;j<max;j++)box(187+seg*j,y+105,seg-3,10,5,j<v?i===3?'#90d8ff':'#ccd6f4':'#222c40');
+      box(69,y+133,284,1,0,'#2a3042');
+      if(i===3)label(t('最高可扫描红星等级 ','Scans Red Stars up to level ')+v,69,y+157,16,'#c4cfe6');
+      else{
+        const sq=slots(i,v);
+        sq.forEach((j,k)=>box(69+k*24,y+149,17,17,4,colors[j]));
+        label(slotText(sq.length),353,y+158,16,muted,600,'right');
+      }
+    });
+    groups.forEach((g,i)=>{
+      const y=215+i*130.5,c=colors[i],list=Object.keys(icons[g]);
+      box(397,y+8,4,102,2,c);
+      label(t(labels[i],g),415,y+46,20,c,700);
+      label(count(list),415,y+72,16,muted);
+      list.forEach((n,j)=>{
+        const x=530+j*105,v=lv(n);
+        box(x,y,97,118,15,v?c+Math.round(24+v*7).toString(16):'#ffffff04',v===15?c:'#ffffff25',v===15);
+        stamp(iconURL(i,n),x+48.5,y+38,52,v?1:.23);
+        label(v||'—',x+48.5,y+85,26,v?white:muted,700,'center');
+        const badges=['light','dark'].filter(k=>data[k][n]);
+        badges.forEach((k,r)=>{
+          const cx=x+48.5+(r-(badges.length-1)/2)*30;
+          box(cx-12,y+98,24,15,7,k==='light'?'#ffffff':'#ac9aff');
+          label((k==='light'?'L':'D')+data[k][n],cx,y+105.5,11,'#091021',700,'center');
+        });
+      });
+    });
+    label(t('色块代表舰船槽位   ·   亮度随等级提升   ·   发光边框代表满级   ·   L / D 分别为亮、暗增幅','Squares show ship slots   ·   Brighter tiles mean higher levels   ·   Glowing edge = level 15   ·   L / D = Light / Dark boosts'),1996,1017,17,muted,500,'right');
+    label('hongsetaiyang99.github.io/skills.html',51,1081,17,muted,500);
+    return svg;
+  }
+  window.moduleCard=raw=>{
+    if(!raw||typeof raw.day!=='string'||!/^\d{1,4}\/\d{1,2}\/\d{1,4}$/.test(raw.day)||
+      !all.every(n=>Number.isInteger(raw.levels?.[n])))throw Error('Invalid module card');
+    return artwork({...clean(raw),day:raw.day});
+  };
+  if(!root)return;
+  const {slotText,lv,capacity,relics,count}=stats(()=>data);
   let data = clean({}), available = true;
   try{data=clean(JSON.parse(localStorage.getItem(key)||'{}'))}catch{available=false}
-  const slotText = x => x+t(' 个槽位',x===1?' slot':' slots');
-  const lv = n => data.levels[n];
-  const capacity = (level=lv('Transport')) => cargo[level]+extra[lv('Cargo Bay Extension')];
-  const relics = () => Math.floor(capacity()/4)+lv('Relic Drone');
-  const count = list => list.filter(lv).length+'/'+list.length;
   const hero = t('模组','Modules');
   const $ = id => root.querySelector('#sk-'+id);
   const button = (id,txt,cls='') => `<button type="button" class="${cls}" id="sk-${id}">${txt}</button>`;
-  const imageCache = new Map();
-  const radar = 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><g stroke="#89cfff" stroke-width="4" fill="none"><circle cx="40" cy="40" r="31"/><circle cx="40" cy="40" r="19"/><path d="M40 40L65 20"/></g><circle fill="#89cfff" cx="40" cy="40" r="5"/><circle fill="#ff747e" cx="51" cy="51" r="4"/></svg>');
-  function shipURL(i,n){return i===3 ? radar : assets+ships[i].toLowerCase()+'-lv'+n+'.png'}
-  function picture(url){
-    if(!imageCache.has(url)){
-      const img = new Image();
-      img.onload = queueDraw;
-      img.src=url;
-      imageCache.set(url,img);
-    }
-    return imageCache.get(url);
-  }
   const titles = [t('全部','All'),t('舰船','Ships'),t('空间站','Stations'),...groups.map((g,i)=>t(labels[i],g))];
   function control(n,k='levels'){
     const ship=ships.includes(n),boost=k!=='levels';
@@ -138,7 +244,7 @@
     const j=ships.indexOf(n), ship=j>=0;
     const title=ship?t(shipTitles[j],n):t(zh[n],n);
     return `<article class="sk-item" data-name="${n}">
-      <div class="sk-caption"><img alt="" width="44" height="44" src="${ship?shipURL(j,lv(n)):icons[groups[i]][n]}">
+      <div class="sk-caption"><img alt="" width="44" height="44" src="${ship?shipURL(j,lv(n)):iconURL(i,n)}">
       <div><h3>${title}${ship||en?'':` <span>${n}</span>`}</h3><small></small></div><b></b></div>
       ${control(n)}
       ${ship?'<div class="sk-slots"></div><div class="sk-next"></div>':''}
@@ -167,9 +273,8 @@
     <div class="sk-grid">${Object.keys(icons[g]).map(n=>card(n,i)).join('')}</div></section>`).join('')}
     <section id="sk-share"><div class="sk-actions"><h2>${t('分享等级图','Share your skills')}</h2>
     <label><input type="checkbox" id="sk-hide"> ${t('隐藏名字和集团','Hide name and corporation')}</label></div>
-    <dialog id="sk-zoom"><button id="sk-close">${t('关闭','Close')} ×</button><img alt="${hero}"></dialog>
-    <canvas tabindex="0" aria-haspopup="dialog" width="2048" height="1132" id="sk-picture" role="button" aria-label="${t('舰船与模组等级图','Ship and module levels')}"></canvas>
-    <div class="sk-actions">${button('copy',t('复制图片','Copy image'),'sk-primary')}${button('png',t('下载图片','Download PNG'))}${button('text',t('复制文字','Copy text'))}<span role="status" id="sk-msg"></span></div>
+    <div tabindex="0" aria-haspopup="dialog" id="sk-picture" role="button" aria-label="${t('舰船与模组等级图','Ship and module levels')}"></div>
+    <div class="sk-actions">${button('copy',t('复制图片','Copy image'),'sk-primary')}${button('png',t('下载 PNG','Download PNG'))}${button('svg',t('下载矢量图 SVG','Download SVG'))}${button('text',t('复制文字','Copy text'))}<span role="status" id="sk-msg"></span></div>
     <p>${t('免登录，数据仅存于当前浏览器。换设备或清除浏览器数据前，请先备份。','No sign-in. Your data stays in this browser. Back up before clearing site data or switching devices.')}</p>
     <p>${t('模组图标与等级参考','Module icons and level reference')} · <a href="https://hstarhub.com/" rel="noopener" target="_blank">HStar Hub</a> · Hades’ Star</p></section></div>`;
   const cards=[...root.querySelectorAll('.sk-item')];
@@ -303,99 +408,50 @@
   $('search').oninput=()=>filter(tab);
   $('clear').onclick=()=>filter(0,true);
 
-  // The same canvas drives the live preview, PNG download and clipboard.
-  const canvas=$('picture'),ctx=canvas.getContext('2d');
+  const player=()=>!data.hide&&data.name||t('舰队档案','Fleet profile');
+  const date=()=>new Date(data.updated||Date.now()).toLocaleDateString(en?'en-GB':'zh-CN');
+  function snapshot(){
+    const {name,corp,hide,levels,light,dark}=data;
+    return {day:date(),...(hide?{}:{name,corp}),levels:{...levels},light:{...light},dark:{...dark}};
+  }
+  const preview=$('picture');
   let frame=0;
   function queueDraw(){
     if(!frame)frame=requestAnimationFrame(draw);
   }
-  function box(x,y,w,h,r,fill,line){
-    ctx.beginPath();
-    if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);
-    ctx.fillStyle=fill;ctx.fill();
-    if(line){ctx.strokeStyle=line;ctx.stroke()}
-  }
-  const white='#f4f6ff', muted='#a7b6d3';
-  function label(text,x,y,size,color=white,weight=600,align='left',max=1950){
-    ctx.font=weight+' '+size+'px "Space Grotesk", HanSC, sans-serif';
-    ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color;
-    ctx.fillText(text,x,y,max);
-    return ctx.measureText(text).width;
-  }
-  function stamp(url,x,y,size,opacity=1){
-    const img=picture(url);
-    if(!img.naturalWidth)return;
-    const ratio=size/Math.max(img.naturalWidth,img.naturalHeight);
-    const w=ratio*img.naturalWidth,h=ratio*img.naturalHeight;
-    ctx.globalAlpha=opacity;
-    ctx.drawImage(img,x-w/2,y-h/2,w,h);
-    ctx.globalAlpha=1;
-  }
-  const player=()=>!data.hide&&data.name||t('舰队档案','Fleet profile');
-  const date=()=>new Date(data.updated||Date.now()).toLocaleDateString(en?'en-GB':'zh-CN');
   function draw(){
-    if(frame)cancelAnimationFrame(frame);
-    frame=0;
-    const bg=ctx.createRadialGradient(915,0,0,915,0,1330);
-    bg.addColorStop(0,'#1b2d50');bg.addColorStop(1,'#060912');
-    ctx.fillStyle=bg;ctx.fillRect(0,0,2048,1132);
-    label('SOL RUBER   /   SKILLS',52,63,19,'#ffb887',700);
-    label(player(),51,110,44,white,700);
-    let px=51;
-    for(const txt of [!data.hide&&data.corp,t('已解锁 ','')+count(modules)+t(' 个模组',' modules'),t('圣物容量 ','Relic capacity ')+relics(),date()].filter(Boolean)){
-      ctx.font='600 18px "Space Grotesk", HanSC, sans-serif';
-      const w=Math.min(800,ctx.measureText(txt).width+24);
-      box(px,149,w,30,14,'#ffffff12');
-      label(txt,px+12,164,18,'#d4e1f8',600,'left',w-24);px+=w+10;
-    }
-    ships.forEach((n,i)=>{
-      const v=lv(n),max=limit(n),y=215+i*192;
-      box(51,y,320,177,17,'#0b1020','#35405a');
-      box(69,y+18,97,97,21,'#161e30');
-      stamp(shipURL(i,v),118,y+67,84);
-      label(t(shipTitles[i],n.toUpperCase()),187,y+36,15,muted,700);
-      const w=label(v,187,y+77,44,white,700);
-      label('/ '+max,196+w,y+83,19,muted);
-      const seg=170/max;
-      for(let j=0;j<max;j++)box(187+seg*j,y+105,seg-3,10,5,j<v?i===3?'#90d8ff':'#ccd6f4':'#222c40');
-      box(69,y+133,284,1,0,'#2a3042');
-      if(i===3)label(t('最高可扫描红星等级 ','Scans Red Stars up to level ')+v,69,y+157,16,'#c4cfe6');
-      else{
-        const sq=slots(i,v);
-        sq.forEach((j,k)=>box(69+k*24,y+149,17,17,4,colors[j]));
-        label(slotText(sq.length),353,y+158,16,muted,600,'right');
-      }
-    });
-    groups.forEach((g,i)=>{
-      const y=215+i*130.5,c=colors[i],list=Object.keys(icons[g]);
-      box(397,y+8,4,102,2,c);
-      label(t(labels[i],g),415,y+46,20,c,700);
-      label(count(list),415,y+72,16,muted);
-      list.forEach((n,j)=>{
-        const x=530+j*105,v=lv(n);
-        if(v===15){ctx.shadowColor=c;ctx.shadowBlur=14}
-        box(x,y,97,118,15,v?c+Math.round(24+v*7).toString(16):'#ffffff04',v===15?c:'#ffffff25');
-        ctx.shadowBlur=0;
-        stamp(icons[g][n],x+48.5,y+38,52,v?1:.23);
-        label(v||'—',x+48.5,y+85,26,v?white:muted,700,'center');
-        const badges=['light','dark'].filter(k=>data[k][n]);
-        badges.forEach((k,r)=>{
-          const cx=x+48.5+(r-(badges.length-1)/2)*30;
-          box(cx-12,y+98,24,15,7,k==='light'?'#ffffff':'#ac9aff');
-          label((k==='light'?'L':'D')+data[k][n],cx,y+104.5,11,'#091021',700,'center');
-        });
-      });
-    });
-    label(t('色块代表舰船槽位   ·   亮度随等级提升   ·   发光边框代表满级   ·   L / D 分别为亮、暗增幅','Squares show ship slots   ·   Brighter tiles mean higher levels   ·   Glowing edge = level 15   ·   L / D = Light / Dark boosts'),1996,1017,17,muted,500,'right');
-    label('hongsetaiyang99.github.io/skills.html',51,1081,17,muted,500);
+    frame=0;preview.replaceChildren(artwork(snapshot()));
   }
-  canvas.onclick=()=>{
-    draw();
-    $('zoom').querySelector('img').src=canvas.toDataURL();
-    $('zoom').showModal();
-  };
-  canvas.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();canvas.click()}};
-  $('zoom').onclick=()=>$('zoom').close();
+  preview.onclick=()=>window.showGalleryImage('',player(),artwork(snapshot()));
+  preview.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();preview.click()}};
+  // Embed type so exported files work without the website.
+  const embedded=new Map();
+  function inline(url){
+    if(!embedded.has(url))embedded.set(url,fetch(url).then(async res=>{
+      if(!res.ok)throw Error('Missing asset');
+      const blob=await res.blob();
+      return new Promise((resolve,reject)=>{
+        const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob);
+      });
+    }).catch(e=>{embedded.delete(url);throw e}));
+    return embedded.get(url);
+  }
+  async function vector(card,labels){
+    await document.fonts.ready;
+    const svg=artwork(card);
+    if(labels){
+      // SVG decoded as an image can paint before its embedded fonts load.
+      // Draw its text with the document fonts for bitmap exports.
+      for(const text of svg.querySelectorAll('text')){labels.push(text);text.remove()}
+    }else{
+      const style=document.createElementNS(ns,'style');
+      const faces=[['Space Grotesk','SpaceGroteskVF','300 700'],['HanSC','HanSC-Bold','500 700']];
+      style.textContent=(await Promise.all(faces.map(async ([family,file,weight])=>
+        `@font-face{font-family:"${family}";font-weight:${weight};src:url("${await inline(assets+file+'.woff2')}") format("woff2")}`))).join('');
+      svg.prepend(style);
+    }
+    return new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'});
+  }
   function download(blob,file){
     const a=document.createElement('a');
     a.href=URL.createObjectURL(blob);a.download=file;a.click();
@@ -413,13 +469,27 @@
       if(confirm(t('用备份替换当前记录？','Replace current levels with this backup?'))){remember();data=clean(v);sync();save();filter(0,true)}
     }catch{alert(t('无法读取这份备份。','Invalid backup file.'))}
   };
-  async function png(){
-    await document.fonts.ready;
-    draw();
-    await Promise.all([...imageCache.values()].map(img=>img.decode()));
-    draw();
-    return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error()),'image/png'));
+  async function png(card=snapshot()){
+    const labels=[],img=new Image(),url=URL.createObjectURL(await vector(card,labels));
+    try{
+      img.src=url;await img.decode();
+      const canvas=document.createElement('canvas');
+      canvas.width=4096;canvas.height=2264;
+      const out=canvas.getContext('2d');
+      out.scale(2,2);out.drawImage(img,0,0);
+      for(const text of labels){
+        const get=attr=>text.getAttribute(attr);
+        out.font=get('font-weight')+' '+get('font-size')+'px "Space Grotesk", HanSC, sans-serif';
+        out.fillStyle=get('fill');
+        out.textAlign=get('text-anchor')==='middle'?'center':get('text-anchor');
+        out.fillText(text.textContent,+get('x'),+get('y'),+get('textLength')||1950);
+      }
+      return await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error()),'image/png'));
+    }finally{URL.revokeObjectURL(url)}
   }
+  $('svg').onclick=async()=>{
+    try{download(await vector(snapshot()),'sol-ruber-skills.svg')}catch{report(t('图片加载失败，请刷新。','Could not load images. Please reload.'))}
+  };
   function report(txt){$('msg').textContent=txt}
   $('png').onclick=async()=>{
     try{download(await png(),'sol-ruber-skills.png')}catch{report(t('图片加载失败，请刷新。','Could not load images. Please reload.'))}
@@ -435,7 +505,7 @@
   publish.textContent=t('分享到模组图鉴','Share to Module cards');
   $('text').after(publish);
   publish.onclick=async()=>{
-    try{window.openGalleryPost(await png())}
+    try{const card=snapshot();window.openGalleryPost(await png(card),'modules',card)}
     catch{report(t('暂时无法打开分享窗口，请刷新。','Could not open the sharing dialog. Please reload.'))}
   };
   $('text').onclick=async()=>{

@@ -229,12 +229,12 @@ def activity_plot():
 
 
 def copy_static():
-    # Bundle local HStar Hub icons only on the Skills page.
+    # Build the editor and the gallery from the same vector catalog.
     tools = ROOT / "tools"
     OUT.mkdir(exist_ok=True)
     for name in ("skills.css", "gallery.js", "gallery.css"):
         shutil.copyfile(tools / name, OUT / name)
-    catalog = (tools / "skill-icons.json").read_text()
+    catalog = (tools / "skill-vectors.json").read_text()
     (OUT / "skills.js").write_text((tools / "skills.js").read_text().replace("__ICONS__", catalog))
     # Keep the original public URLs even though the source files are grouped.
     for folder, pattern in (("scripts", "*.js"), ("styles", "*.css")):
@@ -312,9 +312,9 @@ def main():
             html = html.replace("</head>", '<link rel="stylesheet" href="roster.css?v=1">\n</head>')
         html = html.replace("</head>", '<link rel="stylesheet" href="visual.css?v=1">\n</head>')
         if key in ("memories", "skills"):
-            html = html.replace("</head>", '<link rel="stylesheet" href="gallery.css?v=1"><script defer src="gallery.js?v=1"></script></head>')
+            html = html.replace("</head>", '<link rel="stylesheet" href="gallery.css?v=1"><script defer src="skills.js?v=1"></script><script defer src="gallery.js?v=1"></script></head>')
         if key == "skills":
-            html = html.replace("</head>", '<link rel="stylesheet" href="skills.css?v=1"><script defer src="skills.js?v=1"></script></head>')
+            html = html.replace("</head>", '<link rel="stylesheet" href="skills.css?v=1"></head>')
         for filename, version in versions.items():
             html = re.sub(re.escape(filename) + r'\?v=[a-z0-9]+', f'{filename}?v={version}', html)
         if key == "fleet":
