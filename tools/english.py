@@ -142,6 +142,8 @@ def publish(out, pages, articles, people):
     dest = out/'en'
     dest.mkdir(exist_ok=True)
     shutil.copyfile(HERE/'languages.css',out/'languages.css')
+    shutil.copyfile(HERE/'navigation.js',out/'navigation.js')
+    navigation = 'navigation.js?v='+version(out/'navigation.js')
     css = 'languages.css?v='+version(out/'languages.css')
     shutil.copyfile(out/'records.js',dest/'records.js')
     scripts = {}
@@ -185,20 +187,5 @@ try {
             doc = doc.replace('</head>',head+'</head>')
             if not is_en and page in ('ideology','journal'):
                 doc = doc.replace('论 Hades’ Star 的意识形态<','论 <span class="game-name" lang="en">Hades’ Star</span> 的意识形态<')
-            doc = doc.replace('</body>', SWITCH+'</body>')
+            doc = doc.replace('</body>', f'<script defer src="{prefix}{navigation}"></script></body>')
             (folder/name).write_text(doc)
-
-
-SWITCH = """<script>
-(() => {
-  const link = document.querySelector('a.language');
-  const target = link.getAttribute('href');
-  function sync() { link.href = target + location.search + location.hash; }
-  sync();
-  window.addEventListener('hashchange',sync);
-  link.addEventListener('click', () => {
-    sync();
-    try { localStorage.setItem('rs-language',link.hreflang); } catch {}
-  });
-})();
-</script>"""

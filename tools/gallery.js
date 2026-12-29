@@ -59,8 +59,8 @@
     }catch{if(version===seq)feedback.textContent=t('请选一张 24 MB 以内的 JPG、PNG 或 WebP 图片。','Choose a JPG, PNG or WebP up to 24 MB.')}
   }
   let destination;
-  window.openGalleryPost=file=>{
-    destination=gallery?current:'modules';
+  window.openGalleryPost=(file,album)=>{
+    destination=gallery?album:'modules';
     form.reset();
     $('destination').textContent=t('发布到「'+sections[destination]+'」','Posting to '+sections[destination]);
     feedback.textContent='';
@@ -100,7 +100,7 @@
       const {key}=await request('/publish',{group,title,token,image:blob});
       localStorage.setItem(prefix+key,token);
       box.close();
-      if(gallery){location.hash=group;load(group)}
+      if(gallery){albums.get(group).reload()}
       else{
         const msg=document.querySelector('#sk-msg');
         const link=make('a',t('已发布，查看或撤回 ↗','Posted. View or withdraw ↗'));
@@ -118,77 +118,88 @@
     el.style.setProperty('--photo-hue',h%360);
   }
   document.querySelectorAll('#classic-board .photo').forEach(el=>tint(el,el.getAttribute('href')));
-  gallery.innerHTML=`<div class="wrap">
-    <div class="sr-tools"><nav aria-label="${t('相册','Albums')}">${Object.entries(sections).map(([k,v])=>`<a href="#${k}" data-album="${k}">${v}</a>`).join('')}</nav>
-      <button class="sr-primary" id="sr-add">＋ ${t('分享图片','Share a photo')}</button></div>
-    <div id="sr-grid"></div><div id="sr-state" role="status"></div>
-    <button id="sr-more" hidden>${t('查看更多','Load more')}</button>
-    <dialog class="sr-dialog sr-view" id="sr-view"><button id="sr-close" aria-label="${t('关闭','Close')}">×</button><img alt=""><p></p></dialog>
-  </div>`;
-  const grid=$('grid'),state=$('state'),more=$('more'),viewer=$('view');
-  const classic=document.getElementById('classic-board');
-  let current='',cursor=null,run=0;
-  function fromHash(){
-    const key=location.hash.slice(1);
-    return Object.hasOwn(sections,key)?key:'classic';
-  }
-  $('add').onclick=()=>window.openGalleryPost();
+  const albums=new Map();
+  const board=make('div','');
+  board.className='wrap sr-board';
+  gallery.append(board);
+  const viewer=make('dialog','');
+  viewer.id='sr-view';viewer.className='sr-dialog sr-view';
+  viewer.innerHTML=`<button id="sr-close" aria-label="${t('关闭','Close')}">×</button><img alt=""><p></p>`;
+  gallery.append(viewer);
   viewer.onclick=()=>viewer.close();
-  function tile({key,title,date}){
-    if(!new RegExp('^'+current+'/[0-9]{13}-[a-f0-9-]{36}$').test(key))return;
-    const figure=make('figure',''),open=make('button',''),img=new Image();
-    tint(figure,key);
-    img.loading='lazy';img.alt=title||sections[current];img.src=api+'/'+key;
-    open.append(img);
-    open.onclick=()=>{
-      viewer.querySelector('img').src=img.src;
-      viewer.querySelector('img').alt=img.alt;
-      viewer.querySelector('p').textContent=title;
-      viewer.showModal();
-    };
-    const cap=make('figcaption','');
-    if(title)cap.append(make('strong',title));
-    cap.append(make('time',new Date(date).toLocaleDateString(en?'en-GB':'zh-CN')));
-    if(proof(key)){
-      const del=make('button',t('撤回','Withdraw'));
-      del.onclick=async()=>{
-        if(!confirm(t('从公开相册撤回这张图片？','Remove this image from the public gallery?')))return;
-        del.disabled=true;
-        try{
-          await request('/withdraw',{key,token:proof(key)});
-          localStorage.removeItem(prefix+key);
-          figure.remove();
-          if(!grid.childElementCount)load(current);
-        }catch{del.disabled=false;state.textContent=t('撤回失败，请检查网络和发布凭证。','Could not withdraw. Check your connection and browser data.')}
+  function album(group,index){
+    const panel=make('section','');
+    panel.id=group;panel.className='sr-album';
+    panel.setAttribute('aria-labelledby','album-'+group);
+    panel.innerHTML=`<div class="sr-tools">
+      <h2 id="album-${group}"><small>0${index+1}</small>${sections[group]}</h2>
+      <button class="sr-primary">＋ ${t('分享图片','Share a photo')}</button>
+    </div>`;
+    board.append(panel);
+    panel.querySelector('button').onclick=()=>window.openGalleryPost(null,group);
+    const grid=make('div',''),state=make('div',''),more=make('button',t('查看更多','Load more'));
+    grid.className='sr-grid';state.className='sr-state';more.className='sr-more';
+    state.setAttribute('role','status');
+    panel.append(grid,state,more);
+    if(group==='classic')panel.append(document.getElementById('classic-board'));
+    let cursor=null,run=0;
+    function tile({key,title,date}){
+      if(!new RegExp('^'+group+'/[0-9]{13}-[a-f0-9-]{36}$').test(key))return;
+      const figure=make('figure',''),open=make('button',''),img=new Image();
+      tint(figure,key);figure.dataset.photo=key;
+      img.loading='lazy';img.alt=title||sections[group];img.src=api+'/'+key;
+      open.append(img);
+      open.onclick=()=>{
+        viewer.querySelector('img').src=img.src;
+        viewer.querySelector('img').alt=img.alt;
+        viewer.querySelector('p').textContent=title;
+        viewer.showModal();
       };
-      cap.append(del);
-    }
-    figure.append(open,cap);grid.append(figure);
-  }
-  async function load(group,append=false){
-    const thisRun=++run;
-    current=group;
-    classic.hidden=group!=='classic';
-    gallery.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.album===group?'page':'false'));
-    if(!append){grid.replaceChildren();cursor=null}
-    more.hidden=true;state.textContent=t('加载中…','Loading…');
-    try{
-      const result=await request('/photos?group='+group+(cursor?'&cursor='+encodeURIComponent(cursor):''));
-      if(thisRun!==run)return;
-      result.photos.forEach(tile);
-      cursor=result.cursor;more.hidden=!cursor;
-      state.textContent=!grid.childElementCount&&classic.hidden?
-        group==='modules'?t('还没有人晒过模组。','No module cards yet.'):t('还没有游戏截图，来发第一张吧。','Share the first screenshot from your game.'):'';
-      if(group==='modules'&&!grid.childElementCount){
-        const a=make('a',t('去生成模组图 ↗','Make a module card ↗'));a.href='skills.html';state.append(' ',a);
+      const cap=make('figcaption','');
+      if(title)cap.append(make('strong',title));
+      cap.append(make('time',new Date(date).toLocaleDateString(en?'en-GB':'zh-CN')));
+      if(proof(key)){
+        const del=make('button',t('撤回','Withdraw'));
+        del.onclick=async()=>{
+          if(!confirm(t('从公开相册撤回这张图片？','Remove this image from the public gallery?')))return;
+          del.disabled=true;
+          try{
+            await request('/withdraw',{key,token:proof(key)});
+            localStorage.removeItem(prefix+key);
+            figure.remove();
+            if(!grid.childElementCount)load();
+          }catch{del.disabled=false;state.textContent=t('撤回失败，请检查网络和发布凭证。','Could not withdraw. Check your connection and browser data.')}
+        };
+        cap.append(del);
       }
-    }catch{
-      if(thisRun!==run)return;
-      state.textContent=t('暂时无法读取玩家分享的图片。','Community photos are unavailable. ');
-      const retry=make('button',t('重试','Retry'));retry.onclick=()=>load(group,append);state.append(retry);
+      figure.append(open,cap);grid.append(figure);
     }
+    async function load(append=false){
+      const thisRun=++run;
+      if(!append){grid.replaceChildren();cursor=null}
+      more.hidden=true;state.textContent=t('加载中…','Loading…');
+      try{
+        const result=await request('/photos?group='+group+(cursor?'&cursor='+encodeURIComponent(cursor):''));
+        if(thisRun!==run)return;
+        result.photos.forEach(tile);
+        cursor=result.cursor;more.hidden=!cursor;
+        state.textContent=!grid.childElementCount&&group!=='classic'?
+          group==='modules'?t('还没有人晒过模组。','No module cards yet.'):t('还没有游戏截图，来发第一张吧。','Share the first screenshot from your game.'):'';
+        if(group==='modules'&&!grid.childElementCount){
+          const a=make('a',t('去生成模组图 ↗','Make a module card ↗'));a.href='skills.html';state.append(' ',a);
+        }
+      }catch{
+        if(thisRun!==run)return;
+        state.textContent=t('暂时无法读取玩家分享的图片。','Community photos are unavailable. ');
+        const retry=make('button',t('重试','Retry'));retry.onclick=()=>load(append);state.append(retry);
+      }
+    }
+    more.onclick=()=>load(true);
+    albums.set(group,{reload:load});
+    load();
   }
-  more.onclick=()=>load(current,true);
-  window.addEventListener('hashchange',()=>{if(current!==fromHash())load(fromHash())});
-  load(fromHash());
+  Object.keys(sections).forEach(album);
+  // Old shared links still point to the corresponding section of the board.
+  const anchor=location.hash.slice(1);
+  if(albums.has(anchor))document.getElementById(anchor).scrollIntoView({behavior:'instant'});
 })();

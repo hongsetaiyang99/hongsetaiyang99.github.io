@@ -193,3 +193,9 @@ html:lang(en) .recent-row,html:lang(en) .portal-grid a{overflow-wrap:anywhere}
   html:lang(en) .roster-filter.roster-groups{grid-template-columns:1fr .92fr 1.32fr}
   html:lang(en) .roster-filter button{font-size:12px;padding-inline:2px}
 }
+
+#back-to-top{position:fixed;right:calc(clamp(14px,2.2vw,36px) + env(safe-area-inset-right,0px));bottom:calc(clamp(18px,3vh,32px) + env(safe-area-inset-bottom,0px));z-index:45;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid #73819688;color:#243447;background:#fffcf6f5;box-shadow:0 4px 16px #05112030;cursor:pointer;transition:color .18s,background .18s}
+#back-to-top[hidden]{display:none}
+html[data-theme=dark] #back-to-top{color:#ffd791;background:#182638f5}
+#back-to-top:is(:hover,:focus-visible){color:white;background:#b43422}
+#back-to-top:focus-visible{outline:3px solid #f1b550;outline-offset:3px}

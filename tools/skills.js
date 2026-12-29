@@ -6,7 +6,7 @@
   const assets = new URL('assets/',document.currentScript.src).href;
   const icons = __ICONS__;
   const groups = Object.keys(icons);
-  const colors = ['#ff8189','#65b7ff','#bafe9c','#ffae4d','#ffda5b','#b5a1ff'];
+  const colors = ['#fbb7c7','#65e1e9','#bafe9c','#ffae4d','#fff1a9','#b5a1ff'];
   const labels = ['武器','护盾','战斗','无人机','运输','采矿'];
   const ships = ['Battleship','Transport','Miner','Red Star Scanner'];
   const shipTitles = ['战列舰','运输舰','采矿舰','红星扫描仪'];
@@ -126,8 +126,8 @@
     const start=boost?1:first[n]||1;
     const max=boost?5:limit(n);
     const low=ship?1:0, top=max-start+1;
-    const title=t(zh[n]||shipTitles[ships.indexOf(n)],n)+(boost?' '+k:'');
-    const steps=ship?max:15;
+    const title=t(zh[n]||shipTitles[ships.indexOf(n)],n)+(boost?' '+(k==='light'?t('亮','Light'):t('暗','Dark')):'');
+    const steps=max;
     const ticks=Array.from({length:steps},(_,i)=>`<i class="${i+1<start||i>=max?'sk-dash':''}"></i>`).join('');
     return `<div class="sk-control" data-field="${k}">
       <button aria-label="${title} −" data-step="-1">−</button>
@@ -142,7 +142,7 @@
       <div><h3>${title}${ship||en?'':` <span>${n}</span>`}</h3><small></small></div><b></b></div>
       ${control(n)}
       ${ship?'<div class="sk-slots"></div><div class="sk-next"></div>':''}
-      ${boosts.has(n)?`<details><summary></summary>${['light','dark'].map(k=>`<div class="sk-boost"><span>${k==='light'?'Light':'Dark'} <b></b></span>${control(n,k)}</div>`).join('')}</details>`:''}
+      ${boosts.has(n)?`<details><summary></summary>${['light','dark'].map(k=>`<div class="sk-boost"><span>${k==='light'?t('亮','Light'):t('暗','Dark')} <b></b></span>${control(n,k)}</div>`).join('')}</details>`:''}
     </article>`;
   }
   const jump=document.createElement('a');
@@ -198,7 +198,7 @@
       el.querySelector('.sk-next').textContent=v===limit(n)?t('已满级','Max level'):t('下一级','Next')+' · '+info(v+1)+(i<2?' · '+slotText(slots(i,v+1).length):'');
     }
     if(boosts.has(n)){
-      el.querySelector('summary').textContent=v?t('增幅','Boosts')+'   L'+data.light[n]+'   D'+data.dark[n]:t('解锁后可设置增幅','Unlock to set boosts');
+      el.querySelector('summary').textContent=v?t('增幅','Boosts')+t('   亮 ','   L')+data.light[n]+t('   暗 ','   D')+data.dark[n]:t('解锁后可设置增幅','Unlock to set boosts');
       if(!v)el.querySelector('details').open=false;
     }
     for(const row of el.querySelectorAll('.sk-control')){
@@ -381,12 +381,12 @@
         const badges=['light','dark'].filter(k=>data[k][n]);
         badges.forEach((k,r)=>{
           const cx=x+48.5+(r-(badges.length-1)/2)*30;
-          box(cx-12,y+98,24,15,7,k==='light'?'#d9edff':'#ac9aff');
-          label((k==='light'?'L':'D')+data[k][n],cx,y+106,11,'#091021',700,'center');
+          box(cx-12,y+98,24,15,7,k==='light'?'#ffffff':'#ac9aff');
+          label((k==='light'?'L':'D')+data[k][n],cx,y+104.5,11,'#091021',700,'center');
         });
       });
     });
-    label(t('色块代表舰船槽位   ·   亮度随等级提升   ·   发光边框代表满级   ·   L / D 为光明与黑暗增幅','Squares show ship slots   ·   Brighter tiles mean higher levels   ·   Glowing edge = level 15   ·   L / D = Light / Dark boosts'),1996,1017,17,muted,500,'right');
+    label(t('色块代表舰船槽位   ·   亮度随等级提升   ·   发光边框代表满级   ·   L / D 分别为亮、暗增幅','Squares show ship slots   ·   Brighter tiles mean higher levels   ·   Glowing edge = level 15   ·   L / D = Light / Dark boosts'),1996,1017,17,muted,500,'right');
     label('hongsetaiyang99.github.io/skills.html',51,1081,17,muted,500);
   }
   canvas.onclick=()=>{

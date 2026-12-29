@@ -27,7 +27,7 @@
 .sk-set,#sk-share{margin-top:38px}
 #skills .sk-set h2:before{content:"";width:4px;height:22px;border-radius:3px;background:var(--tone)}
 .sk-set h2 small{color:var(--dim);font-size:15px;letter-spacing:0}
-.sk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:17px;align-items:stretch}
+.sk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:17px;align-items:start}
 
 .sk-item{border-radius:10px;padding:16px 16px 12px;border:1px solid var(--rule);background:var(--panel);min-width:0}
 .sk-item.sk-max{border-color:var(--tone);box-shadow:inset 0 0 12px color-mix(in srgb,var(--tone) 14%,transparent)}
@@ -55,7 +55,7 @@ html:not([data-theme=dark]) .sk-track i.lit{background:var(--tone);box-shadow:in
 .sk-item details{margin-top:8px;border-top:1px solid var(--rule);padding-top:9px}
 .sk-item summary{cursor:pointer;list-style:revert;white-space:pre}
 .sk-off summary{cursor:default}
-.sk-boost{margin-top:8px;--tone:#82c4ff}
+.sk-boost{margin-top:8px;--tone:#fff}
 .sk-boost:last-child{--tone:#ac93ff}
 .sk-boost>span{width:54px}
 .sk-boost .sk-control{flex:1}
@@ -95,4 +95,11 @@ html:not([data-theme=dark]) .sk-track i.lit{background:var(--tone);box-shadow:in
 
  .sk-profile label{display:grid;grid-template-columns:6.8em 1fr}
  html:lang(zh) .sk-profile label{grid-template-columns:3.5em 1fr}
+}
+
+#skills .sk-boost:first-of-type .sk-track i.lit{
+  background:#fff;box-shadow:0 0 9px #fff,0 0 5px #a1c4f8,inset 0 0 0 1px #c6daf2
+}
+html:not([data-theme=dark]) #skills .sk-boost:first-of-type .sk-track i.lit{
+  box-shadow:0 0 3px #fff,0 0 7px #82b3e6,inset 0 0 0 1px #97b2cf
 }
