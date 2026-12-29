@@ -15,6 +15,68 @@
   const boosts = new Set(['Trade Burst','Crunch','Hydrogen Rocket','Laser','Rocket Launcher','Omega Shield',
     'Fortify','Delta Rocket','Rocket Drone','Cerberus Drone','Mirror Shield','Decoy Drone']);
   const modules = groups.flatMap(g => Object.keys(icons[g]));
+  const zh = {
+    "Laser": "激光",
+    "Mass Battery": "大型火炮",
+    "Battery": "火炮",
+    "Dual Laser": "双重激光",
+    "Barrage": "密集弹幕",
+    "Dart Launcher": "达特发射器",
+    "Chain Ray": "链式射线",
+    "Rocket Launcher": "火箭发射器",
+    "Pulse": "脉冲",
+    "Alpha Shield": "阿尔法护盾",
+    "Impulse Shield": "脉冲护盾",
+    "Regenerating Shield": "再生护盾",
+    "Omega Shield": "奥米加护盾",
+    "Blast Shield": "防爆护盾",
+    "Mirror Shield": "反射护盾",
+    "Ally Shield": "同盟护盾",
+    "Motion Shield": "运动护盾",
+    "EMP": "电磁脉冲",
+    "Solitude": "单枪匹马",
+    "Fortify": "固若金汤",
+    "Teleport": "瞬间传送",
+    "Weapon Amplifier": "武器增幅器",
+    "Destiny": "命中注定",
+    "Barrier": "屏障",
+    "Vengeance": "报仇雪恨",
+    "Delta Rocket": "德尔塔火箭",
+    "Leap": "信仰之跃",
+    "Bond": "捆绑",
+    "Suspend": "放缓时间",
+    "Omega Rocket": "奥米加火箭",
+    "Remote Bomb": "远程炸弹",
+    "Decoy Drone": "诱饵无人机",
+    "Repair Drone": "维修无人机",
+    "Rocket Drone": "火箭无人机",
+    "Laser Turret": "激光炮塔",
+    "Cerberus Drone": "冥犬无人机",
+    "Chain Ray Turret": "链式射线炮塔",
+    "Delta Drones": "德尔塔无人机",
+    "Drone Squad": "无人机战队",
+    "Cargo Bay Extension": "货仓拓展",
+    "Shipment Computer": "货运计算机",
+    "Cargo Repair": "货物维修",
+    "Rush": "急速货运",
+    "Stealth": "潜行",
+    "Trade Burst": "贸易爆发",
+    "Shipment Drone": "货运无人机",
+    "Red Star Life Extender": "红巨星生命延长",
+    "Relic Drone": "圣物无人机",
+    "Dispatch": "调度",
+    "Cargo Rocket": "卸载火箭",
+    "Mining Boost": "采矿增速",
+    "Hydrogen Replicator": "氢气复制器",
+    "Artifact Boost": "神器强化",
+    "Remote Mining": "远程采矿",
+    "Genesis": "创世纪",
+    "Enrich": "矿藏富集",
+    "Crunch": "矿物粉碎",
+    "Hydrogen Upload": "氢气输送",
+    "Hydrogen Rocket": "氢气火箭",
+    "Blast Drone": "自爆无人机"
+  };
   const all = [...ships,...modules];
   const limit = name => name===ships[3] ? 12 : ships.includes(name) ? 7 : 15;
   const hull = [0,4200,5000,6000,7000,8000,9000,10000];
@@ -43,7 +105,7 @@
   const capacity = (level=lv('Transport')) => cargo[level]+extra[lv('Cargo Bay Extension')];
   const relics = () => Math.floor(capacity()/4)+lv('Relic Drone');
   const count = list => list.filter(lv).length+'/'+list.length;
-  const hero = t('模组等级','Skills');
+  const hero = t('模组','Modules');
   const $ = id => root.querySelector('#sk-'+id);
   const button = (id,txt,cls='') => `<button type="button" class="${cls}" id="sk-${id}">${txt}</button>`;
   const imageCache = new Map();
@@ -64,27 +126,29 @@
     const start=boost?1:first[n]||1;
     const max=boost?5:limit(n);
     const low=ship?1:0, top=max-start+1;
-    const title=n+(boost?' '+k:'');
+    const title=t(zh[n]||shipTitles[ships.indexOf(n)],n)+(boost?' '+k:'');
+    const ticks=Array.from({length:15},(_,i)=>`<i class="${i+1<start||i>=max?'sk-dash':''}"></i>`).join('');
     return `<div class="sk-control" data-field="${k}">
       <button aria-label="${title} −" data-step="-1">−</button>
-      <div class="sk-track" style="--ticks:${top}"><input type="range" aria-label="${title}" min="${low}" max="${top}" value="${low}"></div>
+      <div class="sk-track" data-first="${start}" data-last="${max}"><span aria-hidden="true">${ticks}</span><input type="range" aria-label="${title}" min="${low}" max="${top}" value="${low}"></div>
       <button aria-label="${title} +" data-step="1">+</button></div>`;
   }
   function card(n,i){
     const j=ships.indexOf(n), ship=j>=0;
-    const title=ship?t(shipTitles[j],n):n;
+    const title=ship?t(shipTitles[j],n):t(zh[n],n);
     return `<article class="sk-item" data-name="${n}">
       <div class="sk-caption"><img alt="" width="44" height="44" src="${ship?shipURL(j,lv(n)):icons[groups[i]][n]}">
-      <div><h3>${title}</h3><small></small></div><b></b></div>
+      <div><h3>${title}${ship||en?'':` <span>${n}</span>`}</h3><small></small></div><b></b></div>
       ${control(n)}
       ${ship?'<div class="sk-slots"></div><div class="sk-next"></div>':''}
       ${boosts.has(n)?`<details><summary></summary>${['light','dark'].map(k=>`<div class="sk-boost"><span>${k==='light'?'Light':'Dark'} <b></b></span>${control(n,k)}</div>`).join('')}</details>`:''}
     </article>`;
   }
+  const jump=document.createElement('a');
+  jump.href='#sk-share';
+  jump.textContent=t('查看分享图','View snapshot')+' ↓';
+  document.querySelector('.mast-skills .wrap').append(jump);
   root.innerHTML=`
-    <div class="sk-head"><div class="wrap"><div class="kicker"><i></i>MODULE WORKSHOP</div>
-    <h1>${hero}</h1><p>${t('点按或拖动进度条，配好后把等级图发给队友。','Set your levels, then share a snapshot with your crew.')}</p>
-    <a href="#sk-share">${t('查看分享图','View snapshot')} ↓</a></div></div>
     <div class="wrap sk-work">
     <div class="sk-profile"><label>${t('游戏名','Player')}<input id="sk-name" maxlength="32" placeholder="${t('选填','Optional')}"></label>
     <label>${t('集团','Corporation')}<input id="sk-corp" maxlength="32" placeholder="${t('选填','Optional')}"></label>
@@ -145,7 +209,8 @@
       input.disabled=boost&&!v;
       row.firstElementChild.disabled=pos<=+input.min;
       row.lastElementChild.disabled=input.disabled||pos>=+input.max;
-      input.parentElement.style.setProperty('--fill',100*pos/input.max+'%');
+      const ticks=input.previousElementSibling.children;
+      for(let j=0;j<15;j++)ticks[j].classList.toggle('lit',j<value);
       if(boost) row.parentElement.querySelector('b').textContent=value;
     }
   }
@@ -188,7 +253,24 @@
     if(e.target.matches('.sk-off summary'))e.preventDefault();
   });
   root.addEventListener('pointerdown',e=>{
-    if(e.target.type==='range'){remember();dragging=e.target}
+    const track=e.target.closest('.sk-track');
+    if(!track||e.button!==0)return;
+    const bar=track.querySelector('input');
+    if(bar.disabled)return;
+    bar.focus({preventScroll:true});
+    track.setPointerCapture(e.pointerId);
+    remember();
+    dragging=bar;
+    chooseTick(e);
+  });
+  function chooseTick(e){
+    const track=dragging.parentElement;
+    const r=track.getBoundingClientRect();
+    const tick=Math.min(+track.dataset.last,Math.floor(15*(e.clientX-r.left)/r.width)+1);
+    setLevel(dragging,tick<=0?0:Math.max(1,tick-track.dataset.first+1));
+  }
+  root.addEventListener('pointermove',e=>{
+    if(dragging&&dragging.parentElement.hasPointerCapture(e.pointerId))chooseTick(e);
   });
   for(const event of ['pointerup','pointercancel'])window.addEventListener(event,()=>dragging=null);
   root.addEventListener('input',e=>{if(e.target.type==='range')setLevel(e.target,+e.target.value)});
@@ -210,7 +292,7 @@
     sets.forEach((section,j)=>{
       for(const el of section.querySelectorAll('article')){
         const cat=j?j+2:el.dataset.name===ships[3]?2:1;
-        el.hidden=!!((tab&&cat!==tab)||!(el.dataset.name+' '+el.querySelector('h3').textContent).toLowerCase().includes(query));
+        el.hidden=!!((tab&&cat!==tab)||!(el.dataset.name+' '+(zh[el.dataset.name]||'')+' '+el.querySelector('h3').textContent).toLowerCase().includes(query));
       }
       section.hidden=!section.querySelector('article:not([hidden])');
     });
@@ -347,6 +429,13 @@
       await navigator.clipboard.write([new ClipboardItem({'image/png':png()})]);
       report(t('图片已复制，可以粘贴到聊天中。','Image copied. Paste it into chat.'));
     }catch{report(t('浏览器无法复制图片，请用「下载图片」。','Copy unavailable. Use Download PNG instead.'))}
+  };
+  const publish=document.createElement('button');
+  publish.textContent=t('分享到星海拾影','Post to gallery');
+  $('text').after(publish);
+  publish.onclick=async()=>{
+    try{window.openGalleryPost('modules',await png())}
+    catch{report(t('暂时无法打开分享窗口，请刷新。','Could not open the sharing dialog. Please reload.'))}
   };
   $('text').onclick=async()=>{
     const lines=[player(),!data.hide&&data.corp,date(),count(modules)+t(' 个模组',' modules')+' · '+t('圣物容量 ','Relic capacity ')+relics(),

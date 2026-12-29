@@ -12,8 +12,12 @@ from sections import roster, inline_data, index_article
 HERE = Path(__file__).parent
 COPY = json.loads((HERE / 'en.json').read_text())
 COPY.update({
-    '模组':'Skills', '模组等级':'Skills',
-    '模组等级 · 红色太阳 | Hades’ Star':'Skills · Sol Ruber | Hades’ Star',
+    '模组':'Modules', '/ 模组':'/ Modules',
+    '星海拾影':'Gallery', '/ 星海拾影':'/ Gallery',
+    '星海拾影 · 红色太阳 | Hades’ Star':'Gallery · Sol Ruber | Hades’ Star',
+    '分享游戏截图和模组图':'Share screenshots and module cards',
+    '翻翻旧版的星图，晒晒刚打完的那一局，或是给队友看看你的模组。':'Revisit old star maps, share a moment from your last match or show your crew your modules.',
+    '模组 · 红色太阳 | Hades’ Star':'Modules · Sol Ruber | Hades’ Star',
     '记录舰船和模组等级，生成一张可以发给队友的配装图。':'Track your ships and modules and share a snapshot with your crew.',
     '请开启 JavaScript 使用模组工具。':'Enable JavaScript to use the skills editor.'
 })
@@ -108,6 +112,7 @@ def localized(page, src, players, search):
     src = src.replace('lang="zh-CN"', 'lang="en"').replace('content="zh_CN"', 'content="en_US"')
     src = re.sub(r'((?:src|href)="|url\()(assets/|[\w-]+\.css)',r'\1../\2',src)
     src = src.replace('src="skills.js?', 'src="../skills.js?')
+    src = src.replace('src="gallery.js?', 'src="../gallery.js?')
     # Copy the searchable, in-game name even when the English brand changes.
     src = src.replace(f'class="copy-target">{COPY["红色太阳"]}<','class="copy-target" lang="zh-CN">红色太阳<')
     src = src.replace('</b><small>SOL RUBER CORP.</small>', '</b><small>HADES’ STAR</small>')

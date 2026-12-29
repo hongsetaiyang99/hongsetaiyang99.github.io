@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "content"
 OUT = ROOT / "_site"
 PAGES = {
-    "skills": ("模组等级", "SKILLS", "记录舰船和模组等级，生成一张可以发给队友的配装图。"),
+    "skills": ("模组", "MODULE WORKSHOP", "记录舰船和模组等级，生成一张可以发给队友的配装图。"),
     "index": ("首页", "", "红色太阳是《Hades’ Star》里的中文集团。这里有我们的白星战报、老照片和团里人写的文章。"),
     "corporation": ("红色太阳", "CORPORATION PROFILE", "2020 年，TaoTao 建了红色太阳。刚建团时，团里人最多的那一拨才 60 级左右。"),
     "branch": ("白虹贯日", "AFFILIATED CORPORATION", "移民者用小号「移民尊者」建的分团。建团那天正好是 2026 年 2 月 14 日。"),
@@ -26,7 +26,7 @@ PAGES = {
     "archive": ("白星战报", "WHITE STAR ARCHIVE", "记得对手的名字，或者大概是几月打的，就能往下找。"),
     "history": ("集团简史","CORPORATION HISTORY","这份团史是大家凭记忆一点点拼出来的。有些事只记得大概月份，有些连哪天打的、比分多少都还查得到。"),
     "notices": ("集团公告", "BULLETIN", "游戏更新、白星出战安排与团内通知。"),
-    "memories": ("老版本回忆", "FROM THE ALBUM", "移民者才 67 级那会儿，白星长这样。点照片看原图。"),
+    "memories": ("星海拾影", "PHOTO GALLERY", "翻翻旧版的星图，晒晒刚打完的那一局，或是给队友看看你的模组。"),
     "journal": ("团刊","CORPORATION JOURNAL","红活怎么分工，冰行星的槽位留到几点，还有老玩家眼里的「和白」。"),
     "first-red-star": ("第一次红活的回顾与复盘", "RED STAR · 54", "第 54 季红活，移民者记下了我们最早的两版分工。"),
     "red-star-56": ("第 56 季红活记录", "RED STAR · 56", "19 个账号打了 205 场，共 2,429,454 分。每个号打了哪一级、跑了几趟，都列在表里。"),
@@ -58,9 +58,13 @@ def navigation(current):
 
 def body(key):
     if key == "skills":
-        return '<div id="skills"></div><noscript>请开启 JavaScript 使用模组工具。</noscript>'
+        return '@@PAGE_HERO@@<div id="skills"></div><noscript>请开启 JavaScript 使用模组工具。</noscript>'
+    if key == "index":
+        return read("home").replace("老版本回忆", PAGES["memories"][0]).replace("翻看旧版游戏截图", "分享游戏截图和模组图")
+    if key == "memories":
+        return read(key).replace('<section class="album', '<div id="gallery"></div><section id="classic-board" class="album')
     if key not in PROFILES:
-        return read("home" if key == "index" else key)
+        return read(key)
     title, story = PROFILES[key]
     name, english, _ = PAGES[key]
     return (read("branch").replace("@@CORP@@", key).replace("@@GROUP@@", name)
@@ -228,7 +232,8 @@ def copy_static():
     # Bundle local HStar Hub icons only on the Skills page.
     tools = ROOT / "tools"
     OUT.mkdir(exist_ok=True)
-    shutil.copyfile(tools / "skills.css", OUT / "skills.css")
+    for name in ("skills.css", "gallery.js", "gallery.css"):
+        shutil.copyfile(tools / name, OUT / name)
     catalog = (tools / "skill-icons.json").read_text()
     (OUT / "skills.js").write_text((tools / "skills.js").read_text().replace("__ICONS__", catalog))
     # Keep the original public URLs even though the source files are grouped.
@@ -255,7 +260,7 @@ def main():
     articles = {}
     # Render articles before their index so search includes generated tables and charts.
     versions = {name: sha256((OUT / name).read_bytes()).hexdigest()[:12]
-                for name in ("skills.js", "skills.css", "style.css", "theme.css", "roster.css", "members.js", "app.js", "interface.js", "journal.css", "visual.css", "records.js", "reading.js")}
+                for name in ("gallery.css", "gallery.js", "skills.js", "skills.css", "style.css", "theme.css", "roster.css", "members.js", "app.js", "interface.js", "journal.css", "visual.css", "records.js", "reading.js")}
     records_text = (OUT / "records.js").read_text().splitlines()[0]
     records = json.loads(records_text.removeprefix("const matches = ").removesuffix(";"))
     for key in sorted(PAGES, key=lambda k: k == "journal"):
@@ -306,6 +311,8 @@ def main():
         if key in ("member", "members"):
             html = html.replace("</head>", '<link rel="stylesheet" href="roster.css?v=1">\n</head>')
         html = html.replace("</head>", '<link rel="stylesheet" href="visual.css?v=1">\n</head>')
+        if key in ("memories", "skills"):
+            html = html.replace("</head>", '<link rel="stylesheet" href="gallery.css?v=1"><script defer src="gallery.js?v=1"></script></head>')
         if key == "skills":
             html = html.replace("</head>", '<link rel="stylesheet" href="skills.css?v=1"><script defer src="skills.js?v=1"></script></head>')
         for filename, version in versions.items():

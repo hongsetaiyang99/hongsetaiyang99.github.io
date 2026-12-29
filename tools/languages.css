@@ -162,7 +162,7 @@ html:lang(en) .page-mast .breadcrumb{display:inline-block;margin-bottom:.7rem}
 html:lang(en) .archive-numbers,html:lang(en) .match-rating{letter-spacing:0}
 html:lang(en) .recent-row,html:lang(en) .portal-grid a{overflow-wrap:anywhere}
 @media(min-width:1024px) and (max-width:1260px){
-  .topbar .main-nav{gap:clamp(9px,1.3vw,17px)}
+  .topbar .main-nav{gap:clamp(8px,calc(5vw - 44px),17px)}
   .topbar .nav-inside{gap:10px}
   .topbar .nav-actions{gap:1px}
   html:lang(en) .topbar .main-nav :is(a,summary){font-size:14px}
