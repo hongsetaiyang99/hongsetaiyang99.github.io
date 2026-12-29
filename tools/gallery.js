@@ -130,12 +130,15 @@
     <button id="sr-close" aria-label="${t('关闭','Close')}" autofocus><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M5 5L19 19M5 19L19 5"/></svg></button>
     </div><div id="sr-scroll"><div id="sr-art"></div></div>`;
   document.body.append(viewer);
+  const classicClose=document.querySelector('.photo-viewer [data-close]');
+  if(classicClose)classicClose.replaceChildren($('close').firstElementChild.cloneNode(true));
   const art=$('art'),zoom=$('scale'),pane=$('scroll');
   let magnification=1;
   function scale(value){
     magnification=value;art.classList.toggle("fit",value===1);
     art.style.width=value*100+'%';
-    zoom.textContent=value===1?'＋':value+'×';
+    if(value===1)zoom.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg>';
+    else zoom.textContent=value+'×';
     zoom.setAttribute('aria-label',value===4?t('恢复原大小','Reset zoom'):t('放大图片','Zoom in'));
   }
   zoom.onclick=()=>scale(magnification===4?1:magnification*2);
@@ -217,6 +220,16 @@
     if(next===undefined)return;
     e.preventDefault();tabs.children[next].click();tabs.children[next].focus();
   };
+  // Measure the unrotated print again on image load, wrapping, or a column change.
+  const prints=new ResizeObserver(entries=>{
+    for(const {target} of entries){
+      const height=target.offsetHeight;
+      if(!height)continue;
+      // Limit corner overhang to 9px even on very tall phone captures.
+      target.style.setProperty('--tilt-limit',Math.atan(18/height)+'rad');
+      target.style.gridRowEnd='span '+Math.ceil((height+32)/4);
+    }
+  });
   function album(group){
     const panel=make('section',''),tab=make('button',sections[group]);
     tab.id='album-'+group;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',group);
@@ -255,17 +268,17 @@
           try{
             await request('/withdraw',{key,token:proof(key)});
             localStorage.removeItem(prefix+key);
-            figure.remove();
+            prints.unobserve(figure);figure.remove();
             if(!grid.childElementCount)load();
           }catch{del.disabled=false;state.textContent=t('撤回失败，请检查网络和发布凭证。','Could not withdraw. Check your connection and browser data.')}
         };
         cap.append(del);
       }
-      figure.append(cap,open);grid.append(figure);
+      figure.append(cap,open);grid.append(figure);prints.observe(figure);
     }
     async function load(append=false){
       const thisRun=++run;
-      if(!append){grid.replaceChildren();cursor=null}
+      if(!append){for(const f of grid.children)prints.unobserve(f);grid.replaceChildren();cursor=null}
       more.hidden=true;state.textContent=t('加载中…','Loading…');
       try{
         const result=await request('/photos?group='+group+(cursor?'&cursor='+encodeURIComponent(cursor):''));

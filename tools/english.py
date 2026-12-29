@@ -10,7 +10,9 @@ from copy import deepcopy
 from sections import roster, inline_data, index_article
 
 HERE = Path(__file__).parent
+import fieldguide
 COPY = json.loads((HERE / 'en.json').read_text())
+COPY.update(fieldguide.COPY)
 COPY.update({
     '模组':'Modules', '/ 模组':'/ Modules',
     '星海拾影':'Gallery', '/ 星海拾影':'/ Gallery',
@@ -108,7 +110,11 @@ def localized(page, src, players, search):
     if page == 'members':
         src = re.sub(r'(<div id="member-grid">).*?(</section></div>)',
                      lambda m:m[1]+roster(players)['ROSTER']+'</div>', src, count=1, flags=re.S)
+    if page == 'handbook':
+        src = re.sub(r'<!--guide-->.*?<!--/guide-->', '<!--guide-->', src, flags=re.S)
     src = TOKENS.sub(token,src)
+    if page == 'handbook':
+        src = src.replace('<!--guide-->', fieldguide.article(en=True))
     src = src.replace('lang="zh-CN"', 'lang="en"').replace('content="zh_CN"', 'content="en_US"')
     src = re.sub(r'((?:src|href)="|url\()(assets/|[\w-]+\.css)',r'\1../\2',src)
     src = src.replace('src="skills.js?', 'src="../skills.js?')

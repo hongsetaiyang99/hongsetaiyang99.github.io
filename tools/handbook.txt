@@ -1,0 +1,249 @@
+# home 从黄星起家|home Home system
+p “你的黄星怎么这么赚钱？”“我天天缺氢，怎么办？”“帮我看一眼，这三条船该带什么？”|“How does your Yellow Star earn so much?” “I’m out of hydrogen again. What am I doing wrong?” “Got a second to look at my three ships?”
+p 这几个问题，我在群里来来回回答了好多遍。后来一想，干脆把自己的账本摊开。你可以先照着配一趟船，回来看看氢还剩多少，哪条船差点没赶上星门。下一趟该改什么，心里就有数了。|I’ve answered these questions in chat so many times that I finally decided to open my logbook. Try one of my builds for a run. When you get home, check your hydrogen and think about which ship barely made the gate. That’ll tell you what to change next time.
+> 这份指南记的是我在 2026 年 7 月的打法。R 指普通红星，D 指暗红，数字是等级。下面的表格每行列出升到这一级、或建造第几个设施的花费。d、h、m、s 分别是天、小时、分、秒。版本变了，记得以游戏内的说明为准。|These are my notes from July 2026. R means a regular Red Star, D a Dark Red Star. The number is the level. Each table row gives the cost of reaching that level or building the next station. Times use d, h, m and s. Check the game for changes since then.
+## 每天上线，先收哪几笔钱？|Where the credits come from
+p 刚到黄星，先把家门口的冥犬清掉，给运输舰开一条安全的路。接着殖民、造船、开新区。哪天觉得钱攒得慢了，我会挨个查这五笔收入。|Clear the Cerberus ships close to home so your transports have a safe route. Colonize, build ships and open the next sector. When my balance stops growing, I check five sources of income.
+p ① 行星每小时产的星币和氢，集团加成也算在内。② 星球和卫星攒下的货物。③ 左上角的每日任务，红扫升了，奖励也跟着涨。④ 从红星带回来的神器，研究和拆解都有收入。⑤ 每天的红星金矿和蓝星奖励，前者看红扫，后者看战列舰等级。|First, hourly income, including your corporation bonus. Second, shipments from planets and moons. Third, daily objectives in the top left, which pay more as your scanner improves. Fourth, research and salvage. Finally, daily gold from Red Stars and Blue Star rewards. The scanner sets the first payout and your battleship sets the second.
+@ 1,5,9 黄星、殖民地与每日任务|Your star, a colony and a daily objective
+## 十六颗星球，先升哪一颗？|Which colony gets the next upgrade?
+p 我会摊开来升。第一颗星球有两颗卫星，看着热闹，星币和氢的时产却只有基准的 70% 和 50%。卫星只出货，不增加储量和时产。再看最后一颗，货物加成高，氢气储量却是零。只盯一颗升，很快就会碰上短板。|I spread upgrades around. The first planet looks busy with two moons, but produces only 70% of the base credits and 50% of the base hydrogen per hour. Moons produce shipments only. The last planet has excellent shipments and no hydrogen storage. Concentrate on either one and you’ll soon hit a bottleneck.
+p 星球最高 64 级，升级有红扫门槛。星球升到 5、7、14、20、25、30、35 级，分别要 R2 到 R8。到了 13 级，升级耗时每级多半天，最长 20 天。氢气基础时产在 19 级达到每小时 36，再乘上各星球的系数。|Planets go up to level 64. Levels 5, 7, 14, 20, 25, 30 and 35 require R2 through R8 respectively. From level 13, upgrades take half a day longer per level, up to 20 days. Base hydrogen production caps at 36 per hour at level 19, before the planet multiplier.
++ 十六颗星球的殖民费用与产出|Colonization costs and output for all 16 planets
+= 199,planet0,planet1,planet2,planet3 星球/殖民费/星币时产/氢气时产/储氢/货物|Planet/Cost/Credits per h/H₂ per h/Storage/Shipments
+-
+# income 货运与氢气|income Trade & hydrogen
+p 新手问我怎么跑货，我一般先问一句，你那艘运输舰能装几吨？前期一趟装不了几件，来回跑还得烧氢。先交给货运中继，省心，还有加成。|When someone asks how to run shipments, I ask how many tons their transport holds. Early on, you burn fuel shuttling a handful of shipments back and forth. Use the Shipment Relay and collect the bonus.
+## 到了 R6，为什么突然缺氢？|Why does the tank run dry at R6?
+p 你要是刚把所有中继都拉到 6 级，先把前三颗星球的档位调下来，再看一天的收支。以表里的数为例，从 6 档退到 5 档，一次消耗就从 80 降到 60。省下的氢，够不够你再扫一趟红星？|If you just set every relay to 6, turn down the first three planets and watch a full day’s balance. Dropping one setting from 6 to 5 cuts the cost from 80 to 60. Is that enough to pay for another scan?
++ 货运中继 · 移动一次耗氢 100|Shipment Relay · 100 hydrogen to move
+= 39,43,40,41,42 等级/星币/红扫/耗氢/最高加成/用时|Lv./Credits/RS/H₂/Max bonus/Time
+-
+@ 16 先调中继，再决定要不要升级采矿舰。|Try a lower relay setting before upgrading your miner.
+p 想多产氢，我优先升创世纪、氢气复制器和恒星收割者。矿藏富集在黄星用不了。别打算从红星捎一船氢回来，采矿舰一跃迁，氢舱就清空了。运输舰出门前也得卸干净，别把上趟的神器一起带走。|For more hydrogen I upgrade Genesis, Hydrogen Replicator and the Star Harvester. Enrich won’t work at home. A miner loses its cargo when it jumps. Empty returning transports before sending them out again, too, or you’ll lose the artifacts you just brought back.
+@ 47,48,49 恒星收割者的工作状态与产出|Star Harvester status and output
++ 恒星收割者 · 每天给有短距扫描仪的星区补氢|Star Harvester · daily hydrogen in sectors with scanners
+= 169,170,171 等级/星币/升级时间/新增氢气|Lv./Credits/Upgrade/New H₂
+-
+p 收割者放在恒星区。它工作时，短距扫描仪会变紫，升级期间又变回原色。一个星区最多留住 14 颗小行星，已经挤满的地方，再按创世纪也留不住多出来的那几颗。|Put the harvester in the star sector. The short range scanners turn purple while it works and revert during upgrades. A sector holds 14 asteroids. Don’t spend a cast of Genesis on a full one.
+## 什么时候值得自己跑货？|When would I start running shipments?
+p 等曲道铺得差不多了再说。R5 能建两对枢纽，从 R6 到 R10 又依次多两对、三对、两对、一对、两对。铺满是十二对，一个星区最多放八个枢纽。我习惯把枢纽紧贴星球正下方，船一到就好装卸。|Wait until your lanes connect most colonies. R5 gives you two pairs of hubs. R6 through R10 add two, three, two, one and two pairs. That makes 12 pairs, with up to eight hubs per sector. I tuck each hub just beneath its planet to keep the last stretch short.
+p 群里说的“运货三件套”，就是货运计算器、贸易爆发和运输无人机。我到 R9、R10 才认真折腾这套。按我家的航线算，无人机升到 13 级才开始划算。你要是还在为下一趟红星攒氢，先别急。|The three modules I use together are Shipment Computer, Trade Burst and Shipment Drone. I waited until R9 or R10. On my routes the drone only began to pay off at level 13. If you’re still saving hydrogen for the next Red Star, give it time.
++ 曲道枢纽 · 每对的造价与红扫要求|Warp Lane Hubs · cost per pair
+= 49,50,52 第几对/星币/红扫/用时|Pair/Credits/RS/Time
+-
+# scan 短距扫描仪|scan Scanner route
+p 早期一台扫描仪只要几百星币，最后一台却要四百万，扫一次还得再交四百万。开第一圈时多想一步，最后就能少等好几天。|Your first scanner costs a few hundred credits. The twelfth costs four million to build and another four million to scan. A little planning on the first ring saves days on the last one.
+p 先找到中央的黄星，在它正下方放第一台。接着往左下走，沿外圈绕一圈，最后在恒星正下方第二格放好第十二台，补上最底下一格。每幅图都把黄星朝向摆在同一个位置，你可以直接拿自己的星图对照。|Find the yellow star and place the first scanner directly below it. Move down and left, work around the rim and finish two hexes directly below the star to uncover the last sector at the bottom. Every diagram has the same orientation so you can compare it with your map.
+> 黄点是恒星，绿点是本次摆放的位置，深蓝点是前几台扫描仪。绿色六边形是这一步新开的星区，蓝色是已经扫过的区域。|The yellow dot is the star. The green dot marks this scanner and dark blue dots mark earlier ones. Green hexes open on this scan. Blue sectors were already visible.
+~
+p 对照第 11 步看看，最下面还黑着一格。第 12 台得放在能碰到它的地方。要是前面漏了一角，最后可能还得补第 13 台。挪一次只花 25 氢，开扫前值得再数一遍。|At step 11 there’s still a dark hex at the bottom. The twelfth scanner has to reach it. Leave a corner out earlier and you may need a thirteenth. Moving a scanner costs just 25 hydrogen, so count those hexes before starting the scan.
++ 十二台扫描仪的建造与扫描费用|Build and scan costs for all twelve placements
+= 56,58,59,60 序号/建造费/建造时间/扫描费/扫描时间|No./Build/Build time/Scan/Scan time
+-
+@ 17,18 星图上的短距扫描仪与已探索区域|A Short Range Scanner and the revealed sectors
+# stations 贸易、研究与外交|stations Stations
+## 太空贸易站|Trade Station
+p 贸易站每天出货，位置却挑剔得很。它要占星区正中，不能跟星球同区，也不能挨着另一座贸易站。想让两座设施重叠，先把别的设施摆到正中，再把贸易站挪过去。搬一次要 1,000 氢，最好提前留好位置。|Trade Stations generate shipments daily and insist on the center of the sector. Avoid planets and sectors next to another Trade Station. To stack two structures, position the other one first. Moving a Trade Station costs 1,000 hydrogen.
+@ 19 先看相邻星区，再选贸易站的位置。|Check neighboring sectors before placing a Trade Station.
++ 贸易站 · 建造 2,000 星币，后续每级 5,000|Trade Station · 2,000 credits to build, 5,000 per upgrade
+= 68,69,70 等级/红扫/用时/货物上限|Lv./RS/Time/Shipments
+-
+## 太空研究站|Research Station
+p 研究站花 1,000 星币，移动花 25 氢。我回家先看它有没有在转，空着就补神器。花水晶买来的神器也要排队研究，加成固定 50%，吃不到集团加成。我宁愿再打一趟红星。|The Research Station costs 1,000 credits and takes 25 hydrogen to move. First thing back home I check whether it’s running. Even artifacts bought with crystals have to wait in line, and their fixed 50% bonus ignores the corporation bonus. I’d rather run another Red Star.
+@ 20,21 左边在研究，右边正闲着。|Research in progress on the left, idle on the right.
+## 太空外交站|Diplomacy Station
+p 三座外交站分别要 25,000、500,000 和 4,000,000 星币。解锁看星币上限。连好以后，一个黄星里最多能见到四位指挥官的船。去朋友家可以帮忙清冥犬、运神器，可别惦记人家矿区里的氢。你也没法替他送货。|The three stations cost 25,000, 500,000 and 4,000,000 credits. Your credit cap determines access. With all three links, four commanders can have ships in one system. You can clear Cerberus and ferry artifacts for a friend. You can’t mine their hydrogen or deliver their shipments.
+p 说好换神器，船也到了，怎么装不上？两边都点进“查看外交”，确认“允许装卸神器”已经打开。新手想找老玩家要几件神器，也别忘了先打个招呼。|Agreed on a trade but can’t load the artifact? Both players should check the artifact transfer permission in the diplomacy panel. And if you’re asking a veteran for a few spare artifacts, say hello first.
+@ 22,23 外交站与装卸权限|Diplomacy and transfer permissions
+# ships 船坞与配装|ships Fleet builds
+p 船坞满级能养 16 艘常规舰。按战列、采矿、运输的顺序，我喜欢 4∶4∶8。要是忙着跑货，就换成 3∶3∶10。船体在战斗中升完级，红星里的船会跟着升，蓝星和白星得等结算。想认船，可以对照<a href="fleet.html">舰队图鉴</a>里的七级舰影。|A fully upgraded Shipyard holds 16 regular ships. I use four battleships, four miners and eight transports, or three, three and ten for heavier trade. A hull upgrade applies during a Red Star, but Blue and White Stars wait until the match ends. The <a href="fleet.html">fleet gallery</a> shows all seven hull levels.
++ 船坞造价与舰队上限|Shipyard costs and fleet limits
+= 91,94,93 等级/星币/用时/舰数|Lv./Credits/Time/Ships
+-
+## 采矿舰 · 先看去哪儿采|Miners · fit for the destination
+p 在家我用采矿增速、氢气复制器、远程采矿、创世纪和矿物粉碎。远程采矿至少升到 3 级再装，否则一开，你可能会盯着进度条怀疑人生。|At home I run Mining Boost, Hydrogen Replicator, Remote Mining, Genesis and Crunch. Get Remote Mining to level 3 before fitting it, unless you enjoy staring at progress bars.
+@ 38 黄星采矿舰|Yellow Star miner
+p 到了红星，把复制器换成神器强化。槽位宽裕了，再带矿藏富集配合创世纪，最后添一架自爆无人机去挖金矿。白星要送多少氢、送到哪里，听指挥安排。|In a Red Star I swap the replicator for Artifact Boost. With extra slots, add Enrich after Genesis and a Blast Drone for gold. In a White Star, ask the caller how much hydrogen to deliver and where.
+@ 39 红星采矿舰|Red Star miner
++ 采矿舰 · 每级多一个采矿槽和一个可选星区|Miner · one more slot and sector per level
+= 112,113,115,116,117,118,119 等级/建造/升级/用时/氢舱/黄星采速/红星采速/白星采速|Lv./Build/Upgrade/Time/Hold/Yellow/Red/White
+-
+## 运输舰 · 去的时候留空，回来时装满|Transports · out empty, home full
+p 在家装货仓拓展、急速货运就好。到了 R10，要自己跑货了，再把运输无人机带上。|At home, Cargo Bay Extension and Rush will do. Add Shipment Drone when you start running your own routes around R10.
+@ 40 黄星日常|Everyday shipments
+@ 41 铺好曲道后的运货配置|After the warp network is in place
+p 红星那一趟，路上要过火线，回来还得赶时间。我会补上潜行和红巨星生命延长。白星换成圣物无人机和调度，潜行照留。|On a Red Star run I need to cross enemy fire and beat the clock, so I add Stealth and Red Star Life Extender. In a White Star I keep Stealth and take Relic Drone and Dispatch.
+@ 42 白星运圣物|White Star relic runs
++ 运输舰 · 每级多一个运输槽|Transport · one additional slot per level
+= 101,102,104,105 等级/建造/升级/用时/基础吨位|Lv./Build/Upgrade/Time/Tons
+-
+## 战列舰 · 我常用的四套|Battleships · my four regular builds
+p 群里说的“大火”是大型火炮，“A 盾”是阿尔法护盾，“修机”和“火机”分别是维修、火箭无人机。战斗槽还没开齐的话，我先放单枪匹马，再放瞬间传送、电磁脉冲，最后补放缓时间。|In Chinese chat, 大火 means Mass Battery, A 盾 means Alpha Shield, and 修机 and 火机 are Repair and Rocket Drones. With limited combat slots I fit Solitude first, followed by Teleport, EMP and finally Suspend.
+@ 43 红星常用的“轮椅”配装。大型火炮、再生护盾、电磁脉冲、瞬间传送、单枪匹马、放缓时间、维修无人机。|The forgiving Red Star build we call the “wheelchair”. Mass Battery, Regenerating Shield, EMP, Teleport, Solitude, Suspend and Repair Drone.
+@ 44 红星爆发。大型火炮、阿尔法护盾、单枪匹马、瞬间传送、报仇雪恨、武器增幅器、维修无人机。|Red Star burst. Mass Battery, Alpha Shield, Solitude, Teleport, Vengeance, Weapon Amplifier and Repair Drone.
+@ 45 红星跳援。大型火炮、再生护盾、电磁脉冲、瞬间传送、单枪匹马、信仰之跃、火箭无人机。|Red Star reinforcement. Mass Battery, Regenerating Shield, EMP, Teleport, Solitude, Leap and Rocket Drone.
+@ 46 蓝星。大型火炮、阿尔法护盾、捆绑、瞬间传送、屏障、报仇雪恨、维修无人机。这套是我的偏好，你按自己的手感换。|Blue Star. Mass Battery, Alpha Shield, Bond, Teleport, Barrier, Vengeance and Repair Drone. Change whatever feels awkward to you.
++ 战列舰 · 2、4、5、6 级开战斗槽，3、7 级开无人机槽|Battleship · combat slots at 2, 4, 5 and 6, drones at 3 and 7
+= 126,128,129,130,131 等级/升级/用时/耐久/黄星每秒维修/蓝星奖励|Lv./Upgrade/Time/Hull/Repair per s/Blue reward
+-
+# red 红星与神器|red Red Stars
+p 红星给你十分钟。我进场先找回程的星门，再看要打哪颗球。战列舰清完一片，运输舰还得飞过去、装货、飞回来。别光盯着战列舰的血条，超新星爆炸的时候，来不及回家的船就真没了。|You have ten minutes. I find my return gate before I pick a planet. After the battleship clears a path the transport still has to get there, load and fly home. Keep one eye on the clock. Ships caught in the supernova are gone for good.
+@ 50,51,52 同一颗红星，从平静到爆炸前夕。|A Red Star as it approaches supernova.
+p R1 只有 3 个星区，R2 有 7 个，R3 有 13 个，R4 到 R8 有 19 个，R9 到 R11 有 21 个。开场过了五分钟就不能再加入。大家看到的神器和氢各算各的，创世纪、矿藏富集和延长的时间却是全队共享的。|R1 has three sectors, R2 seven, R3 thirteen, R4–8 nineteen and R9–11 twenty-one. Entry closes after five minutes. Artifacts and hydrogen are personal, but everyone benefits from Genesis, Enrich and extra time.
++ 红星扫描仪 · 首次教学扫描免费|Red Star Scanner · the tutorial scan is free
+= 295,296,scan 等级/建造或升级/用时/扫描耗氢|Lv./Cost/Time/H₂ per scan
+-
+p R6 开始留意传送门。到了 R7，要提防截击舰从背后摸过来。R10 又多了幽魂，刷新位置难猜。越是快打完的时候，越要回头看一眼运输舰。|Watch for portals from R6 and Interceptors behind your fleet at R7. At R10 Ghosts can appear in unexpected places. That last stretch is when I check on my transports most often.
+@ 53,54 传送门附近的动静|What to watch for near portals
+## 一件神器，是研究还是拆？|Research or salvage?
+p 想要图纸就研究，急着腾舱位可以拆。研究给的星币、经验、蓝图都吃加成，拆解收益、装载和研究时间不变。别只看图纸数量。一级和二级都只出一张，可能出的模组却不一样。想开大型火炮得找三级武器神器，无人机神器要等到 R5。|Research for blueprints and salvage to clear space. Bonuses affect research credits, XP and blueprints, but not salvage, loading or research time. Two artifacts may yield one blueprint each and still have different pools. Mass Battery needs a level 3 weapon artifact. Drone artifacts start at R5.
++ 神器收益与装载时间 · 原稿未列的重量用横线表示|Artifact yields and times · a dash marks missing weight data
+= 322,323,324,325,326,327,328 等级/研究星币/经验/拆解星币/吨位/装载/研究/蓝图|Lv./Credits/XP/Salvage/Tons/Load/Research/Prints
+-
+# dark 暗红车队|dark Dark Red teams
+p 到 R7，扫描界面多了一个暗红选项。D7 起固定 19 个星区，等级越高，星区越大。五颗球里三颗同级，两颗低一两级。普通红星里练熟的那套，进暗红可得收着点用，冥犬打掉的船也回不来了。|At R7 you get the Dark Red option. The map stays at 19 sectors as the sectors themselves grow. Three planets are at the star’s level and two are one or two levels lower. Play more cautiously here. Even ships lost to Cerberus are gone permanently.
+> 全队只有三个战列舰名额。单刷带三艘，两个人由房主带两艘、队友带一艘。三个人就一人一艘。加成开着，扫到就扣一次，放弃也不退。金矿挖了才扣。|You share three battleship slots. Solo, take all three. As a pair, the host brings two and the guest one. With three players, take one each. An enabled bonus is spent on a successful scan even if you abandon it. Gold counts when mined.
+## 群里喊的 A、ss 和 11/11 是什么？|What do A, ss and 11/11 mean?
+p 我跟车时，先从奖杯进“顶级集团”，切到经验榜找集合的集团。进群约好等级，到了集团频道就报 A 加等级，比如 A7。最后到的人看前面两位都准备好了，再发 ss，意思是可以扫了。各车队规矩有差别，跟车前问清楚。|For a pickup run I open the trophy menu, find Top Corporations and switch to the XP leaderboard to find our meeting point. We agree on a level, then type A and the level in corporation chat, for example A7. The last arrival checks everyone is ready and sends ss to start scanning. Ask your group about its own rules.
+@ 74,75 从奖杯进入排行榜|Opening the leaderboards
+p 开扫前核对三件事，集团内、暗红、加成。借团集合的，确认能进这场星再按约定退团。先只出战列舰。出生点在星门对面，轰炸舰可能迎面就是一轮火箭。把出生点附近三四个星区清好，后勤再进来。|Before scanning, check corporation access, Dark Red mode and the bonus. If you borrowed a meeting place, leave as agreed once you can join. Send battleships first. You spawn opposite the gate, possibly in range of a Bomber. Clear the three or four neighboring sectors before bringing in support.
+p 在图上标好各自负责的球，再报创世纪和矿藏富集的等级。报 11/11，就是两样都 11 级。让等级最高的队友先开矿。神器强化高的人尤其别一口气采光，留点底子给下一轮富集。每片矿区创世纪只能放两次，富集可以反复放，前提是矿里还有氢。|Ping your planet and call your Genesis and Enrich levels. 11/11 means both are level 11. Let the strongest pair start the field. If you have a high Artifact Boost, wait a few cycles before mining hard. Genesis works twice per field. Enrich can repeat as long as the asteroids still have hydrogen.
+@ 76 暗红进场后，先商量清哪几片星区。|Agree on the opening sectors before splitting up.
+p 运输舰先去低级球，拿低级神器续时间，再去高级球装好货，回矿区强化。最后别忘了金矿。R10 以上，就算已经到星门口，也别停下来聊天，幽魂可不会等你打完字。|Use a lower-level artifact to extend the clock, load the good ones on the higher planets and return to the mining sector for boosts. Remember the gold. At R10 and above, don’t stop at the gate to chat. Ghosts won’t wait for you to finish typing.
+# enemies 冥犬识别手册|enemies Cerberus
+p 进场看到一团红点，先认出会追后勤的、会拆球的、会把周围一起炸伤的。下面按它们第一次在红星露面的顺序排。图里看不清的地方，点开就能看原图。|In a cluster of red dots I look for three things first. Who will chase the transports, who can destroy a planet and who explodes? Here’s the order you’ll meet them. Open any image for a closer look.
+@ 55,56,57 哨兵舰、护卫舰、截击舰|Sentinel, Guardian and Interceptor
+p <b>哨兵舰与护卫舰。</b>教学红星就有哨兵，600 耐久、200 伤害。R2 的护卫有 5,600 耐久，伤害却只有 50。要是火力全打在护卫身上，躲在后面的哨兵可就打舒服了。|<b>Sentinel and Guardian.</b> The tutorial Sentinel has 600 hull and hits for 200. At R2 the Guardian brings 5,600 hull but hits for only 50. If all your guns are busy with the Guardian, the Sentinel gets a free shot at you.
+p <b>R4 截击舰。</b>普通红星里能同时锁四个目标，暗红里能锁六个。它追过来的时候，先看它的航线会不会穿过你的运输队。|<b>R4 Interceptor.</b> Four targets in a regular Red Star, six in a Dark Red Star. As it turns to follow you, check whether you’re leading it through the transports.
+@ 58,59,60 巨型舰、歼灭舰、轰炸舰|Colossus, Destroyer and Bomber
+p <b>R5 巨型舰。</b>让它连续锁定二十秒，激光就能从 50 爬到 150，再到 500。别在它面前站桩。|<b>R5 Colossus.</b> Hold its attention for twenty seconds and the laser climbs from 50 to 150 to 500. Keep moving.
+p <b>R6 歼灭舰。</b>拆一颗球要三分钟。你刚打掉一艘，第二艘接着拆，沿用的是这颗球原来的倒计时。还得防它临死那一下，普通红星爆炸伤害 2,000，暗红 5,000，范围都是 100 天文单位。|<b>R6 Destroyer.</b> It takes three minutes to destroy a planet. A replacement picks up the same planet’s countdown. Leave room for its final blast, 2,000 damage in regular stars or 5,000 in dark ones within 100 AU.
+p <b>R7 轰炸舰。</b>把它所在的格子和周围六格一起圈出来，运输舰别往里闯。普通红星每 24 秒一轮，火箭能拦，所以也得给拦截留点火力。|<b>R7 Bomber.</b> Trace its sector and the six around it. Keep transports clear. A regular Bomber fires every 24 seconds. Leave a weapon free to shoot down the rockets.
+@ 61,62,63 涅槃舰、随行冥犬与风暴舰|Phoenix, escort and Storm
+p <b>R8 涅槃舰。</b>同盟护盾优先保跟它一起来的冥犬。别只顾追小船，让它的双重激光一直蓄力。普通红星里，两段各十五秒。|<b>R8 Phoenix.</b> Its Ally Shield favors the ships that arrived with it. If you chase the escort, watch the Dual Laser. Each of its two charge stages lasts fifteen seconds.
+p <b>R9 风暴舰。</b>沿固定路线绕圈，射程里每多一艘船就多一发达特，暗红里还要翻倍。达特只有 250 耐久，能拦。别把所有船一起塞进射程。|<b>R9 Storm.</b> It circles a fixed route and fires another dart for every target in range, twice that in dark stars. Each dart has 250 hull and can be intercepted. Stagger your approach.
+@ 64 幽魂舰|Ghost
+p <b>R10 幽魂舰。</b>一组十二艘，R12 有十四艘。R10 可能在全图冒出来，R11 往后多留意星球旁。到门就走，别让运输舰停在门口等下一波。|<b>R10 Ghost.</b> Twelve in a wave, fourteen at R12. They can turn up anywhere at R10. From R11 watch the planets. Jump transports out as soon as they reach the gate.
+@ 65,66,67 九头蛇分裂后的三种体型|The three sizes of Hydra
+p <b>R11 九头蛇。</b>大的一分为二，中型再分出两艘小的。它的密集弹幕最喜欢扎堆的船。看到它，分开走。|<b>R11 Hydra.</b> The large one splits into two medium ships. Each of those splits again. Its Barrage loves a crowd. Spread out.
+@ 68,69 航母及其召来的哨兵|Carrier and its Sentinels
+p <b>R12 航母。</b>把它当成一座会传送的冥犬基地。普通红星里每秒放三艘哨兵，暗红每秒六艘。光清小船，下一拨很快就到了。|<b>R12 Carrier.</b> Think of a Cerberus base that teleports. It spawns three Sentinels per second in a regular star and six in a dark one. Clear only the little ships and you’ll be doing it all day.
++ 黄星的三种冥犬基地|Three Cerberus bases at home
+@ 70,72,73 脆弱、普通、强大三档基地|Weak, regular and strong bases
+p 三档基地的耐久和盾量各为 15,000、50,000、90,000，射程分别为 100、160、240 天文单位。它们每天补充护卫，星区最多留 3、5、7 艘。停火一小时后才开始回盾，每分钟回 10、14、20 点。|Hull and shields are each 15,000, 50,000 or 90,000. Ranges are 100, 160 and 240 AU. Each produces Guardians daily up to a sector cap of three, five or seven. Shields recover at 10, 14 or 20 per minute after an hour without damage.
+-
+# blue 蓝星的最后一圈|blue Blue Stars
+p 打蓝星，我最怕的是刚和人拼完，旁边又慢悠悠开出一条满血船。开打以前先看谁在等你们打完。进场时还剩多少血、哪些模组在冷却，也先看一眼。|My least favorite sight in a Blue Star is a full-health battleship strolling in just as I finish a duel. Before committing, look for the player waiting for you both to weaken. Check your hull and cooldowns before you even queue.
+p 中央危险区每秒扣 150，外面缩进来的黑圈直接无视护盾。就算从黑圈里冲出来也只剩 1 点耐久。这两种伤害差得远，手里捏着阿尔法护盾也别拿外圈试。|The center deals 150 damage per second. The closing ring ignores shields altogether. Escape it and you’re down to one hull point. Even with Alpha Shield ready, don’t test the outer ring.
+p 排位匹配最长等十分钟。拿到名次后，星币看战列舰等级，奖励比例看名次。偶尔你会看到第六名，那是这一局没人拿到第一，名次往后顺延了一位。|Ranked matchmaking times out after ten minutes. Hull level sets your credit pool and placement decides the share. An occasional sixth place means nobody was awarded first, so the places shifted down.
+= points,cash,gas 名次/积分/星币/氢气|Place/Points/Credits/Hydrogen
+p 按当时的奖励，个人积分到 200、400、600，分别有 50、100、200 水晶。冲进前 200、前 50、前三，则分别是 100、200、400 水晶。|At the time of writing, 200, 400 and 600 points earned 50, 100 and 200 crystals. Finishing in the top 200, 50 or 3 earned 100, 200 or 400 crystals respectively.
+# white 白星与时间机器|white White Stars
+p 第一次打白星，你可能会以为船卡住了。这里的时间慢了 600 倍，每 30 秒走一刻，一局打五天。两边各十人，每人一条战列舰，再从采矿舰和运输舰里选一条。采矿舰把氢送到球上，运输舰把圣物送回家。|The first time you enter a White Star you might think your ship has frozen. Time runs 600 times slower, one tick every 30 seconds. A match lasts five days. Each side fields ten players, each with a battleship and either a miner or a transport. Miners deliver hydrogen to planets and transports get the relics home.
+p 我拿这场 0 比 6 的局面举个例子。看见比分，先别忙着追对面的船。点开左上角的“当前恒星”，在“恒星信息”里找到“时间机器”。接下来要看的是自家哪条船能赶上。|Take this 0–6 position. Before chasing the other team, open the current star panel at the top left. Look under Star Info for Time Machine. Let’s see which of our ships can get there in time.
+@ white.webp 白星 HCW-7598。比分上方的绿色按钮，就是时间机器的入口。|White Star HCW-7598. The green button above the score opens Time Machine.
+## 先读一遍已计划指令|Read the queue before adding an order
+p 图里，“寂静”会在 47.6 分钟后开调度，“涅槃”的捆绑和固若金汤都排在 2.6 小时后。这三道指令都排好了，执行却有先后。把时间往前推，先确认到时候两条船各在哪儿。|In the screenshot, 寂静 will activate Dispatch in 47.6 minutes. 涅槃 has Bond and Fortify queued for 2.6 hours from now. Advance the clock and check where each ship will actually be at those times.
+@ time.webp 从“当前时间”往后推，指令旁的蓝色时间标记就能帮你核对先后。|Advance from Current Time and check the blue offsets against the order you expect.
+p 左边的回转箭头能回看十二小时，中间回到现在。右边点一下走三十秒，长按能往后推四十八小时，再远就得一点点按了。你连明天对手往哪走都不知道，没必要一口气排到炸星。|The left arrow rewinds twelve hours. The middle button brings you back to now. Tap the right arrow for thirty seconds or hold it to advance up to 48 hours. Beyond that it’s tap by tap. We don’t even know where the enemy will be tomorrow, so I stop well short of the supernova.
+p 未来指令至少提前四分钟安排，队列最多存二十条。旗舰有自己的指令，但也占名额。规划完，再回到当前时间核对一遍。对面已经在走的航线能推演，藏在对面队列里的下一道命令，你可看不见。|Plan at least four minutes ahead. The queue holds twenty orders, including flagship orders. Go back to the present and check your work. You can project movement the enemy has already started. You can’t see the next order in their queue.
+> 恒星聊天有人旁观。高级成员即使没上场，也能看自家计划。商量战术要选好频道，给人升职也别太随意。|Spectators can read star chat. Senior members can inspect friendly plans even from the sidelines. Choose the right channel for tactics and take care with promotions.
+## 船被打掉了，多久能回来？|How soon can I jump back in?
+p 常规舰主动撤离等十分钟，被打掉等十八小时。旗舰撤回等八小时，被毁等三天。普通船为了赶时间去解散，反倒可能三天出不了船。白星专属舰不占黄星的舰队上限，也不能解散。|A regular ship can return ten minutes after withdrawal or eighteen hours after destruction. A flagship takes eight hours or three days respectively. Disbanding a regular ship to save time can cost three days. Dedicated White Star ships don’t count against the home fleet limit and can’t be disbanded.
+p 扫描期间留在集团，结算那一刻也别跑。赢一场有 100 集团经验和七天最高加成。输了按实际出船算，一条 2 点，两条 4 点。想知道谁调过旗舰，去翻恒星日志。|Stay with your corporation through the scan and be there at settlement. A win gives 100 corporation XP and seven days at the maximum bonus. In a loss each ship fielded earns two XP. The star log shows who called the flagship.
+# events 每日任务与活动|events Objectives & events
+p 任务刷了一个自己还没解锁的模组，别奇怪。任务池按红扫等级开放。能顺路做的，我会留到当天打红、打蓝时一起做。|Don’t be surprised by an objective for a module you haven’t unlocked. Scanner level opens the objective pool. I bundle whatever I can into the day’s Red and Blue Star runs.
++ 几类容易顺手完成的任务|Objectives to combine with a run
+p 在家收 500 氢、开一次研究或拆两件神器。到了 R2，还可以分两趟各送三件同一目的地的货，或让货运计算器自动捡送四件货。R3 用神器强化花 300 氢，R4 用创世纪造两颗小行星，R6 用矿物粉碎采 300 氢。|Collect 500 hydrogen, start research or salvage two artifacts. From R2, deliver three shipments to the same destination twice or automate four with Shipment Computer. At R3 spend 300 hydrogen on Artifact Boost, at R4 create two asteroids with Genesis and at R6 collect 300 hydrogen with Crunch.
+p 还有几项常被我漏掉。用贸易爆发或运输无人机各赚 1,000 星币，用电磁脉冲一次瘫痪两艘船，用防爆护盾挡下 2,000 伤害。碰上命中注定、诱饵无人机或火箭无人机的使用任务，找一颗至少 5 级的红星。|A few I often overlook are earning 1,000 credits with Trade Burst or Shipment Drone, disabling two ships with EMP, or absorbing 2,000 damage with Blast Shield. For Destiny, Decoy Drone or Rocket Drone activation objectives, look for a Red Star of level 5 or higher.
+p 蓝星可以攒 12 积分，或按要求带指定模组赢一场。冥犬任务里，哨兵要三艘，护卫两艘，幽魂十二艘。截击、巨型、涅槃、风暴、九头蛇和航母各自的任务只要一艘。|Earn twelve Blue Star points or win with the named module. Cerberus objectives ask for three Sentinels, two Guardians or twelve Ghosts. Interceptors, Colossi, Phoenixes, Storms, Hydras and Carriers need one kill for their respective objectives.
+-
+@ 79,80 从左下角奖杯里查看本周活动。|Open the trophy menu to see this week’s events.
+p 双倍金矿适用于普通红星和暗红。蓝星双倍只翻星币，氢和积分照旧。白星五倍经验看的是匹配成功的时刻，活动快结束才按扫描，等扫到时可能已经晚了。|Double rich asteroids apply to both kinds of Red Star. Blue Star events double credits only. White Star XP is determined when the match is found. Starting a scan just before the event ends might be too late.
+p 红活看全团的总分。想计分，得在集团内开红。按这期的档位，前 100、前 30、前 10 各有 500、750、1,000 水晶。我建议能单刷 D7 之后再认真冲榜。到底打多少场，盯着当期分数线算。|Red Star events count corporation runs. The top 100, 30 and 10 received 500, 750 and 1,000 crystals respectively. I’d wait until you can solo D7 to chase a ranking. Use the live cutoff to decide how many runs you need.
+@ 81 原稿附表。各级红星的倍率，以及不带时间延长神器回家时的最高分。|The author’s table of event multipliers and maximum scores without taking extension artifacts home.
+# modules 模组怎么升|modules Modules
+p 真要把每一级模组的数值写完，怕是比我的命还长。我只写自己怎么用，什么时候舍得花钱升。先记住两件事。持续型模组从发动那一刻就开始算冷却。想拦火箭，别指望随便一个范围伤害都管用，自爆无人机、脉冲和脉冲护盾是少数例外。|If I tried to list every stat at every level, I’d be here for the rest of my life. Here’s how I use each module and when I’d spend credits on it. Timed modules start cooling down on activation. Most area damage won’t stop rockets. Blast Drone, Pulse and Impulse Shield are exceptions.
+p <a href="#cargo">运输</a>　<a href="#mining">采矿</a>　<a href="#weapons">武器</a>　<a href="#shields">护盾</a>　<a href="#combat">战斗</a>　<a href="#drones">无人机</a>　<a href="skills.html">记录我的等级 ↗</a>|<a href="#cargo">Transport</a> · <a href="#mining">Mining</a> · <a href="#weapons">Weapons</a> · <a href="#shields">Shields</a> · <a href="#combat">Combat</a> · <a href="#drones">Drones</a> · <a href="skills.html">Track my levels ↗</a>
+% fff1a9 cargo 运输模组|fff1a9 cargo Transport
+* 4 级运输舰配 11 级拓展，正好凑到 20 吨。装上会多耗氢，暂时用不着就换下来。 / 越早升越好。|A level 4 transport with a level 11 extension holds exactly 20 tons. Swap it out when you don’t need the space to save fuel. / An early priority.
+* 它能自动捡货。只装这一件，省下的工夫很有限。 / 等运货三件套成形再升。|It automates pickups, but the real payoff comes with the other two trade modules. / Wait for the full set.
+* 黄星用不了，前十级修得也少。白星里我更舍不得消耗圣物。 / 我把钱留给别的模组。|It won’t work at home and repairs little in the first ten levels. I’d rather keep my relics in White Stars. / Low priority.
+* 载货时跑得快，还能省氢。黄、红、白星都用得上。 / 排在潜行之后。|Faster loaded trips save hydrogen in all three systems. / Upgrade after Stealth.
+* 红星、白星过火线很好用。装好后能在运输舰面板里打开自动潜行，间接伤害未必会触发。 / 前期先升到 5 至 6 级。|Enable automatic activation on the transport panel. Indirect threats may not trigger it. / Aim for level 5 or 6 early.
+* 自己跑货要先送十件才能发动。运输无人机上的贸易爆发没有这道门槛。 / 中后期配着计算器一起升。|Deliver ten shipments to activate it manually. A Shipment Drone has no such threshold. / Pair with Shipment Computer later.
+* 运货三件套的主力。无人机自己开模组，曲道没铺好时却很费氢。 / 等航线连起来再投钱。|It activates its own modules, but consumes plenty of hydrogen on an unfinished network. / Invest once your lanes connect.
+* 用一件神器给整场红星续时间，神器等级不限。低级球上顺手拿一件最合算。 / 常打红就往高升。|Spend an artifact of any level to buy time for everyone. Take one from a lower planet. / A priority for regular Red Star runs.
+* 路线固定，容易被人守株待兔。好处是屏障和捆绑拦不住它。 / 打白再升，升级能多装、快装。|Its fixed route invites ambushes, but Bond and Barrier can’t stop it. / Upgrade for White Stars to carry more and load faster.
+* 白星里能挣脱捆绑，直奔远处圣物多的星球，落地还有一圈伤害。 / 打白前先看指挥给你分的路线。|Break Bond and jump toward a distant relic-rich planet, dealing damage on arrival. / Check the caller’s route first.
+* 载货火箭抓不住，解锁代价却很高。真要我选，我更愿意给采矿舰配火箭。 / 先不急着解锁。|Bond won’t catch it, but it’s expensive to unlock. I prefer a rocket on my miner. / No rush.
+% b5a1ff mining 采矿模组|b5a1ff mining Mining
+* 提高采速，配远程采矿正好补上速度损失。 / 觉得采得慢就升。|Offsets the speed penalty of Remote Mining. / Upgrade if mining is your bottleneck.
+* 给星球卸氢时多算一份加成，小数四舍五入。 / 家里天天缺氢就优先点。|Adds extra hydrogen on delivery, rounded to the nearest unit. / Prioritize it if you run dry at home.
+* 在红星把采来的氢用在神器上。先看一舱能装多少，再看下一等级要花多少。 / 别升到一整舱还不够发动。|Use locally mined hydrogen to improve artifacts. / Check the next cost against your miner’s hold.
+* 优先采本区氢最多的小行星，开着时采速会降 75%。 / 至少 3 级再装。|Starts with the richest asteroid in the sector at a 75% speed penalty. / Fit at level 3 or higher.
+* 黄星隔 23 小时用一次。红星冷却五分钟，每区最多用两次。白星一次造两颗。恒星所在的格子不能放。 / 每天都用得上，值得升。|Use every 23 hours at home, twice per Red Star sector with a five-minute cooldown, or once for two asteroids in a White Star. Avoid the central star. / Worth upgrading for daily use.
+* 在红星和白星按比例给小行星补氢，最多到 1,500。已经挖空的补不回来。 / 单刷红星尤其值得升。|Refills live asteroids up to 1,500 in Red and White Stars. Empty ones stay empty. / Great for solo runs.
+* 一口气采掉本区最富的矿。要是把底都掏空了，队友的富集往哪放？ / 我一般停在 5 至 6 级。|Instantly draws from the richest asteroid. Empty the last one and your teammate has nothing to Enrich. / I stop at 5 or 6.
+* 我的采矿舰通常没空槽留给氢气输送。 / 缺图纸时可以跳过。|I rarely have a slot left for Hydrogen Upload. / Skip when resources are tight.
+* 用舱里的氢发射火箭，捆绑也抓不住。10 级能对付暗红截击舰。 / 打白或想试新打法再升。|Spend stored hydrogen on a rocket that ignores Bond. Level 10 can deal with dark Interceptors. / For White Stars or experiments.
+* 采够氢就爆炸，还能派去挖金矿。 / 平时 3 级够用，打白可以更高。|Mines until it explodes. It can collect gold, too. / Level 3 for routine use, higher for White Stars.
+% fbb7c7 weapons 武器模组|fbb7c7 weapons Weapons
+p 刚造的战列舰上那门弱效火炮是初始武器，只能换，不能拆。接下来这九种才是我配船时会选的。|The Weak Battery on your first battleship can be replaced but can’t be removed outright. These are the nine weapons I consider when fitting a ship.
+* 打同一个目标越久越疼，转火就得重新蓄力。红星里小船太多。 / 前期过渡即可。|Builds damage against one target and loses charge on a switch. Red Stars have too many small ships. / A starter weapon.
+* 同时锁三个，换目标也不用等。打红时我最舍不得换的就是它。 / “轮椅”三件套之一，优先升。|Tracks three targets without a retarget delay. The weapon I miss most when I take it off. / A core upgrade for my Red Star build.
+* 不用蓄力，转火的空档却够我着急的。 / 我更愿意升大火。|No charging, but I always notice the delay between targets. / I prefer Mass Battery.
+* 换目标不断蓄力，要一直有两个目标才能打满。传送也不会打断蓄力。 / 打蓝、打白可以试。|Keeps charge through switches and teleportation, but needs two targets for full damage. / Try in Blue and White Stars.
+* 星区里目标越多，单发越疼，转火还是慢。 / 想在蓝星试不同打法可以带。|More targets in the sector mean harder hits, with slow retargeting. / An option for Blue Stars.
+* 比常规武器多 10 天文单位射程，十秒一发。达特能被常规火力拦截。 / 我不优先升。|Ten extra AU of range and a ten-second cycle. Regular weapons can intercept the dart. / Low priority.
+* 射程长，跟队友搭好支援线才出彩。支援伤害不吃放缓时间或武器增幅。 / 先跟白星队友商量。|Long range rewards a coordinated support line. Support damage ignores Suspend and Weapon Amplifier. / Coordinate with your White Star team.
+* 六秒一发，打得很远，敌人贴脸却进了射程盲区。 / 蓝白星留好距离再用。|Fires every six seconds at long range with a blind spot up close. / Keep your distance in Blue or White Stars.
+* 见过冥犬的脉冲吧？玩家手里这门可疼多了，还能清导弹。 / 蓝星碰上它，我先拉开距离。|The player version hits far harder than its Cerberus counterpart and can clear missiles. / I give it room in Blue Stars.
+% 65e1e9 shields 护盾模组|65e1e9 shields Shields
+* 短时间免伤，蓝星的黑圈可不认这面盾。 / 红蓝白都能用，值得升。|Brief immunity won’t save you from the closing ring. / Useful in all three competitive systems.
+* 可以配固若金汤抢位置，停船后效果仍在。 / 打白有需要再升。|Pair with Fortify to claim a position and keep the effect when stopped. / A situational White Star pick.
+* 连着清几个区，中间有机会回盾，省下不少维修。 / “轮椅”的第二件，打红优先。|Recovers between engagements and saves repairs on long clears. / The second mainstay of my Red Star build.
+* 老玩家当年很爱的盾，我现在已经很少带了。 / 暂缓升级。|An old favorite that rarely makes my loadout now. / Hold off.
+* 看的是爆炸中心在不在盾内。只把自己罩进去，挡不住外面炸进来的伤害。 / 打白时尤其有用。|The blast origin must be inside the shield. Covering your ship alone isn’t enough. / Particularly useful in White Stars.
+* 盾量偏少，撞上报仇雪恨尤其吃亏。 / 红星我先升再生护盾。|The small pool makes Vengeance a nasty surprise. / I’d upgrade Regenerating Shield first.
+* 保护周围的队友，唯独不保自己。白星里覆盖得更远。 / 护送队友时升。|Covers nearby allies but leaves its owner exposed. White Stars extend the range. / For escort duty.
+* 一直移动才能按比例减伤，连被捆绑拖着走也算。 / 先想好下一段航线。|Percentage reduction while moving, even when dragged by Bond. / Plan your next waypoint.
+% bafe9c combat 战斗模组|bafe9c combat Combat
+* 红星里按一下，能给旁边的船争取一段输出时间。白星用前先量好范围。 / 前期先升几级。|Buys nearby ships time to fire. Check the radius in White Stars. / Take a few levels early.
+* 红星和白星里，同区有队友的战列舰就不生效，采矿舰和运输舰倒无妨。蓝星里只能有一个对手，冥犬不算。 / “轮椅”的第三件，优先升。|In Red and White Stars, allied battleships in your sector disable the bonus. Miners and transports don’t. In Blue Stars you need exactly one opponent, excluding Cerberus. / The third pillar of my build.
+* 就地停船吸引火力，不会打断脉冲护盾。 / 想好怎么脱身再用。|Stops the ship and draws fire without canceling Impulse Shield. / Plan your exit first.
+* 能甩开捆绑，也能救一条快赶不上星门的船。 / 红蓝白通用，值得升。|Escapes Bond and saves ships running late for the gate. / Useful almost everywhere.
+* 范围里的敌人也吃加成，我喜欢配阿尔法护盾，先保住自己。 / 优先级不高。|Enemies benefit too. Pair with Alpha Shield to survive the exchange. / Lower priority.
+* 本区有敌人才能开，能断捆绑。落点不听你指挥，打红时小心跳进哨兵堆。 / 更适合蓝白星。|Needs a hostile in the sector. Breaks Bond, but the jump might land you among Sentinels. / Better in Blue and White Stars.
+* 敌人传送进来会受伤，被捆绑拖进来的却不会。无人机也能穿过去。 / 蓝白星控制航线很好用。|Damages enemies teleporting in, but not those pulled in by Bond. Drones pass through. / Strong route control.
+* 耐久掉到 2,000 或以下就会触发。用维修无人机抬回血线，冷却好了还能再炸一次。 / 配高等级阿尔法护盾试试。|Triggers at 2,000 hull or less. Repair above the threshold and you can trigger it again after cooldown. / Try with a strong Alpha Shield.
+* 火箭可以拐一次弯，本体却很脆。 / 升级排在后面。|One waypoint lets it turn a corner, but it’s fragile. / Upgrade later.
+* 落地挣脱捆绑，再炸一圈。红星预备五秒，蓝星十秒。白星要等队友开火或挨打。 / 想直接秒歼灭舰，按我当时的数据得升到 13 级。|Breaks Bond on landing and deals area damage. Windup is five seconds in Red Stars and ten in Blue. White Stars need an ally in combat. / In my tests a one-shot Destroyer kill took level 13.
+* 把对手拖到圈外去！可别对着导弹、火箭白按。红星用不了。 / 打蓝白再升。|Drag an opponent outside the ring. Don’t waste it on missiles or rockets. Unavailable in Red Stars. / For Blue and White Stars.
+* 导弹和火箭出膛那一刻就得吃到减速。几个力场重叠时，只算最强的那个。 / 前六级效果有限，后期再投。|Missiles and rockets must be inside the field at launch. Overlapping fields use only the strongest effect. / Modest returns for the first six levels.
+* 像自己打出一枚轰炸火箭。先看最远射程和沿途的屏障。 / 我很少升。|Think of a Bomber rocket of your own. Check range and intervening Barriers. / Rarely a priority.
+* 敌人进区就开始倒计时。对方在引爆前打掉它，这一手就白埋了。 / 选个对手来不及清的位置。|An enemy entering the sector starts the countdown. They can shoot it down before detonation. / Give them as little warning as possible.
+% ffae4d drones 无人机模组|ffae4d drones Drones
+p 无人机从战列舰身后放出来，可以原地不动，也可以给一个路径点。屏障拦得住船，拦不住它们。|Drones launch behind the battleship. Leave them in place or give them one waypoint. They fly straight through Barriers.
+* 发到指定位置，替你吸走敌舰和冥犬的锁定。多目标武器可能还在打你。 / 放完记得看锁定线。|Diverts enemy locks, but a multi-target weapon can still hit you. / Check the targeting lines after launch.
+* 时间到只修一小口，被打爆才会给出当前等级的最大维修量。 / 需要大修时，别把它藏得太好。|Expiry gives a small repair. Destruction delivers the full repair for its level. / Don’t hide it when you need the big heal.
+* 每十二秒向最近的目标打一枚火箭，白星间隔两小时。蓝白星不锁冥犬，还有近距离盲区。 / 放在能持续开火的位置。|Targets the closest enemy every twelve seconds, or two hours in a White Star. Ignores Cerberus in Blue and White Stars. / Stay outside its minimum range.
+* 不会被捆绑，也不能用来触发信仰之跃。 / 我通常把槽位留给修机。|Immune to Bond and can’t trigger Leap. / I usually save the slot for Repair Drone.
+* 带火炮，最后会回到发射时的星区，不能触发信仰之跃。 / 想让它更耐打再升。|Carries Battery, returns to the launch sector and can’t trigger Leap. / Upgrade for more staying power.
+* 固定 3,000 耐久，不能被捆绑，也不能触发信仰之跃。后期单体伤害很可观。 / 前五级收益不明显。|Fixed 3,000 hull, immune to Bond and unable to trigger Leap. Strong late single-target damage. / Limited returns in the first five levels.
+* 一次两架，各有 2,000 耐久。出手就传送一次，传送期间捆不住。 / 可以突袭残血船。|Launches two drones with 2,000 hull each. Each teleports once and can’t be caught by Bond in transit. / Finish weakened ships.
+* 一次六架，速度很快，每架只有 500 耐久。 / 看好落点，别一头撞进范围伤害里。|Six fast drones with only 500 hull apiece. / Keep them away from area damage.
+# corp 集团与旗舰|corp Corporation
+p 花 2,000 星币就能建团。可真要问我的意见，我会劝你先找个有人说话、有人带你打红的团。自己建团最难的那一步，多半是第二天上线，还能找到人一起玩。|It costs 2,000 credits to found a corporation. My advice? Join one where people talk and someone will take you on a run. The hard part of starting your own is logging in the next day and finding someone to play with.
+p 0 级团能收 25 人，1 级就能开旗舰。按原稿记录，集团最高 21 级，最多 40 人，两艘旗舰、两场白星。团里的被动收入加成算在每小时的星币里，白星获胜后，神器加成能维持七天的最高档。|A new corporation starts with 25 places. Level 1 unlocks a flagship. My notes put the limits at level 21, 40 members, two flagships and two White Stars. Passive income adds to hourly credits. A White Star win unlocks the top artifact bonus for seven days.
+@ ranks.jpeg 各级集团的容量和加成，点图查看原表。|Open the original table for capacity and bonuses by level.
+p 成员享受集团加成。高级成员能看己方未来指令，也能移除普通成员。干事可以召唤、操作和撤回旗舰，首席干事还可以调整干事人选。白星里同时只能有一艘己方旗舰，调动前先在群里说一声。|Members receive the bonuses. Senior members can inspect planned orders and remove members. Officers can summon, pilot and withdraw the flagship. The First Officer can also remove officers. Only one friendly flagship can be present in a White Star, so call out a move before you make it.
+@ 82,83,84 集团里的旗舰与管理界面|Corporation and flagship controls
+p 旗舰升级很贵。刚入团，先把自己那几条船养好。等真要凑钱升旗舰了，干事自然会来找你。|Flagship upgrades are expensive. If you’ve just joined, look after your own fleet. When it’s time to pool credits the officers will let you know.
+# notes 随手记与鸣谢|notes Last notes
+p 黄星里要修船，找一片没有敌人的星区，真正停下来。想用创世纪，先看这片矿还容不容得下新矿。打完一趟红星，最后再看一眼研究站。很多时候，每天差的那点收入就躺在闲着的研究站里。|To repair at home, come to a full stop in a clear sector. Before using Genesis, check for room in the field. After a run, glance at the Research Station. Sometimes that missing income is sitting in an idle queue.
+p 换手机前先确认存档已经绑定。安卓本地文件里的 <code>login.info</code> 要自己保管好，别把它当成普通存档发到群里。遇到文字全变成方框，我一般先彻底退出游戏再进。|Before changing devices, check that your game is linked. Keep Android’s <code>login.info</code> private. Don’t send it to group chat. If the text turns into empty squares, I usually quit the game completely and reopen it.
+p 我常翻的几个地方有 <a href="https://hades-star.fandom.com/wiki/Hades%27_Star_Wiki">Hades’ Star Wiki</a>、<a href="https://userxinos.github.io/HadesSpace/support#Solitude">HadesSpace</a> 和 <a href="https://ws.tsl.rocks/corp/">白星战报库</a>。|I keep <a href="https://hades-star.fandom.com/wiki/Hades%27_Star_Wiki">Hades’ Star Wiki</a>, <a href="https://userxinos.github.io/HadesSpace/support#Solitude">HadesSpace</a> and the <a href="https://ws.tsl.rocks/corp/">White Star archive</a> handy.
+p 谢谢卜戎、Truff、Olessa 提供图片，幽谷提供图片和游戏见解，也谢谢 CannonM 和我聊打法。还有哪里想商量的，来中国星际联盟 QQ 群 131920392 找我。|Thanks to 卜戎, Truff and Olessa for the screenshots, to 幽谷 for pictures and advice, and to CannonM for talking strategy. You can find me in the Chinese Interstellar Alliance QQ group, 131920392.
+p 普通的玩家　2026 年 7 月 17 日|普通的玩家　July 17, 2026

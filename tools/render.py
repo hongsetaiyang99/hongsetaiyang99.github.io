@@ -3,6 +3,7 @@ from html import escape
 from sections import inline_data, roster, index_article
 from hashlib import sha256
 import json
+import fieldguide
 import re
 import shutil
 import subprocess
@@ -14,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "content"
 OUT = ROOT / "_site"
 PAGES = {
+    "handbook": (fieldguide.TITLE,"FIELD GUIDE",fieldguide.INTRO),
     "skills": ("模组", "MODULE WORKSHOP", "记录舰船和模组等级，生成一张可以发给队友的配装图。"),
     "index": ("首页", "", "红色太阳是《Hades’ Star》里的中文集团。这里有我们的白星战报、老照片和团里人写的文章。"),
     "corporation": ("红色太阳", "CORPORATION PROFILE", "2020 年，TaoTao 建了红色太阳。刚建团时，团里人最多的那一拨才 60 级左右。"),
@@ -57,6 +59,12 @@ def navigation(current):
                     menu("团内故事", ["notices", "history", "journal", "memories", "members"])])
 
 def body(key):
+    if key == "handbook":
+        return (f'<a class="underlink" href="journal.html">返回团刊</a><header><p class="event-date">{fieldguide.BY}</p></header>'
+                '<!--guide-->' + fieldguide.article() + '<!--/guide-->')
+    if key == "journal":
+        first = '<article class="journal-entry">'
+        return read(key).replace(first, fieldguide.entry()+first, 1)
     if key == "skills":
         return '@@PAGE_HERO@@<div id="skills"></div><noscript>请开启 JavaScript 使用模组工具。</noscript>'
     if key == "index":
@@ -179,7 +187,7 @@ def mast(key, title, english, description):
     level = levels(*GROUP_LEVELS[key]) if key in GROUP_LEVELS else ""
     return f'''<section class="page-mast mast-{key}"><div class="wrap"><a class="breadcrumb" href="index.html">首页</a><span class="crumb-current"> / {title}</span><div class="kicker"><i></i>{english}</div><h1>{title}</h1>{level}<p>{description}</p></div></section>'''
 
-ARTICLES = {"first-red-star", "red-star-56", "ideology", "review-2026", "ice-planet"}
+ARTICLES = {"handbook", "first-red-star", "red-star-56", "ideology", "review-2026", "ice-planet"}
 
 def typeset(content):
     """Use local Computer Modern outlines when available, retaining accessible MathML."""
@@ -255,6 +263,7 @@ def copy_static():
 
 def main():
     copy_static()
+    fieldguide.assets(OUT)
     layout = read("layout").replace('<script defer src="members.js?v=11"></script>', '')
     people = json.loads((OUT / "members.json").read_text())
     articles = {}
@@ -300,6 +309,8 @@ def main():
             html = html.replace('</head>', '<script defer src="members.js?v=1"></script></head>')
         if key in ('journal', 'memories'):
             html = html.replace('</head>', '<script defer src="reading.js?v=1"></script></head>')
+        if key == 'handbook':
+            html = html.replace('</head>', '<link rel="stylesheet" href="handbook.css"><script defer src="assets/guide/handbook.js"></script></head>')
         if key == 'journal':
             values['CONTENT'] += inline_data('journal-index', articles)
         if key == "journal" or key in ARTICLES:
