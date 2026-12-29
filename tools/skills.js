@@ -6,7 +6,7 @@
   const assets = new URL('assets/',document.currentScript.src).href;
   const icons = __ICONS__;
   const groups = Object.keys(icons);
-  const colors = ['#ff8189','#65b7ff','#44ddac','#ffae4d','#ffda5b','#b5a1ff'];
+  const colors = ['#ff8189','#65b7ff','#bafe9c','#ffae4d','#ffda5b','#b5a1ff'];
   const labels = ['武器','护盾','战斗','无人机','运输','采矿'];
   const ships = ['Battleship','Transport','Miner','Red Star Scanner'];
   const shipTitles = ['战列舰','运输舰','采矿舰','红星扫描仪'];
@@ -127,10 +127,11 @@
     const max=boost?5:limit(n);
     const low=ship?1:0, top=max-start+1;
     const title=t(zh[n]||shipTitles[ships.indexOf(n)],n)+(boost?' '+k:'');
-    const ticks=Array.from({length:15},(_,i)=>`<i class="${i+1<start||i>=max?'sk-dash':''}"></i>`).join('');
+    const steps=ship?max:15;
+    const ticks=Array.from({length:steps},(_,i)=>`<i class="${i+1<start||i>=max?'sk-dash':''}"></i>`).join('');
     return `<div class="sk-control" data-field="${k}">
       <button aria-label="${title} −" data-step="-1">−</button>
-      <div class="sk-track" data-first="${start}" data-last="${max}"><span aria-hidden="true">${ticks}</span><input type="range" aria-label="${title}" min="${low}" max="${top}" value="${low}"></div>
+      <div class="sk-track" style="--steps:${steps}" data-first="${start}" data-last="${max}"><span aria-hidden="true">${ticks}</span><input type="range" aria-label="${title}" min="${low}" max="${top}" value="${low}"></div>
       <button aria-label="${title} +" data-step="1">+</button></div>`;
   }
   function card(n,i){
@@ -210,7 +211,7 @@
       row.firstElementChild.disabled=pos<=+input.min;
       row.lastElementChild.disabled=input.disabled||pos>=+input.max;
       const ticks=input.previousElementSibling.children;
-      for(let j=0;j<15;j++)ticks[j].classList.toggle('lit',j<value);
+      for(let j=0;j<ticks.length;j++)ticks[j].classList.toggle('lit',j<value);
       if(boost) row.parentElement.querySelector('b').textContent=value;
     }
   }
@@ -266,7 +267,7 @@
   function chooseTick(e){
     const track=dragging.parentElement;
     const r=track.getBoundingClientRect();
-    const tick=Math.min(+track.dataset.last,Math.floor(15*(e.clientX-r.left)/r.width)+1);
+    const tick=Math.min(+track.dataset.last,Math.floor(dragging.previousElementSibling.childElementCount*(e.clientX-r.left)/r.width)+1);
     setLevel(dragging,tick<=0?0:Math.max(1,tick-track.dataset.first+1));
   }
   root.addEventListener('pointermove',e=>{
@@ -431,10 +432,10 @@
     }catch{report(t('浏览器无法复制图片，请用「下载图片」。','Copy unavailable. Use Download PNG instead.'))}
   };
   const publish=document.createElement('button');
-  publish.textContent=t('分享到星海拾影','Post to gallery');
+  publish.textContent=t('分享到模组图鉴','Share to Module cards');
   $('text').after(publish);
   publish.onclick=async()=>{
-    try{window.openGalleryPost('modules',await png())}
+    try{window.openGalleryPost(await png())}
     catch{report(t('暂时无法打开分享窗口，请刷新。','Could not open the sharing dialog. Please reload.'))}
   };
   $('text').onclick=async()=>{

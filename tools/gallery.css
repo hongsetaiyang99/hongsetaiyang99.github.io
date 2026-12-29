@@ -19,6 +19,12 @@ html:lang(zh) body :is(.mast-skills,.mast-memories) h1{font-family:GalleryMast,v
 #sr-grid{columns:3;column-gap:18px}
 #sr-grid:not(:empty){padding-top:28px}
 #sr-grid figure{break-inside:avoid;display:inline-block;width:100%;margin:0 0 18px;border-radius:10px;overflow:hidden;border:1px solid var(--sr-line);background:var(--sr-panel)}
+#sr-grid figure,#classic-board .photo{
+  background:hsl(var(--photo-hue) 65% 90%);border-color:hsl(var(--photo-hue) 38% 72%);color:#172536
+}
+html[data-theme=dark] :is(#sr-grid figure,#classic-board .photo){
+  background:hsl(var(--photo-hue) 32% 19%);border-color:hsl(var(--photo-hue) 29% 35%);color:#f2f6fc
+}
 #sr-grid figure>button{display:block;padding:0;border:none;width:100%;cursor:zoom-in}
 #sr-grid img{width:100%;display:block}
 #sr-grid figcaption{padding:10px 14px;font-size:14px;color:var(--sr-muted)}

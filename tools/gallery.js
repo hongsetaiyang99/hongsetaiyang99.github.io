@@ -16,7 +16,7 @@
   box.className='sr-dialog';box.setAttribute('aria-labelledby','sr-heading');
   box.innerHTML=`<form id="sr-form">
     <h2 id="sr-heading">${t('分享图片','Share a photo')}</h2>
-    <label>${t('分区','Album')}<select id="sr-section">${Object.keys(sections).map(key=>`<option value="${key}">${sections[key]}</option>`).join('')}</select></label>
+    <p id="sr-destination"></p>
     <input id="sr-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="${t('选择图片','Select image')}">
     <img id="sr-preview" alt="${t('图片预览','Preview')}" hidden>
     <label>${t('标题（选填）','Title (optional)')}<input id="sr-title" maxlength="80" autocomplete="off"></label>
@@ -58,8 +58,12 @@
       throw Error();
     }catch{if(version===seq)feedback.textContent=t('请选一张 24 MB 以内的 JPG、PNG 或 WebP 图片。','Choose a JPG, PNG or WebP up to 24 MB.')}
   }
-  window.openGalleryPost=(group,file)=>{
-    form.reset();$('section').value=group;feedback.textContent='';
+  let destination;
+  window.openGalleryPost=file=>{
+    destination=gallery?current:'modules';
+    form.reset();
+    $('destination').textContent=t('发布到「'+sections[destination]+'」','Posting to '+sections[destination]);
+    feedback.textContent='';
     fileInput.hidden=!!file;
     previewFile(null);box.showModal();
     if(file)prepare(file);
@@ -86,7 +90,7 @@
   form.onsubmit=async e=>{
     e.preventDefault();
     if(!blob||busy)return;
-    const group=$('section').value,title=$('title').value.trim();
+    const group=destination,title=$('title').value.trim();
     const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
     const pending=prefix+'pending.'+token.slice(0,16);
     try{localStorage.setItem(pending,token)}
@@ -107,6 +111,13 @@
     }finally{lock(false);localStorage.removeItem(pending)}
   };
   if(!gallery)return;
+  // The upload UUID is random. Keep its hue through theme changes and reloads.
+  function tint(el,seed){
+    let h=2166136261;
+    for(const ch of seed)h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;
+    el.style.setProperty('--photo-hue',h%360);
+  }
+  document.querySelectorAll('#classic-board .photo').forEach(el=>tint(el,el.getAttribute('href')));
   gallery.innerHTML=`<div class="wrap">
     <div class="sr-tools"><nav aria-label="${t('相册','Albums')}">${Object.entries(sections).map(([k,v])=>`<a href="#${k}" data-album="${k}">${v}</a>`).join('')}</nav>
       <button class="sr-primary" id="sr-add">＋ ${t('分享图片','Share a photo')}</button></div>
@@ -121,11 +132,12 @@
     const key=location.hash.slice(1);
     return Object.hasOwn(sections,key)?key:'classic';
   }
-  $('add').onclick=()=>window.openGalleryPost(current);
+  $('add').onclick=()=>window.openGalleryPost();
   viewer.onclick=()=>viewer.close();
   function tile({key,title,date}){
     if(!new RegExp('^'+current+'/[0-9]{13}-[a-f0-9-]{36}$').test(key))return;
     const figure=make('figure',''),open=make('button',''),img=new Image();
+    tint(figure,key);
     img.loading='lazy';img.alt=title||sections[current];img.src=api+'/'+key;
     open.append(img);
     open.onclick=()=>{

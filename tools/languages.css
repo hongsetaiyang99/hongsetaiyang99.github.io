@@ -58,6 +58,7 @@ body :is(.kicker,.eyeline,.scene-title,.ship-card .card-copy small,.nav-join,.li
 }
 body :is(.kicker,.eyeline){letter-spacing:.155em}
 body :is(.nav-join,.destinations a){border-radius:3px}
+html:lang(zh) .topbar .btn.nav-join{font-family:var(--display);font-weight:700}
 html:lang(en) .era-links a{font-family:var(--display);letter-spacing:0;word-break:normal}
 html:lang(en) body :is(.journal-entry,.dispatch,.notice,.person-sheet) p:not([class]){font-size:clamp(17px,1.18vw,20px)}
 /* Use the search input's font metrics on both rows of filters. */
