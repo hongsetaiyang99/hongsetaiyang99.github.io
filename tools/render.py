@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "content"
 OUT = ROOT / "_site"
 PAGES = {
+    "wiki": ("星际百科", "HADES’ STAR WIKI", "从第一颗黄星到白星战场，查阅游戏机制、等级表与历代改动。"),
     "handbook": (fieldguide.TITLE,"FIELD GUIDE",fieldguide.INTRO),
     "skills": ("模组", "MODULE WORKSHOP", "记录舰船和模组等级，生成一张可以发给队友的配装图。"),
     "index": ("首页", "", "红色太阳是《Hades’ Star》里的中文集团。这里有我们的白星战报、老照片和团里人写的文章。"),
@@ -55,10 +56,12 @@ def navigation(current):
         items = ''.join(link(k, "红色太阳" if k == "corporation" else None) for k in keys)
         return f'<details{active}><summary><span>{title}</span></summary><div>{items}</div></details>'
     return ''.join([link("index"), menu("集团档案", ["corporation", *PROFILES]),
-                    link("fleet"), link("skills","模组"), link("guide"), link("archive"),
+                    link("fleet"), link("skills","模组"), link("wiki","百科"), link("guide"), link("archive"),
                     menu("团内故事", ["notices", "history", "journal", "memories", "members"])])
 
 def body(key):
+    if key == "wiki":
+        return '@@PAGE_HERO@@<!--wiki-->'
     if key == "handbook":
         return (f'<a class="underlink" href="journal.html">返回团刊</a><header><p class="event-date">{fieldguide.BY}</p></header>'
                 '<!--guide-->' + fieldguide.article() + '<!--/guide-->')
@@ -337,5 +340,7 @@ def main():
         (OUT / (key+".html")).write_text(html)
     from english import publish
     publish(OUT, PAGES, ARTICLES, people)
+    from atlas import build
+    build(OUT)
 if __name__ == "__main__":
     main()

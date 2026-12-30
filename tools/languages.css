@@ -229,3 +229,17 @@ html:lang(zh) body .cover .eyeline{letter-spacing:.06em;word-spacing:normal}
 .notice h2 button:hover{color:var(--accent)}
 .notice-body{border-top:1px solid var(--line);margin-top:22px;padding-top:15px}
 .notices [hidden]{display:none}
+
+/* Reserve space for the library in the eight-item navigation. */
+@media(min-width:1024px) and (max-width:1399px){
+  html:lang(en) .topbar .main-nav{gap:clamp(9px,calc(3vw - 24px),17px)}
+  html:lang(en) .topbar .nav-inside{gap:8px;width:96%}
+  html:lang(en) .topbar .nav-actions{gap:2px}
+  html:lang(en) .topbar .nav-join{padding-inline:10px}
+}
+@media(min-width:1024px) and (max-width:1100px){
+  html:lang(en) .topbar .brand small{display:none}
+  html:lang(en) .topbar .brand b{font-size:19px}
+  html:lang(en) .topbar .nav-join svg{display:none}
+  html:lang(en) .topbar .main-nav :is(a,summary)>span{font-size:13px}
+}

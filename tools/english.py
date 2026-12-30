@@ -14,6 +14,9 @@ import fieldguide
 COPY = json.loads((HERE / 'en.json').read_text())
 COPY.update(fieldguide.COPY)
 COPY.update({
+    '百科':'Wiki', '星际百科':'Star Library', '/ 星际百科':'/ Star Library',
+    '星际百科 · 红色太阳 | Hades’ Star':'Star Library · Sol Ruber | Hades’ Star',
+    '从第一颗黄星到白星战场，查阅游戏机制、等级表与历代改动。':'Explore game mechanics, level tables and past rules, from your first Yellow Star to the White Star battlefield.',
     '模组':'Modules', '/ 模组':'/ Modules',
     '星海拾影':'Gallery', '/ 星海拾影':'/ Gallery',
     '星海拾影 · 红色太阳 | Hades’ Star':'Gallery · Sol Ruber | Hades’ Star',
