@@ -10,6 +10,8 @@ import gzip, json, re, hashlib
 ROOT = Path(__file__).parent
 DB = json.loads(gzip.decompress((ROOT/'wiki-data.json.gz').read_bytes()))
 PAGES = DB['pages']
+ZH = json.loads(gzip.decompress((ROOT/'wiki-zh.json.gz').read_bytes()))
+assert ZH.keys() == PAGES.keys(), 'English and Chinese wiki snapshots must match'
 TOPICS = [
     ('模组与神器','Modules & artifacts'), ('恒星与战场','Stars & combat'),
     ('舰船与空间站','Ships & stations'), ('星系与经济','Economy & exploration'),
@@ -36,7 +38,7 @@ CAT = """91 0 模组总览 模组按槽位和用途分类。先确认舰种，�
 2378 1 红星 进入倒计时中的星系，清理冥犬，安排运输船在超新星爆发前带走神器。
 2386 1 蓝星 战场逐圈收缩。检查安全区、航路和对手位置，争取留到最后。
 2111 1 旧白星奖励表 从当时的红星扫描等级和胜负查信用点与氢气奖励，适合核对老战报。
-2893 1 白星圣物 西班牙语原条目，简述采矿船投氢及运输船收取圣物的过程。
+2893 1 白星圣物 译自西班牙语，简述采矿船投氢及运输船收取圣物的过程。
 2897 1 红星活动 集团如何参加红星活动，分数从哪里来，榜单如何计算。
 2469 1 蓝星赛季榜 早期蓝星赛季的排名记录与统计，包含第 25、26 季。
 2431 1 扫描界面提示 汇集恒星扫描时出现的游戏提示，可按战场查阅。
@@ -249,7 +251,7 @@ def filename(k):return 'wiki-'+k+'.html'
 def credit(k,en):
     p=PAGES[k]
     url=DB['source']+quote(p['title'].replace(' ','_'))
-    text=('Reformatted with a Chinese reading guide by Sol Ruber under the same license. Images belong to their respective owners.' if en else '红色太阳重排并补充中文导读，文字沿用原许可。原站图片权利归各自作者。')
+    text=('Reformatted with a Chinese reading guide by Sol Ruber under the same license. Images belong to their respective owners.' if en else '红色太阳译编，含机器辅助翻译。译文沿用原许可，图片权利归各自作者。')
     return f"""<div class="wk-credit"><a href="{url}">Hades’ Star Wiki</a> · <a href="{url}?action=history">{'Contributors' if en else '作者与历史'}</a> · <a href="{url}?oldid={p['rev']}">{'Revision' if en else '修订'} {p['rev']}</a> · <a href="{DB['license']}">CC BY-SA</a><small>{text}</small></div>"""
 
 def heading(text,en):
@@ -273,7 +275,7 @@ def directory(en):
     <div class="wk-topics"><button type="button" data-topic="" aria-pressed="true">{L('全部','All')}</button>{chips}</div>
     <div class="wk-feature">{features}</div>
     <div class="wk-info"><h2>{L('资料目录','Directory')} <span role="status">{count}</span></h2><button type="button" hidden>{L('清除筛选','Clear filters')} ×</button></div>
-    <p class="wk-note">{L('收录 71 篇原站条目及 29 份旧版快照。日期为原页修订日，资料可能滞后。中文导读配原文与数据表。','71 Wiki entries and 29 earlier snapshots. Dates refer to source revisions. Game rules may have changed.')}</p>
+    <p class="wk-note">{L('收录 71 篇原站条目及 29 份旧版快照。日期为原页修订日，资料可能滞后。正文和表格已译为中文，可切换至英文版对照原文。','71 Wiki entries and 29 earlier snapshots. Dates refer to source revisions. Game rules may have changed.')}</p>
     <p class="wk-empty" hidden>{L('没有找到相关条目。试试英文名，或清除筛选。','No matches. Try another name or clear the filters.')}</p>"""
     index={}
     for n,topic in enumerate(TOPICS):
@@ -284,11 +286,13 @@ def directory(en):
                 if k not in PAGES:continue
                 p=PAGES[k]
                 display=title(k,en)
-                heads=[[slug,' '.join(dict.fromkeys([txt, heading(txt,False)]))] for slug,txt,_ in p['h']]
-                sub=' · '.join(t for _,t,d in p['h'][:3]) if en else title(k,True)
+                heads=[[slug,' '.join(dict.fromkeys([txt, ZH[k]["toc"][slug]]))] for slug,txt,_ in p['h']]
+                sub=' · '.join(t for _,t,d in p['h'][:3]) if en else intro(k)
                 if not sub:sub=topic[1]
                 out+=f"""<article data-key="{k}" data-kind="{kind(k)}"><a href="{filename(k)}"><small><em>{label(k,en)}</em>　{p['date']}</small><b>{esc(display)}</b><span>{esc(sub)}</span></a><div class="wk-hits" hidden></div></article>"""
                 raw=re.sub(r'<[^>]*>',' ',p['html'])
+                if not en:
+                    raw += ' '+re.sub(r'<[^>]*>', ' ', ZH[k]['body'])
                 index[k]=[' '.join([display,title(k,False),p['title'],title(k,True),p['date']]),heads+[[slug,name] for name,slug in p['a']],intro(k)+' '+' '.join(unescape(raw).split())]
         out+='</div></section>'
     js=json.dumps(index,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
@@ -302,10 +306,9 @@ def entry(k,en):
     g=META[i][0]
     name=title(k,en)
     branch=TOPICS[g][int(en)]
-    sub=title(k,True) if not en else branch
     hero=f"""<section class="page-mast mast-wiki wk-entry"><div class="wrap">
     <a class="breadcrumb" href="wiki.html">{L('星际百科','Star Library')}</a><span class="crumb-current"> / <a href="wiki.html?topic={g}#topic-{g}">{branch}</a></span>
-    <div class="kicker"><i></i>{label(k,en)}　·　{p['date']}</div><h1>{esc(name)}</h1>{'' if en else '<p>'+esc(sub)+'</p>'}</div></section>"""
+    <div class="kicker"><i></i>{label(k,en)}　·　{p['date']}</div><h1>{esc(name)}</h1></div></section>"""
     compare=i if old else i+'-old'
     related=[compare] if compare in PAGES else []
     if i in ('2380','2111','2893','2466'):related+=['2380','2380-old','2111','2513#s-white-stars']
@@ -327,7 +330,7 @@ def entry(k,en):
     if p['h']:
         depth=min(x[2] for x in p['h'])
         for slug,text,d in p['h']:
-            toc+=f'<a href="#{slug}" class="wk-d{d-depth}">{esc(heading(text,en))}</a>'
+            toc+=f'<a href="#{slug}" class="wk-d{d-depth}">{esc(text if en else ZH[k]["toc"][slug])}</a>'
         toc=f'<details open><summary>{L("本页目录","On this page")}</summary><div>{toc}</div></details>'
     nav=f'<aside><a class="wk-back" href="wiki.html">← {L("全部条目","All entries")}</a>{toc}</aside>'
     guide='' if en else f'<p>{esc(intro(k))}</p>'
@@ -347,15 +350,8 @@ def entry(k,en):
     if old:notice+=L(' 旧修订中的共用模板和图片可能已更新。',' Shared templates and illustrations may have changed since this revision.')
     if notice:guide+=f'<p class="wk-warning">{notice}</p>'
     guide+=f'<div class="wk-related">{links}</div>'
-    body=p['html']
-    if not en:
-        body=re.sub(r'(<th\b[^>]*>)\s*<p>([^<>]+)</p>\s*</th>',r'\1\2</th>',body)
-        def translated(m):
-            word=heading(' '.join(unescape(m[2]).split()),False)
-            if word== ' '.join(unescape(m[2]).split()):return m[0]
-            return m[1]+esc(word)+'<span class="wk-en">'+m[2].strip()+'</span>'+m[3]
-        body=re.sub(r'(<(?:th|h[2-6])\b[^>]*>)([^<>]+)(</(?:th|h[2-6])>)',translated,body)
-    language='es' if i=='2893' else 'en'
+    body=p['html'] if en else ZH[k]['body']
+    language=('es' if i=='2893' else 'en') if en else 'zh-CN'
     return hero,f"""<div class="wrap wk wk-reader">{nav}<article><div class="wk-guide">{guide}</div>{credit(k,en)}
     <div class="wk-body" lang="{language}">{body}</div><div class="wk-related">{links}</div>
     <a class="wk-back" href="wiki.html">← {L('返回星际百科','Back to the library')}</a></article></div>"""
