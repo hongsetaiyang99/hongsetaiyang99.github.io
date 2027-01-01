@@ -243,10 +243,19 @@ def activity_plot():
 
 
 def copy_static():
+    # Keep the optional on-device OCR models on the same origin.
+    import zipfile
+    with zipfile.ZipFile(ROOT / "tools" / "quantum-ocr.zip") as bundle:
+        dest = OUT / "qs-ocr"
+        dest.mkdir(parents=True, exist_ok=True)
+        for item in bundle.namelist():
+            if Path(item).name != item:
+                raise ValueError("Invalid OCR asset")
+            (dest / item).write_bytes(bundle.read(item))
     # Build the editor and the gallery from the same vector catalog.
     tools = ROOT / "tools"
     OUT.mkdir(exist_ok=True)
-    for name in ("quantum.js", "quantum.css", "skills.css", "gallery.js", "gallery.css"):
+    for name in ("quantum.js", "quantum.css", "sol-ruber-bot.py", "skills.css", "gallery.js", "gallery.css"):
         shutil.copyfile(tools / name, OUT / name)
     catalog = (tools / "skill-vectors.json").read_text()
     (OUT / "skills.js").write_text((tools / "skills.js").read_text().replace("__ICONS__", catalog))

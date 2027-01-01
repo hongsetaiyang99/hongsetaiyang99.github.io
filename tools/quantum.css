@@ -66,3 +66,11 @@ html[data-theme=dark] .qs{--ink:#eff4f9;--dim:#b6c7d5;--panel:#152231;--rule:#33
  .q-grid span:not(:first-child,:last-child):before{content:attr(data-label);color:var(--dim)}
  .qs .q-nav{margin-bottom:16px}
 }
+.q-bot{margin:12px 0;padding:14px 18px;border:1px solid var(--rule);border-radius:9px;background:var(--panel)}
+.q-bot summary{font-weight:700;cursor:pointer}
+.q-bot code{display:block;margin-top:10px;font-size:14px;overflow-wrap:anywhere}
+.q-bot textarea{font:inherit;color:inherit;background:transparent;border:1px solid var(--rule);padding:10px;width:100%;resize:vertical;border-radius:6px}
+#q-setup{margin:16px 0}
+#q-source{min-width:0;max-width:100%;text-overflow:ellipsis}
+#q-observed .offline span:last-child{color:var(--accent)}
+@media(max-width:480px){.q-bot{padding:12px}.qs .q-nav{gap:12px;font-size:14px}.qs .q-nav button{padding-inline:0}}
