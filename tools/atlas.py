@@ -359,7 +359,7 @@ def entry(k,en):
 def build(out):
     assert set(META)=={k for k in PAGES if '-' not in k}
     assets={}
-    for f in ('wiki.css','wiki.js'):
+    for f in ('wiki.css','wiki.js','AtlasSC.woff2'):
         data=(ROOT/f).read_bytes()
         (out/f).write_bytes(data)
         assets[f]=f+'?v='+hashlib.sha256(data).hexdigest()[:12]
@@ -368,6 +368,8 @@ def build(out):
         base='../' if en else ''
         file=dest/'wiki.html'
         template=file.read_text().replace('</head>',f'<link rel="stylesheet" href="{base}{assets["wiki.css"]}"><script defer src="{base}{assets["wiki.js"]}"></script></head>')
+        font = '../assets/SpaceGroteskVF.woff2' if en else 'AtlasSC.woff2'
+        template=template.replace('<head>',f'<head><link rel="preload" as="font" type="font/woff2" crossorigin href="{font}">')
         assert '<!--wiki-->' in template
         file.write_text(template.replace('<!--wiki-->',directory(en)))
         for k in PAGES:

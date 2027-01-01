@@ -14,6 +14,10 @@ import fieldguide
 COPY = json.loads((HERE / 'en.json').read_text())
 COPY.update(fieldguide.COPY)
 COPY.update({
+    '量子星':'Quantum Star', '/ 量子星':'/ Quantum Star',
+    '量子星 · 红色太阳 | Hades’ Star':'Quantum Star · Sol Ruber | Hades’ Star',
+    '查看队友的行动和冰行星槽位需求，或从游戏窗口观测成员状态。':'Check crew activity and Ice Planet slot requests, or observe member status in the game window.',
+    '请开启 JavaScript。':'Please enable JavaScript.',
     '百科':'Wiki', '星际百科':'Star Library', '/ 星际百科':'/ Star Library',
     '星际百科 · 红色太阳 | Hades’ Star':'Star Library · Sol Ruber | Hades’ Star',
     '从第一颗黄星到白星战场，查阅游戏机制、等级表与历代改动。':'Explore game mechanics, level tables and past rules, from your first Yellow Star to the White Star battlefield.',
@@ -120,6 +124,7 @@ def localized(page, src, players, search):
         src = src.replace('<!--guide-->', fieldguide.article(en=True))
     src = src.replace('lang="zh-CN"', 'lang="en"').replace('content="zh_CN"', 'content="en_US"')
     src = re.sub(r'((?:src|href)="|url\()(assets/|[\w-]+\.css)',r'\1../\2',src)
+    src = src.replace('src="quantum.js?', 'src="../quantum.js?')
     src = src.replace('src="skills.js?', 'src="../skills.js?')
     src = src.replace('src="gallery.js?', 'src="../gallery.js?')
     # Copy the searchable, in-game name even when the English brand changes.
