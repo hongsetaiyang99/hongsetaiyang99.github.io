@@ -15,7 +15,6 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "content"
 OUT = ROOT / "_site"
 PAGES = {
-    "quantum": ("量子星", "QUANTUM STAR", "查看队友的行动和冰行星槽位需求，或从游戏窗口观测成员状态。"),
     "wiki": ("星际百科", "HADES’ STAR WIKI", "从第一颗黄星到白星战场，查阅游戏机制、等级表与历代改动。"),
     "handbook": (fieldguide.TITLE,"FIELD GUIDE",fieldguide.INTRO),
     "skills": ("模组", "MODULE WORKSHOP", "记录舰船和模组等级，生成一张可以发给队友的配装图。"),
@@ -56,13 +55,11 @@ def navigation(current):
         active = ' class="active"' if current in keys else ''
         items = ''.join(link(k, "红色太阳" if k == "corporation" else None) for k in keys)
         return f'<details{active}><summary><span>{title}</span></summary><div>{items}</div></details>'
-    return ''.join([link("index"), menu("集团档案", ["corporation", "quantum", *PROFILES]),
+    return ''.join([link("index"), menu("集团档案", ["corporation", *PROFILES]),
                     link("fleet"), link("skills","模组"), link("wiki","百科"), link("guide"), link("archive"),
                     menu("团内故事", ["notices", "history", "journal", "memories", "members"])])
 
 def body(key):
-    if key == "quantum":
-        return '@@PAGE_HERO@@<div class="wrap qs" id="quantum"></div><noscript>请开启 JavaScript。</noscript>'
     if key == "wiki":
         return '@@PAGE_HERO@@<!--wiki-->'
     if key == "handbook":
@@ -243,19 +240,10 @@ def activity_plot():
 
 
 def copy_static():
-    # Keep the optional on-device OCR models on the same origin.
-    import zipfile
-    with zipfile.ZipFile(ROOT / "tools" / "quantum-ocr.zip") as bundle:
-        dest = OUT / "qs-ocr"
-        dest.mkdir(parents=True, exist_ok=True)
-        for item in bundle.namelist():
-            if Path(item).name != item:
-                raise ValueError("Invalid OCR asset")
-            (dest / item).write_bytes(bundle.read(item))
     # Build the editor and the gallery from the same vector catalog.
     tools = ROOT / "tools"
     OUT.mkdir(exist_ok=True)
-    for name in ("quantum.js", "quantum.css", "sol-ruber-bot.py", "skills.css", "gallery.js", "gallery.css"):
+    for name in ("skills.css", "gallery.js", "gallery.css"):
         shutil.copyfile(tools / name, OUT / name)
     catalog = (tools / "skill-vectors.json").read_text()
     (OUT / "skills.js").write_text((tools / "skills.js").read_text().replace("__ICONS__", catalog))
@@ -343,11 +331,6 @@ def main():
             html = html.replace("</head>", '<link rel="stylesheet" href="skills.css?v=1"></head>')
         for filename, version in versions.items():
             html = re.sub(re.escape(filename) + r'\?v=[a-z0-9]+', f'{filename}?v={version}', html)
-        if key == "quantum":
-            for asset in ("quantum.js", "quantum.css"):
-                url = asset + '?v=' + sha256((OUT / asset).read_bytes()).hexdigest()[:12]
-                tag = f'<script defer src="{url}"></script>' if asset.endswith(".js") else f'<link rel="stylesheet" href="{url}">'
-                html = html.replace('</head>', tag + '</head>')
         if key == "fleet":
             html = html.replace('href="hangar.css"', 'href="hangar.css?v=4"')
         if "@@" in html:
